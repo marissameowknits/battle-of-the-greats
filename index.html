@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Battle of the Greats</title>
-<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-nine historical figures in nine worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse seventeen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
+<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-nine historical figures in nine worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse eighteen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3172b"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Cinzel:wght@900&display=swap">
@@ -38,7 +38,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </style>
 <div id="homep">
 <header id="hero"><div id="heropic"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture></div>
-<div><h1><img src="img/title-tall.webp" width="1100" height="552" alt="Battle of the Greats" fetchpriority="high"></h1><p>Thirty-nine figures from history. One champion.</p><div class="hb"><button class="play-b" data-to="fighters">Choose your fighter</button><button class="play-b alt" data-room>Statue room</button><button class="play-b alt" id="inst" hidden>Install</button></div></div></header>
+<div><h1><img src="img/title-tall.webp" width="1100" height="552" alt="Battle of the Greats" fetchpriority="high"></h1><p>Thirty-nine figures from history. One champion.</p><div class="hb"><button class="play-b" data-adv>Play the adventure</button><button class="play-b alt" data-to="fighters">Choose your fighter</button><button class="play-b alt" data-room>Statue room</button><button class="play-b alt" id="inst" hidden>Install</button></div></div></header>
 <style>
 #vid{background:var(--ink)}#vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:12px}
 .pair{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.pair button{min-height:52px;padding:8px 20px;font-size:21px}
@@ -48,6 +48,13 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 @media(max-width:760px){#starf .in{grid-template-columns:1fr}#starf figure{max-width:330px}}
 </style>
 <section class="band" id="starf"><div class="in"><div><h2>Welcome to the battle</h2><p>Outside of time, there is a room full of empty pedestals. Thirty-nine figures from history have been called to fill it. Cleopatra, Blackbeard, Frida Kahlo and Abraham Lincoln all fight here, each with their own style, Special and Super.</p><p class="big2">Win, and you make history. Lose, and you turn to stone.</p><p>Their lines come from real speeches, letters and stories, and the game tells you which. Beat the ladder to see your fighter’s ending and what really happened to them.</p><div class="pair"><button class="go" data-to="fighters">Meet the fighters</button><button id="wi">Watch the opening</button></div></div><figure><div class="mv" id="ffm"></div><figcaption id="ffn"></figcaption></figure></div></section>
+<style>
+#advs{background:#241a26}#advs .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:center}#advs img{display:block;width:100%;height:auto;border-radius:12px}#advs p{font-size:21px;line-height:1.4}#advs p+p{margin-top:12px}#advs h2{color:var(--sun)}#advs .play-b{margin-top:20px}#advs .q{font:600 25px/1.35 Spectral,Georgia,serif;color:#ffe9b8;margin-bottom:14px}
+#advr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:clamp(20px,3vw,34px)}#advr figure{margin:0}#advr figcaption{font-weight:700;font-size:19px;margin-top:7px}
+@media(max-width:760px){#advs .in{grid-template-columns:1fr}#advr{grid-template-columns:1fr}#advr figure{max-width:460px}}
+</style>
+<section class="band" id="advs"><div class="in"><img src="img/adv1.jpg" alt="The Curator, half his face turned to marble with gold in the cracks, speaks in the museum" loading="lazy" width="1200" height="675"><div><h2>The adventure</h2><p class="q">“Nobody forgets a statue, and a statue never disappoints anyone.”</p><p>The Curator takes great people and turns them to stone. Fight through eighteen places across history. Smash his stone minions, beat each great to break the spell, and free them one at a time.</p><p>Everyone you free will come back to help when you call. Pick an upgrade after each place, chase three stars, and decide which tyrants stay stone. There are six endings.</p><button class="play-b" data-adv>Play the adventure</button></div></div>
+<div id="advr"><figure><img src="img/adv2.jpg" alt="Cleopatra fights two stone minions in front of Egyptian columns" loading="lazy" width="1200" height="675"><figcaption>Fight the Unfinished</figcaption></figure><figure><img src="img/adv3.jpg" alt="Caesar fights a bronze giant in the Roman arena in front of a full crowd" loading="lazy" width="1200" height="675"><figcaption>Bronze giants hit hard</figcaption></figure><figure><img src="img/adv4.jpg" alt="Nero turns to stone as gold cracks climb his body" loading="lazy" width="1200" height="675"><figcaption>Choose who goes free</figcaption></figure></div></section>
 <section class="band" id="vid"><h2>Gameplay</h2><video id="gv" muted loop playsinline controls preload="none" poster="img/fight.jpg" width="960" height="540" aria-label="Recorded gameplay with no sound. Three short fights end with a rival turned to stone."></video></section>
 <style>
 #arenas{background:var(--ink)}
@@ -57,7 +64,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #strip figcaption{font-weight:700;font-size:21px;margin-top:8px}
 .nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
 </style>
-<section class="band" id="arenas"><h2>Seventeen stages across history</h2><div id="strip" tabindex="0" aria-label="Stage pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
+<section class="band" id="arenas"><h2>Eighteen stages across history</h2><div id="strip" tabindex="0" aria-label="Stage pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
 <style>
 #how{background:var(--sun);color:var(--ink)}
 #how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 44px}
@@ -68,6 +75,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </style>
 <section class="band" id="how"><h2>How to play</h2><div class="cols">
 <div><h3>Moves</h3><dl><dt>Combo</dt><dd>Punch, then Kick, then Special</dd><dt>Uppercut</dt><dd>Hold down and press Punch</dd><dt>Sweep</dt><dd>Hold down and press Kick. It beats a standing block.</dd><dt>Super</dt><dd>Ready when the lower bar turns pink</dd><dt>Throw</dt><dd>Stand close and press Throw. It beats a block.</dd><dt>Dodge</dt><dd>Hold Block, then tap left or right to slide past anything</dd><dt>Air combo</dt><dd>Kick, then hold down and press Punch, then jump and press Kick</dd><dt>Styles</dt><dd>Each fighter has one of twelve fighting styles, with its own stance, attacks, speed and reach.</dd><dt>Finisher</dt><dd>When “Make history!” appears, land your Special to turn your rival into a statue. It goes on show in your statue room. Do it 3 times for bronze and 5 for gold.</dd></dl></div>
+<div><h3>Adventure</h3><dl><dt>Run</dt><dd>Move right. The way opens again when the minions crumble.</dd><dt>Smash</dt><dd>Crates hide gold that heals you and stars that fill your energy. Barrels blow up everyone nearby.</dd><dt>Ally</dt><dd>Press Ally to call in someone you freed. They need time before they can come again.</dd><dt>Upgrades</dt><dd>Pick one after every place. Finish with no falls and half your health for three stars.</dd><dt>Saves</dt><dd>Your place is kept in this browser after every stop.</dd></dl></div>
 <div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open, spread across the worlds.</dd><dt>Statues</dt><dd>Turn a rival to stone and the next fighter from that world opens.</dd><dt>Fights</dt><dd>Every locked fighter also has an event of their own, such as winning in the Roman arena.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>World title</dt><dd>Beat up to three fighters from one world. The last is its champion, who takes less damage. Win the trophy and open that world’s next fighter.</dd><dt>Daily challenge</dt><dd>One rival and one special rule a day, the same for everyone. Win 3 days in a row to open a fighter.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
 <div><h3>Phone or tablet</h3><dl><dt>Left pad</dt><dd>Move, jump and crouch</dd><dt>Right buttons</dt><dd>Punch, Kick, Throw, Block, Special, Super</dd></dl></div>
 <div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T, Y</dt><dd>Special, Super, Throw</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O, P and I on the same keyboard.</p></div>
@@ -167,7 +175,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #info strong{display:block;font-size:19px}
 #info button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--sun)}
 #info #s1[aria-pressed=true]{border-color:var(--sky)}
-@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:84px;height:106px}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode [data-m]{grid-column:span 4}#mode #stg,#mode #room,#mode #go{grid-column:span 6}#mode #go{font-size:22px}}
+@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:84px;height:106px}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode [data-m]{grid-column:span 4}#mode [data-m=adv]{grid-column:span 12;font-size:19px}#mode #stg,#mode #room,#mode #go{grid-column:span 6}#mode #go{font-size:22px}}
 #pad{flex:none;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
 #dir{width:148px;height:148px;flex:none;border-radius:50%;background:var(--deep);border:4px solid var(--ink);position:relative;touch-action:none}
 #dir svg{position:absolute;inset:0;width:100%;height:100%}
@@ -176,18 +184,20 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #acts button{height:66px;padding:0;border-radius:50%;border-width:4px;font-size:16px;touch-action:none;background:var(--w);color:var(--ink)}
 #acts button.on{transform:translateY(3px);filter:brightness(.8)}
 #acts [data-b=s]{background:var(--sky)}#acts [data-b=x]{background:var(--deep);color:#e9b5bd}#acts [data-b=x].rdy{background:#ff7ad0;color:var(--ink)}#acts [data-b=b]{background:var(--sun)}#acts [data-b=t]{background:#f0a08c}
+#ally{position:absolute;right:14px;top:-112px;width:66px;height:66px;padding:0;border-radius:50%;border:4px solid var(--ink);font-size:16px;color:#fff;background:linear-gradient(0deg,#2f8a56 var(--w,100%),#1d4a33 var(--w,100%));touch-action:none}#ally.low{opacity:.75}#pad{position:relative}
+#ban{position:absolute;z-index:5;left:12px;right:12px;top:138px;margin:0 auto;width:fit-content;max-width:470px;padding:9px 16px 10px;border:2px solid var(--sun);border-radius:12px;background:#1c0a12dd;font:600 19px/1.3 Spectral,Georgia,serif;text-align:center;pointer-events:none;text-wrap:pretty}#ban b{display:block;color:var(--sun)}
 #keys{flex:none;padding:10px 16px;text-align:center;font-size:18px}
 #keys b{color:var(--sun)}
 @media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad{display:none}}
 @media(max-height:520px) and (orientation:landscape){
 #app.sel{flex-direction:row}#app.sel #pick{width:52%;overflow:auto;padding:10px;align-content:start}
-#pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;opacity:.82}#pad>*{pointer-events:auto}#tools{top:62px}}
+#pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;opacity:.82}#pad>*{pointer-events:auto}#tools{top:62px}.walk #msg{font-size:34px}#ally{top:-14px;right:236px}#ban{left:auto;right:12px;top:10px;max-width:calc(50% - 62px);font-size:16px;padding:6px 12px 7px}}
 </style>
 <section id="pick" aria-label="Choose your fight">
 <div id="wd" role="group" aria-label="Worlds"></div><div id="roster"></div>
 <p id="lk" role="status" hidden></p>
 <div id="info"><button id="s0"></button><button id="s1"></button></div>
-<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="title">World title</button><button data-m="daily">Daily challenge</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
+<div class="row" id="mode"><button data-m="adv">Adventure</button><button data-m="arcade">Arcade ladder</button><button data-m="title">World title</button><button data-m="daily">Daily challenge</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
 </section>
 <style>
 #gal{flex:none;padding:12px max(14px,calc(50% - 560px)) 14px;display:grid;gap:8px}
@@ -205,8 +215,29 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <section id="pad" hidden aria-label="Touch controls">
 <div id="dir"><svg viewBox="0 0 148 148" fill="#fff6e6"><path d="M74 8l12 16H62zM74 140l12-16H62zM8 74l16-12v24zM140 74l-16-12v24z"/></svg><div id="nub"></div></div>
 <div id="acts"><button data-b="p">Punch</button><button data-b="k">Kick</button><button data-b="t">Throw</button><button data-b="b">Block</button><button data-b="s">Special</button><button data-b="x">Super</button></div>
+<button id="ally" hidden>Ally</button>
 </section>
 <div id="keys" hidden></div>
+<div id="ban" hidden role="status"></div>
+<style>
+#app{position:relative}
+#tk{position:absolute;z-index:6;left:0;right:0;margin:0 auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(820px,calc(100% - 24px));background:#1c0a12ec;border:3px solid var(--sun);border-radius:14px;padding:14px 20px 12px;text-align:center;cursor:pointer}
+#tn{margin:0 0 4px;font:900 21px/1.1 Cinzel,Georgia,serif;color:var(--sun)}#tx{margin:0;font:600 25px/1.3 Spectral,Georgia,serif;color:var(--w);text-wrap:pretty}#th{margin:4px 0 0;font-size:18px;color:var(--sky)}#th:empty{display:none}
+#to{display:flex;gap:10px;margin-top:12px}#to:empty{display:none}#to button{flex:1;min-height:52px;font-size:19px}#tm{margin:8px 0 0;font-size:17px;color:var(--sky)}
+#ts{position:absolute;right:0;top:-54px}
+#cd,#camp{position:absolute;inset:0;z-index:7;display:grid;place-items:center;overflow:auto;padding:14px}#cd{background:#1c0a1266}#camp{background:#1c0a12f2}
+#cd>div{width:min(660px,100%);background:#1c0a12f5;border:3px solid var(--sun);border-radius:14px;padding:22px 24px;text-align:center;display:grid;gap:12px}
+#cd h2,#camp h2{font-size:clamp(27px,5vw,42px);color:var(--sun);text-wrap:balance}#cd h3{margin:0;font-size:23px;color:var(--sky)}#cd p{margin:0;font:600 21px/1.4 Spectral,Georgia,serif}#cd .go,#camp .go{min-width:150px}
+#camp>div{width:100%;max-width:1100px;text-align:center;display:grid;gap:9px}#camp p,#camp h3{margin:0}#camp .k{font-weight:700;color:var(--sky);font-size:20px}#camp .s{font:600 21px/1.3 Spectral,Georgia,serif}#camp h3{color:var(--sun);font-size:22px;margin-top:4px}#camp .n{font-size:18px}
+#cw{display:flex;gap:8px;overflow-x:auto;padding:5px;justify-content:safe center;scrollbar-width:none}#cw button{flex:none;width:98px;padding:0;overflow:hidden;line-height:1.05;font-size:15px}#cw img{display:block;width:100%;height:auto}#cw span{display:grid;place-items:center;min-height:36px;padding:2px 3px;background:var(--ink)}#cw [aria-pressed=true]{outline:4px solid var(--sun);outline-offset:0}#cw [aria-pressed=true] span{background:var(--sun);color:var(--ink)}
+#camp .pk .stars{font-size:46px;line-height:1;color:var(--sun);letter-spacing:6px}.pks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:6px auto 0}.pks button{display:block;min-height:112px;padding:12px;font-size:18px;line-height:1.3;font-weight:600}.pks b{display:block;font-size:22px;color:var(--sun);margin-bottom:4px}@media(max-width:640px){.pks{grid-template-columns:1fr}.pks button{min-height:78px}}
+.walk #clock,.walk .side.r,.walk #c1,.walk .pips{visibility:hidden}.talk #pad,.talk #keys{visibility:hidden}.talk #cc{bottom:auto;top:12px}.talk #tools,.talk #hud{display:none}.walk #toast,.talk #toast{bottom:auto;top:58px}
+@media(max-width:640px){#tk{padding:12px 14px 10px}#tx{font-size:22px}#to{flex-direction:column;gap:8px}#to button{min-height:48px;width:100%}#tn{font-size:19px}#ts{font-size:16px}#cd>div{padding:18px 16px}}
+@media(max-height:520px) and (orientation:landscape){#tk{padding:9px 16px 7px;width:min(680px,calc(100% - 24px))}#tx{font-size:20px}#tn{font-size:17px}#to{margin-top:8px}#to button{min-height:44px}#tm{margin-top:3px;font-size:15px}#ts{position:fixed;top:12px;right:12px}#cd>div{padding:12px 18px;gap:7px}#cd p{font-size:18px;line-height:1.3}#camp>div{gap:4px}#camp h2{font-size:26px}#camp .s{font-size:17px}#camp .k,#camp p{font-size:16px}#camp h3{font-size:18px;margin:0}#cw button{width:88px;font-size:14px}#cw img{height:72px;object-fit:cover}#app.sel #go{position:sticky;bottom:0;order:9;flex:1 0 100%;z-index:2}#cw span{min-height:30px}}
+</style>
+<div id="tk" hidden role="dialog" aria-label="Conversation"><button id="ts">Skip talking</button><h3 id="tn"></h3><p id="tx" aria-live="polite"></p><p id="th"></p><div id="to"></div><p id="tm">Tap to go on</p></div>
+<div id="cd" hidden role="dialog"></div>
+<div id="camp" hidden role="dialog" aria-label="Adventure"></div>
 <div id="maps" hidden role="dialog" aria-modal="true" aria-label="Choose a stage"><div><h2 class="big">Choose a stage</h2><div id="mg"></div><button class="go" id="mx">Done</button></div></div>
 <div id="set" hidden role="dialog" aria-modal="true" aria-label="Settings"><div>
 <h2 class="big">Settings</h2>
@@ -219,7 +250,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=43;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=44;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
@@ -250,8 +281,8 @@ const go=n=>$('strip').scrollBy({left:n*($('strip').firstChild.offsetWidth+14),b
 {const v=$('gv');new IntersectionObserver(e=>{if(e[0].isIntersecting){if(!v.src)v.src='img/fight.mp4'+V;if(!still.matches)v.play().catch(()=>{})}else v.pause()},{threshold:.35}).observe(v)}
 const play=id=>{want=ROSTER.findIndex(d=>d.id===id);location.hash='play'};
 /* the game itself loads only when someone presses Play */
-let game=null,want=null,room=0,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
-const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/styles.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
+let game=null,want=null,room=0,adv=0,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
+const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/styles.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/adventure.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
 /* the introduction: five pictures and one line each, then the title. plays once by itself, tap to move on */
 /* the opening film: start second, line, sound caption. the film's own clock picks the line, so words and picture stay together */
 const TALE=[[0,'Outside of time, there is a room full of empty pedestals.','bell rings'],[4,'Thirty-nine figures from history have been called to fill it.','horn blows, crowd cheers'],[7.83,'Queens and pirates. Painters and presidents. Thinkers and tyrants.','marching feet'],[11.67,'Lose, and you turn to stone.','stone cracks'],[15.83,'Win, and you make history.','crowd cheers'],[19.33,'','']];
@@ -262,8 +293,8 @@ const intro=()=>{ob=-1;$('intro').hidden=false;$('skip').focus();if(!OV.src)OV.s
 const on=()=>{const q=TALE[ob+1];if(!q)return shut();const k=OV.seekable;if(!k.length||k.end(0)<q[0]+.3)return;OV.currentTime=q[0]+.3;line();OV.play().catch(()=>{})};
 const tick=()=>{if($('intro').hidden)return;line();requestAnimationFrame(tick)};OV.onended=shut;OV.onerror=()=>{$('fline').innerHTML='<p>The opening didn’t load. Check your connection and try again.</p>';OV.removeAttribute('src')};
 $('intro').onclick=e=>e.target.id==='skip'?shut():on();addEventListener('keydown',e=>{if($('intro').hidden)return;e.stopImmediatePropagation();if(e.key==='Escape')shut();else if(e.key==='ArrowRight'){e.preventDefault();on()}else if(e.key===' '||e.key==='Enter'){e.preventDefault();shut()}else if(e.key==='Tab')e.preventDefault()},true);$('wi').onclick=()=>intro();
-let pg0='';const show=()=>{const h=location.hash,to=h==='#play'?'play':h==='#fighters'?'fighters':'home';if(to===pg0)return;if(pg0==='home')y=scrollY;const was=pg0==='play';pg0=to;const p=to==='play';if(p)$('lt').textContent='Bringing in the fighters';document.documentElement.classList.toggle('play',p);$('app').hidden=!p;$('homep').hidden=to!=='home';$('fpage').hidden=to!=='fighters';window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}if(room){room=0;window.gameRoom?.()}});else{if(was)window.gameLeave?.();marks();document.documentElement.style.scrollBehavior='auto';scrollTo(0,to==='home'?y:0);document.documentElement.style.scrollBehavior=''}};
+let pg0='';const show=()=>{const h=location.hash,to=h==='#play'?'play':h==='#fighters'?'fighters':'home';if(to===pg0)return;if(pg0==='home')y=scrollY;const was=pg0==='play';pg0=to;const p=to==='play';if(p)$('lt').textContent='Bringing in the fighters';document.documentElement.classList.toggle('play',p);$('app').hidden=!p;$('homep').hidden=to!=='home';$('fpage').hidden=to!=='fighters';window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}if(room){room=0;window.gameRoom?.()}if(adv){adv=0;window.gameAdv?.()}});else{if(was)window.gameLeave?.();marks();document.documentElement.style.scrollBehavior='auto';scrollTo(0,to==='home'?y:0);document.documentElement.style.scrollBehavior=''}};
 document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=b.dataset.to,g=()=>{location.hash=to};g()});
-document.querySelector('[data-room]').onclick=()=>{room=1;location.hash='play'};$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();
+document.querySelector('[data-room]').onclick=()=>{room=1;location.hash='play'};document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{adv=1;location.hash='play'});$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();
 }
 </script></body></html>
