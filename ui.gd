@@ -1,0 +1,800 @@
+extends CanvasLayer
+# menus, health bars, captions, touch pad, keyboard and controller
+const INK := Color("#1c0a12")
+const DEEP := Color("#6d0a1e")
+const RED := Color("#b3172b")
+const SUN := Color("#ffd02e")
+const SKY := Color("#36c5c0")
+const WHITE := Color("#fff6e6")
+var G: Game
+var root := Control.new()
+var th := Theme.new()
+var ft: Font
+var fb: Font
+var fx_: Font
+var world := 0
+var slot := 0
+var did := {}
+var dummy_fights := false
+var menu := Control.new()
+var row: HBoxContainer
+var tabs: HBoxContainer
+var modes := {}
+var side := []
+var hud := Hud.new()
+var pad := Pad.new()
+var msg := Label.new()
+var sub := Label.new()
+var cap := Label.new()
+var tst := PanelContainer.new()
+var tq := []
+var tt := 0
+var mt := 0
+var ct := 0
+var bar := ProgressBar.new()
+var over := PanelContainer.new()
+var pausep := PanelContainer.new()
+var pausb: Button
+var lvlb: Button
+var stb: Button
+var note := Label.new()
+var hint := Label.new()
+const MODES := [["arcade", "Arcade ladder"], ["title", "World title"], ["daily", "Daily challenge"], ["single", "Single fight"], ["two", "Two players"], ["practice", "Practice"]]
+const LV := ["Easy", "Normal", "Hard"]
+
+func box(c: Color, r := 10, b := 0, bc := INK, m := 12) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(r)
+	s.set_border_width_all(b)
+	s.border_color = bc
+	s.content_margin_left = m
+	s.content_margin_right = m
+	s.content_margin_top = m * .5
+	s.content_margin_bottom = m * .5
+	return s
+func btn(t: String, f: Callable, main := false) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.custom_minimum_size = Vector2(0, 58)
+	b.pressed.connect(func():
+		G.snd.play("click")
+		f.call())
+	paint(b, main)
+	return b
+func paint(b: Button, on: bool):
+	b.add_theme_stylebox_override("normal", box(SUN if on else DEEP, 10, 2))
+	b.add_theme_stylebox_override("hover", box(SUN.lightened(.25) if on else DEEP.lightened(.14), 10, 2))
+	b.add_theme_stylebox_override("pressed", box(SUN.darkened(.2) if on else DEEP.darkened(.3), 10, 2))
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), 10, 4, WHITE))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, INK if on else WHITE)
+func lab(l: Label, f: Font, s: int, c := WHITE, o := 8) -> Label:
+	l.add_theme_font_override("font", f)
+	l.add_theme_font_size_override("font_size", s)
+	l.add_theme_color_override("font_color", c)
+	if o:
+		l.add_theme_color_override("font_outline_color", INK)
+		l.add_theme_constant_override("outline_size", o)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+func place(c: Control, a: Array, o: Array):
+	c.anchor_left = a[0]
+	c.anchor_top = a[1]
+	c.anchor_right = a[2]
+	c.anchor_bottom = a[3]
+	c.offset_left = o[0]
+	c.offset_top = o[1]
+	c.offset_right = o[2]
+	c.offset_bottom = o[3]
+func _ready():
+	ft = load("res://fonts/title.woff2")
+	fb = load("res://fonts/bold.woff2")
+	fx_ = load("res://fonts/body.woff2")
+	th.default_font = fb
+	th.default_font_size = 25
+	root.theme = th
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.ui = self
+	pad.ui = self
+	for c in [hud, pad, menu]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for q in [[msg, ft, 76, SUN, 18, -90, 20], [sub, fb, 34, WHITE, 10, 24, 80]]:
+		lab(q[0], q[1], q[2], q[3], q[4])
+		root.add_child(q[0])
+		place(q[0], [0, .34, 1, .34], [20, q[5], -20, q[6]])
+		q[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab(cap, fb, 26, WHITE, 0)
+	cap.add_theme_stylebox_override("normal", box(Color(INK, .82), 8, 0, INK, 16))
+	root.add_child(cap)
+	place(cap, [.5, 1, .5, 1], [0, -62, 0, -18])
+	cap.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	cap.visible = false
+	build_menu()
+	build_over()
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", box(INK, 8, 2, WHITE))
+	bar.add_theme_stylebox_override("fill", box(SUN, 8))
+	root.add_child(bar)
+	place(bar, [.5, .5, .5, .5], [-170, -10, 170, 10])
+	bar.max_value = 1
+	bar.visible = false
+	root.add_child(tst)
+	tst.add_theme_stylebox_override("panel", box(INK, 12, 3, SUN))
+	place(tst, [.5, 0, .5, 0], [-150, 90, 150, 160])
+	tst.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	tst.visible = false
+	pausb = btn("II", func(): pause(true))
+	root.add_child(pausb)
+	place(pausb, [.5, 0, .5, 0], [-32, 92, 32, 148])
+	build_pause()
+	get_tree().root.size_changed.connect(func(): hud.queue_redraw())
+
+# ---------- choose a fighter ----------
+func build_menu():
+	var gr := Gradient.new()
+	gr.set_color(0, Color(INK, .88))
+	gr.set_color(1, Color(INK, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill_to = Vector2(0, 1)
+	var sh := TextureRect.new()
+	sh.texture = gt
+	sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(sh)
+	place(sh, [0, 0, 1, 0], [0, 0, 0, 190])
+	var t := TextureRect.new()
+	t.texture = load("res://title_wide.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(t)
+	place(t, [0, 0, 1, 0], [0, 14, 0, 82])
+	for n in 2:
+		var b := btn("", func(): pass)
+		b.pressed.connect(func():
+			slot = n if n == 0 or G.mode in ["single", "two", "practice"] else 0
+			redraw())
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT if n == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		menu.add_child(b)
+		place(b, [n, 0, n, 0], [16 if n == 0 else -336, 92, 336 if n == 0 else -16, 160])
+		b.add_theme_font_size_override("font_size", 27)
+		var l := lab(Label.new(), fx_, 22, WHITE, 6)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.horizontal_alignment = b.alignment
+		l.add_theme_stylebox_override("normal", box(Color(INK, .72), 10, 0, INK, 12))
+		menu.add_child(l)
+		place(l, [n, 0, n, 0], [16 if n == 0 else -336, 166, 336 if n == 0 else -16, 170])
+		side.append([b, l])
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(RED, .96), 0, 0, INK, 14))
+	menu.add_child(p)
+	place(p, [0, 1, 1, 1], [0, -356, 0, 0])
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	p.add_child(v)
+	tabs = HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	v.add_child(scroll(tabs, 58))
+	for i in G.D.worlds.size():
+		var b := btn("", func():
+			world = i
+			redraw())
+		tabs.add_child(b)
+	row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(scroll(row, 142))
+	var m := HBoxContainer.new()
+	m.add_theme_constant_override("separation", 8)
+	v.add_child(scroll(m, 58))
+	for q in MODES:
+		var b := btn(q[1], func():
+			G.mode = q[0]
+			G.ladder = []
+			if not G.mode in ["single", "two", "practice"]: slot = 0
+			redraw())
+		modes[q[0]] = b
+		m.add_child(b)
+	lvlb = btn("", func():
+		G.lvl = (G.lvl + 1) % 3
+		redraw())
+	stb = btn("", func():
+		var l := ["home", "random"]
+		for a in G.D.arenas: l.append(a[0])
+		G.spot = l[(l.find(G.spot) + 1) % l.size()]
+		redraw()
+		G.refresh())
+	var b2 := HBoxContainer.new()
+	b2.add_theme_constant_override("separation", 8)
+	v.add_child(b2)
+	b2.add_child(lvlb)
+	b2.add_child(stb)
+	b2.add_child(btn("Settings", func(): pause(true)))
+	note.add_theme_font_override("font", fx_)
+	note.add_theme_font_size_override("font_size", 22)
+	note.add_theme_color_override("font_color", WHITE)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD
+	b2.add_child(note)
+	var go := btn("Fight", func():
+		if not G.loading: G.begin_match(), true)
+	go.custom_minimum_size = Vector2(190, 58)
+	go.add_theme_font_size_override("font_size", 32)
+	b2.add_child(go)
+	go.name = "Go"
+	go.ready.connect(func(): go.grab_focus.call_deferred())
+func scroll(c: Control, h: int) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.custom_minimum_size = Vector2(0, h)
+	s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	s.scroll_deadzone = 14
+	s.follow_focus = true
+	s.add_child(c)
+	return s
+func redraw():
+	var W: Array = G.D.worlds
+	for i in W.size():
+		var b: Button = tabs.get_child(i)
+		var o := 0
+		for x in W[i][2]: if G.is_open(x): o += 1
+		b.text = "%s %d/%d%s" % [W[i][1], o, W[i][2].size(), "  ★" if G.sv.tr.has(W[i][0]) else ""]
+		paint(b, i == world)
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	heads.clear()
+	for id in W[world][2]: row.add_child(card(id))
+	for k in modes: paint(modes[k], k == G.mode)
+	lvlb.text = LV[G.lvl]
+	var sn := "Rival's home"
+	if G.spot == "random": sn = "Random arena"
+	for a in G.D.arenas: if a[0] == G.spot: sn = a[1]
+	stb.text = "Arena: " + sn
+	var two := G.mode in ["single", "two", "practice"]
+	for n in 2:
+		var d: Dictionary = G.roster[G.pick[n]]
+		var b: Button = side[n][0]
+		var l: Label = side[n][1]
+		b.text = ("P%d  " % (n + 1) if G.mode == "two" else "") + d.name
+		l.text = "%s\n%s: %s\n%s: %s" % [d.who, d.sp, G.D.desc[d.id][0], d.su, G.D.desc[d.id][1]]
+		if n and not two:
+			b.text = {arcade = "Seven rivals", title = "Three rivals", daily = "Today's rival"}[G.mode]
+			l.text = "Six random rivals, then a dictator." if G.mode == "arcade" else ("Beat %s, then its champion." % W[world][1] if G.mode == "title" else G.roster[G.today().i].name + ". " + G.today().r[1])
+		paint(b, two and slot == n)
+	var s := G.streak()
+	note.text = {arcade = "Beat seven rivals to see your ending.", title = "Win the trophy for %s." % W[world][1], daily = ("Won today. " if G.sv.day == G.day_key() else "") + "Streak: %d. Every third day opens a fighter." % s, single = "Tap a name above, then pick a fighter.", two = "Share one keyboard, or use two controllers.", practice = "Your Super bar stays full."}[G.mode]
+	pad.queue_redraw()
+func card(id: String) -> Control:
+	var d: Dictionary = G.roster[G.ix[id]]
+	var o := G.is_open(id)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(240 if not o else 128, 138)
+	var me: bool = G.roster[G.pick[slot]].id == id
+	for k in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(k, box(Color(d.bg) if o else INK, 10, 5 if me else 2, SUN if me else INK))
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), 10, 4, WHITE))
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	var t := TextureRect.new()
+	if o:
+		var at := AtlasTexture.new()
+		at.atlas = load("res://faces/s_%s.jpg" % id)
+		at.region = Rect2(0, 0, 150, 156)
+		t.texture = at
+		heads.append(at)
+	else: t.texture = load("res://faces/%s.jpg" % id)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(t)
+	place(t, [0, 0, 0, 0], [6, 6, 122, 132])
+	if not o: t.modulate = Color(.16, .13, .18)
+	var l := lab(Label.new(), fb, 21, WHITE, 7)
+	b.add_child(l)
+	if o:
+		l.text = d.name
+		place(l, [0, 1, 1, 1], [4, -34, -4, -5])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.clip_text = true
+		if d.name.length() > 13: l.add_theme_font_size_override("font_size", 17)
+	else:
+		l.text = d.name + "\n" + G.D.unlock.get(id, "")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		place(l, [0, 0, 1, 1], [126, 8, -6, -6])
+	if G.sv.own.has(id):
+		var q := lab(Label.new(), fb, 18, SUN, 6)
+		q.text = "Statue %d" % G.sv.own[id]
+		b.add_child(q)
+		place(q, [0, 0, 1, 0], [10, 6, -6, 30])
+	b.pressed.connect(func():
+		G.snd.play("click")
+		if not o:
+			toast("", G.D.unlock.get(id, ""))
+			return
+		G.pick[slot] = G.ix[id]
+		if slot == 0 and G.pick[1] == G.pick[0]: G.pick[1] = G.ix.caes if id != "caes" else G.ix.cleo
+		redraw()
+		G.refresh())
+	return b
+
+# ---------- results, endings, pause ----------
+var ob := {}
+func build_over():
+	root.add_child(over)
+	over.add_theme_stylebox_override("panel", box(Color(INK, .93), 16, 3, SUN, 26))
+	place(over, [.5, .5, .5, .5], [-350, -170, 350, 170])
+	over.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	over.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	over.add_child(v)
+	for q in [["t", ft, 40, SUN], ["q", fb, 28, WHITE], ["s", fx_, 21, SKY], ["f", fx_, 24, WHITE], ["u", fb, 25, SUN]]:
+		var l := lab(Label.new(), q[1], q[2], q[3], 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.custom_minimum_size.x = 640
+		v.add_child(l)
+		ob[q[0]] = l
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	ob.n = btn("Next fight", func():
+		over.visible = false
+		if G.phase == "ending": G.menu()
+		else: G.after_match(), true)
+	ob.b = btn("Fighters", func():
+		over.visible = false
+		G.menu())
+	h.add_child(ob.n)
+	h.add_child(ob.b)
+	over.visible = false
+func result():
+	var w := G.win
+	var me := w.n == 0 or G.mode == "two"
+	var last := G.climb() and me and G.top_rung()
+	var day := G.mode == "daily" and me
+	ob.t.text = "You hold the title" if last and G.mode == "title" else ("Daily challenge won" if day else ("Champion of history" if last else w.d.name + " wins"))
+	var q: Array = w.quote if w.quote.size() else w.d.q[0]
+	ob.q.text = "“" + q[0] + "”"
+	ob.s.text = q[1]
+	ob.f.text = w.d.fact
+	var l := []
+	for id in G.fresh: l.append(G.roster[G.ix[id]].name)
+	G.fresh.clear()
+	ob.u.text = "Unlocked: " + ", ".join(l)
+	ob.u.visible = l.size() > 0
+	ob.n.text = "Done" if day or last and G.mode == "title" else ("See your ending" if last else (("Next fight" if me else "Try again") if G.climb() else "Rematch"))
+	ob.b.visible = true
+	over.visible = true
+	ob.n.grab_focus()
+func ending(id: String):
+	G.phase = "ending"
+	show_phase()
+	var e: Array = G.D.ending[id]
+	ob.t.text = G.roster[G.ix[id]].name
+	ob.q.text = e[0]
+	ob.s.text = "What really happened"
+	ob.f.text = e[1]
+	ob.u.visible = false
+	ob.n.text = "Done"
+	ob.b.visible = false
+	over.visible = true
+	ob.n.grab_focus()
+var pv: VBoxContainer
+func build_pause():
+	root.add_child(pausep)
+	pausep.add_theme_stylebox_override("panel", box(Color(INK, .95), 16, 3, SUN, 26))
+	place(pausep, [.5, .5, .5, .5], [-300, -200, 300, 200])
+	pausep.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pausep.grow_vertical = Control.GROW_DIRECTION_BOTH
+	pausep.visible = false
+	pv = VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 10)
+	pausep.add_child(pv)
+func pause(on: bool):
+	G.paused = on
+	pausep.visible = on
+	pad.reset()
+	if not on: return
+	for c in pv.get_children():
+		pv.remove_child(c)
+		c.queue_free()
+	var g := G.phase != "select"
+	var l := lab(Label.new(), ft, 36, SUN, 0)
+	l.text = "Paused" if g else "Settings"
+	pv.add_child(l)
+	var again := func(): pause(true)
+	pv.add_child(btn("Sound: " + {all = "everything", fx = "effects only", off = "off"}[G.sv.snd], func():
+		G.sv.snd = {all = "fx", fx = "off", off = "all"}[G.sv.snd]
+		G.snd.set_mode(G.sv.snd)
+		G.save()
+		again.call()))
+	pv.add_child(btn("Captions: " + ("on" if G.sv.cap else "off"), func():
+		G.sv.cap = not G.sv.cap
+		G.save()
+		again.call()))
+	if OS.has_feature("mobile"): pv.add_child(btn("Vibration: " + ("on" if G.sv.vib else "off"), func():
+		G.sv.vib = not G.sv.vib
+		G.save()
+		again.call()))
+	pv.add_child(btn("Graphics: " + {auto = "automatic", high = "high", light = "light"}[G.sv.gfx] + (" (next start)" if gfxch else ""), func():
+		G.sv.gfx = {auto = "high", high = "light", light = "auto"}[G.sv.gfx]
+		gfxch = true
+		G.save()
+		again.call()))
+	if g and G.mode == "practice": pv.add_child(btn("Rival: " + ("fights back" if dummy_fights else "stands still"), func():
+		dummy_fights = not dummy_fights
+		G.f[1].I.clear()
+		again.call()))
+	if not g: pv.add_child(btn("Watch the intro", func():
+		pause(false)
+		intro()))
+	if g: pv.add_child(btn("Leave fight", func():
+		pause(false)
+		G.menu()))
+	if not OS.has_feature("mobile"): pv.add_child(btn("Quit game", func(): get_tree().quit()))
+	var b := btn("Back to the fight" if g else "Done", func(): pause(false), true)
+	pv.add_child(b)
+	b.grab_focus()
+var gfxch := false
+# the portraits in the picker breathe and blink: 40 pictures, 10 a second
+var heads := []
+func _process(_d):
+	if not menu.visible: return
+	var k := int(Time.get_ticks_msec() / 100) % 40
+	for i in heads.size():
+		var q := (k + i * 11) % 40
+		heads[i].region.position = Vector2(q % 8 * 150, q / 8 * 156)
+
+func show_phase():
+	var s := G.phase == "select"
+	var fight := not G.phase in ["select", "over", "ending", "load"]
+	menu.visible = s
+	hud.visible = fight
+	pausb.visible = fight
+	pad.visible = fight and pad.touch
+	pad.reset()
+	if s:
+		msg.text = ""
+		sub.text = ""
+		over.visible = false
+		redraw()
+		var go := menu.find_child("Go", true, false)
+		if go: go.grab_focus()
+	if G.phase == "over": result()
+func load_bar(v: float):
+	bar.visible = v >= 0
+	bar.value = v
+func say(a: String, b: String, n: int):
+	msg.text = a
+	sub.text = b
+	mt = n
+	msg.add_theme_font_size_override("font_size", 76 if a.length() < 16 else 54)
+func cc(a: String, n: int):
+	cap.text = "[" + a + "]"
+	cap.visible = true
+	ct = n
+func toast(id: String, t := ""):
+	tq.append([id, t])
+	if tt <= 0: next_toast()
+func next_toast():
+	if tq.is_empty():
+		tst.visible = false
+		tt = 0
+		return
+	var q: Array = tq.pop_front()
+	for c in tst.get_children():
+		tst.remove_child(c)
+		c.queue_free()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	tst.add_child(h)
+	if q[0]:
+		var r := TextureRect.new()
+		r.texture = load("res://faces/%s.jpg" % q[0])
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.custom_minimum_size = Vector2(66, 68)
+		h.add_child(r)
+	var l := lab(Label.new(), fb, 26, WHITE, 0)
+	l.text = "New fighter\n" + G.roster[G.ix[q[0]]].name if q[0] else "How to unlock\n" + q[1]
+	h.add_child(l)
+	tst.visible = true
+	tst.reset_size()
+	tt = 180
+func tick():
+	if mt > 0:
+		mt -= 1
+		if mt == 0:
+			msg.text = ""
+			sub.text = ""
+	if ct > 0:
+		ct -= 1
+		if ct == 0: cap.visible = false
+	if tt > 0:
+		tt -= 1
+		if tt == 0: next_toast()
+func frame():
+	if hud.visible: hud.queue_redraw()
+
+# ---------- input ----------
+const K1 := {KEY_A: "l", KEY_D: "r", KEY_W: "u", KEY_S: "d", KEY_F: "p", KEY_G: "k", KEY_H: "b", KEY_R: "s", KEY_T: "x", KEY_Y: "t"}
+const K2 := {KEY_LEFT: "l", KEY_RIGHT: "r", KEY_UP: "u", KEY_DOWN: "d", KEY_K: "p", KEY_L: "k", KEY_J: "b", KEY_O: "s", KEY_P: "x", KEY_I: "t"}
+const JB := {JOY_BUTTON_DPAD_LEFT: "l", JOY_BUTTON_DPAD_RIGHT: "r", JOY_BUTTON_DPAD_UP: "u", JOY_BUTTON_DPAD_DOWN: "d", JOY_BUTTON_X: "p", JOY_BUTTON_A: "k", JOY_BUTTON_RIGHT_SHOULDER: "b", JOY_BUTTON_LEFT_SHOULDER: "b", JOY_BUTTON_Y: "s", JOY_BUTTON_B: "t"}
+var ax := {}
+func act(n: int, k: String, on: bool):
+	if k in ["l", "r", "u", "d", "b"]: G.inp[n][k] = int(on)
+	elif on: G.press(n, k)
+func _input(e: InputEvent):
+	if G == null: return
+	var playing := hud.visible and not G.paused
+	if e is InputEventKey and not e.echo:
+		var c: int = e.physical_keycode
+		if e.pressed and c == KEY_ESCAPE and (hud.visible or pausep.visible):
+			pause(not G.paused)
+			get_viewport().set_input_as_handled()
+			return
+		if e.pressed and c in [KEY_F11]: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		if K1.has(c) and (playing or not e.pressed): act(0, K1[c], e.pressed)
+		if K2.has(c) and (playing or not e.pressed):
+			if G.mode == "two": act(1, K2[c], e.pressed)
+			elif c in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]: act(0, K2[c], e.pressed)
+		if playing and (K1.has(c) or K2.has(c)): get_viewport().set_input_as_handled()
+	if e is InputEventJoypadButton:
+		var n := mini(1, e.device) if G.mode == "two" else 0
+		if e.pressed and e.button_index == JOY_BUTTON_START and (hud.visible or pausep.visible): pause(not G.paused)
+		elif JB.has(e.button_index) and (playing or not e.pressed):
+			act(n, JB[e.button_index], e.pressed)
+			get_viewport().set_input_as_handled()
+	if e is InputEventJoypadMotion and playing:
+		var n := mini(1, e.device) if G.mode == "two" else 0
+		if e.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+			var q := ["l", "r"] if e.axis == JOY_AXIS_LEFT_X else ["u", "d"]
+			for i in 2:
+				var on: bool = e.axis_value < -.45 if i == 0 else e.axis_value > .45
+				var id := str(n, q[i])
+				if ax.get(id, false) != on:
+					ax[id] = on
+					act(n, q[i], on)
+		if e.axis == JOY_AXIS_TRIGGER_RIGHT and e.axis_value > .6: act(n, "x", true)
+	if (e is InputEventScreenTouch or e is InputEventScreenDrag) and not pad.touch:
+		pad.touch = true
+		show_phase() if hud.visible else null
+	if playing and (e is InputEventScreenTouch or e is InputEventScreenDrag): pad.feed(e)
+func _notification(w):
+	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if hud and hud.visible: pause(true)
+
+class Pad extends Control:
+	var ui
+	var touch := DisplayServer.is_touchscreen_available() and OS.has_feature("mobile")
+	var own := {}
+	var held := {}
+	const B := {p = [-250, -118, 62, "Punch"], k = [-112, -118, 62, "Kick"], b = [-385, -90, 54, "Block"], s = [-190, -248, 52, "Special"], x = [-68, -248, 52, "Super"], t = [-312, -222, 48, "Throw"]}
+	func c0() -> Vector2: return Vector2(150, size.y - 150)
+	func pos(k: String) -> Vector2: return Vector2(size.x + B[k][0], size.y + B[k][1])
+	func reset():
+		own.clear()
+		held.clear()
+		if ui and ui.G: for k in ["l", "r", "u", "d", "b"]: ui.G.inp[0][k] = 0
+		queue_redraw()
+	func feed(e):
+		var p: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
+		if e is InputEventScreenTouch:
+			if e.pressed:
+				if p.x < size.x * .42 and p.y > size.y * .3: own[e.index] = "stick"
+				else:
+					var best := ""
+					var bd := 1e9
+					for k in B:
+						var d: float = p.distance_to(pos(k)) - B[k][2]
+						if d < bd:
+							bd = d
+							best = k
+					if bd < 26:
+						own[e.index] = best
+						ui.act(0, best, true)
+						held[best] = true
+			elif own.has(e.index):
+				var k: String = own[e.index]
+				own.erase(e.index)
+				if k == "stick": for q in ["l", "r", "u", "d"]: set_dir(q, false)
+				else:
+					ui.act(0, k, false)
+					held.erase(k)
+		if own.get(e.index, "") == "stick":
+			var v := p - c0()
+			var on := v.length() > 22
+			set_dir("l", on and v.x < -absf(v.y) * .45)
+			set_dir("r", on and v.x > absf(v.y) * .45)
+			set_dir("u", on and v.y < -absf(v.x) * .6)
+			set_dir("d", on and v.y > absf(v.x) * .6)
+		queue_redraw()
+	func set_dir(k: String, v: bool):
+		ui.act(0, k, v)
+		if v: held[k] = true
+		else: held.erase(k)
+	func _draw():
+		var c := c0()
+		draw_circle(c, 118, Color(ui.INK, .42))
+		draw_arc(c, 118, 0, TAU, 64, Color(ui.WHITE, .5), 3, true)
+		for q in [["l", Vector2(-1, 0)], ["r", Vector2(1, 0)], ["u", Vector2(0, -1)], ["d", Vector2(0, 1)]]:
+			var d: Vector2 = q[1]
+			var n := Vector2(-d.y, d.x)
+			draw_colored_polygon(PackedVector2Array([c + d * 98, c + d * 62 + n * 24, c + d * 62 - n * 24]), ui.SUN if held.has(q[0]) else Color(ui.WHITE, .75))
+		for k in B:
+			var p := pos(k)
+			var r: float = B[k][2]
+			var full: bool = ui.G and ui.G.f.size() and ui.G.f[0].en >= (100 if k == "x" else (25 if k == "s" else 0))
+			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a")}[k]
+			draw_circle(p, r, Color(col.lightened(.3) if held.has(k) else col, .82 if full else .35))
+			draw_arc(p, r, 0, TAU, 48, Color(ui.WHITE, .8 if full else .3), 3, true)
+			var w: float = ui.fb.get_string_size(B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+			draw_string(ui.fb, p + Vector2(-w / 2, 8), B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.WHITE, 1.0 if full else .5))
+
+class Hud extends Control:
+	var ui
+	var lag := [100.0, 100.0]
+	func txt(p: Vector2, s: String, z: int, c: Color, f: Font, al := 0):
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x
+		if al == 1: p.x -= w / 2
+		if al == 2: p.x -= w
+		draw_string_outline(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, 8, ui.INK)
+		draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c)
+	func _draw():
+		var G: Game = ui.G
+		if G.f.size() < 2: return
+		var m := size.x / 2
+		var L := minf(520, m - 80)
+		for n in 2:
+			var f := G.f[n]
+			var s := 1 if n else -1
+			var x0 := m + s * 52
+			lag[n] = maxf(f.hp, lag[n] - .5) if lag[n] > f.hp else f.hp
+			var R := func(y, h, v, c): draw_rect(Rect2(x0 if n else x0 - L * v, y, L * v, h), c)
+			draw_rect(Rect2((x0 if n else x0 - L) - 4, 22, L + 8, 36), ui.INK)
+			R.call(26, 28, 1.0, Color("#3a1420"))
+			R.call(26, 28, lag[n] / 100.0, Color("#fff6e6"))
+			R.call(26, 28, f.hp / 100.0, ui.SUN if f.hp > 30 else Color("#ff5a3a"))
+			draw_rect(Rect2((x0 if n else x0 - L * .7) - 3, 62, L * .7 + 6, 16), ui.INK)
+			var full := f.en >= 100
+			draw_rect(Rect2(x0 if n else x0 - L * .7 * f.en / 100, 65, L * .7 * f.en / 100, 10), Color("#ff7ad0") if full and G.t % 20 < 14 else ui.SKY)
+			for q in [.25, .5, .75]: draw_rect(Rect2(x0 + s * L * .7 * q - 1, 65, 2, 10), ui.INK)
+			txt(Vector2(x0 + s * L, 106), f.d.name, 32, ui.WHITE, ui.fb, 2 if n else 0)
+			for w in 2:
+				var c := Vector2(x0 + s * (L * .78 + w * 28), 70)
+				draw_circle(c, 10, ui.INK)
+				if f.wins > w: draw_circle(c, 7, ui.SUN)
+			if f.combo > 1: txt(Vector2(26 if n == 0 else size.x - 26, 210), "%d hits" % f.combo, 46, ui.SUN, ui.ft, 2 if n else 0)
+		txt(Vector2(m, 62), str(maxi(0, ceili(G.time / 60.0))) if G.mode != "practice" else "∞", 44, ui.WHITE, ui.ft, 1)
+		for n in 2: bubble(G, n)
+		if G.mode == "practice" and G.phase == "fight":
+			txt(Vector2(m, 190), "Down + Punch: uppercut.  Down + Kick: sweep.  Block + direction: dodge.", 24, ui.WHITE, ui.fb, 1)
+		elif not ui.pad.visible and G.rnd == 1 and G.phase in ["intro", "fight"] and G.time > 60 * 50:
+			txt(Vector2(m, size.y - 84), "WASD move   F punch   G kick   H block   R special   T super   Y throw" + ("   |   P2: arrows, K L J O P I" if G.mode == "two" else ""), 24, ui.WHITE, ui.fb, 1)
+	func bubble(G: Game, n: int):
+		var f := G.f[n]
+		if f.said <= 0 or f.quote.is_empty() or G.F3[n] == null: return
+		var w3: Vector3 = G.F3[n].at(4, Vector3(0, 3.9 if f.d.id == "linc" else 2.7, 0))
+		var p := G.cam.unproject_position(w3)
+		var fo: Font = ui.fb
+		var ls := []
+		var l := ""
+		for w in String(f.quote[0]).split(" "):
+			var q: String = l + " " + w if l else w
+			if fo.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x > 300 and l:
+				ls.append(l)
+				l = w
+			else: l = q
+		ls.append(l)
+		var W := 0.0
+		for q in ls: W = maxf(W, fo.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x)
+		W += 32
+		var H := ls.size() * 29 + 20.0
+		var x := clampf(p.x - W / 2, 12, size.x - W - 12)
+		var y := clampf(p.y - H - 18, 158, size.y - H - 20)
+		var a := minf(1, f.said / 10.0)
+		var sb: StyleBoxFlat = ui.box(Color(ui.WHITE, .95 * a), 14)
+		draw_style_box(sb, Rect2(x, y, W, H))
+		var px := clampf(p.x, x + 24, x + W - 24)
+		draw_colored_polygon(PackedVector2Array([Vector2(px - 9, y + H - 1), Vector2(px + 11, y + H - 1), Vector2(px + 1, y + H + 15)]), Color(ui.WHITE, .95 * a))
+		for i in ls.size(): draw_string(fo, Vector2(x + 16, y + 32 + i * 29), ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.INK, a))
+
+# ---------- introduction: five pictures with one line each, then the title. plays once by itself ----------
+const TALE := [["temple", "Outside of time, there is a room full of empty pedestals.", "bell", "bell rings"], ["arena", "Thirty-nine figures from history have been called to fill it.", "horn", "horns call"], ["", "Queens and pirates. Painters and presidents. Thinkers and tyrants.", "march", "marching feet"], ["castle", "Lose, and you turn to stone.", "stone", "stone cracks"], ["ship", "Win, and you make history.", "superc", "deep rising tone"]]
+var tale: Control
+var tn := -1
+var tw: Tween
+func intro():
+	tale = Control.new()
+	root.add_child(tale)
+	tale.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tale.clip_contents = true
+	var bg := ColorRect.new()
+	bg.color = INK
+	tale.add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: beat(tn + 1))
+	var sk := btn("Skip", func(): beat(99))
+	tale.add_child(sk)
+	place(sk, [1, 1, 1, 1], [-124, -76, -18, -18])
+	sk.grab_focus()
+	G.sv.intro = true
+	G.save()
+	tn = -1
+	beat(0)
+func beat(n: int):
+	if tale == null: return
+	if tw: tw.kill()
+	var old := tale.get_node_or_null("scene")
+	if old:
+		old.name = "gone"
+		old.queue_free()
+	if n > TALE.size():
+		tale.queue_free()
+		tale = null
+		var go := menu.find_child("Go", true, false)
+		if go: go.grab_focus()
+		return
+	tn = n
+	var c := Control.new()
+	c.name = "scene"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tale.add_child(c)
+	tale.move_child(c, 1)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.modulate.a = 0
+	var sz := root.size
+	tw = create_tween().set_parallel()
+	tw.tween_property(c, "modulate:a", 1.0, .6)
+	if n == TALE.size():
+		var t := pic("res://title_tall.png", TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		c.add_child(t)
+		t.position = sz * .12
+		t.size = sz * .76
+		t.pivot_offset = t.size / 2
+		t.scale = Vector2(2, 2)
+		tw.tween_property(t, "scale", Vector2.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		G.snd.play("ko")
+		tw.chain().tween_interval(2.6)
+		tw.chain().tween_callback(func(): beat(99))
+		return
+	var q: Array = TALE[n]
+	if q[0]:
+		var t := pic("res://intro/s_%s.jpg" % q[0], TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		c.add_child(t)
+		t.size = sz
+		t.pivot_offset = sz * Vector2(.5, .4)
+		t.modulate = Color(.66, .66, .66)
+		tw.tween_property(t, "scale", Vector2(1.14, 1.14), 5.0)
+	else:
+		var w := sz.x / 8.0
+		for i in 32:
+			var t := pic("res://faces/%s.jpg" % G.roster[i].id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+			c.add_child(t)
+			t.position = Vector2(i % 8 * w + 3, i / 8 * w * 1.04 + 3)
+			t.size = Vector2(w - 6, w * 1.04 - 6)
+			t.modulate = Color(.62, .62, .62, 0)
+			tw.tween_property(t, "modulate:a", 1.0, .35).set_delay(i * .045)
+	var l := lab(Label.new(), ft, 50, WHITE, 16)
+	l.text = q[1]
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(l)
+	place(l, [.1, .68, .9, .92], [0, 0, 0, 0])
+	G.snd.play(q[2], .8)
+	cc_now(q[3])
+	tw.chain().tween_interval(4.0)
+	tw.chain().tween_callback(func(): beat(n + 1))
+func cc_now(a: String):
+	if G.sv.cap: cc(a, 100)
+func pic(p: String, m: int) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load(p)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = m
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t

@@ -1,0 +1,94 @@
+class_name Arena extends Node3D
+# loads one arena and sets its sky, sun, lamps, haze and tone
+const CX := 52.4
+static var hq := true
+var env := Environment.new()
+var we := WorldEnvironment.new()
+var key := DirectionalLight3D.new()
+var rim := DirectionalLight3D.new()
+var pt := OmniLight3D.new()
+var fxl := OmniLight3D.new()
+var scene: Node3D
+var id := ""
+var ex := 1.0
+var crowd := []
+var cheer := 0.0
+func _init():
+	we.environment = env
+	for n in [we, key, rim, pt, fxl]: add_child(n)
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = .5
+	env.glow_bloom = .04
+	env.glow_hdr_threshold = 1.1
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.02
+	key.shadow_enabled = true
+	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	key.directional_shadow_max_distance = 190
+	key.shadow_bias = .06
+	key.shadow_normal_bias = 1.2
+	key.shadow_blur = 1.2
+	fxl.omni_range = 70
+	fxl.omni_attenuation = 1.0
+	fxl.light_energy = 0
+static func col(h: String) -> Color: return Color(h)
+func open(i: String):
+	if id == i: return
+	id = i
+	if scene: scene.queue_free()
+	scene = load("res://stages/%s.scn" % i).instantiate()
+	add_child(scene)
+	var s: Dictionary = scene.get_meta("st")
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/sky.gdshader")
+	var v := func(a): return Vector3(a[0], a[1], a[2])
+	var lin := func(h): var c := Color(h).srgb_to_linear(); return Vector3(c.r, c.g, c.b)
+	m.set_shader_parameter("pan", load("res://stages/sky_%s.jpg" % i))
+	m.set_shader_parameter("gnd", lin.call(s.gnd) * .55)
+	m.set_shader_parameter("kd", v.call(s.key[2]).normalized())
+	m.set_shader_parameter("kc", lin.call(s.key[0]))
+	m.set_shader_parameter("rd", v.call(s.rim[2]).normalized())
+	m.set_shader_parameter("rc", lin.call(s.rim[0]))
+	var sky := Sky.new()
+	sky.sky_material = m
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	env.sky = sky
+	env.ambient_light_energy = .8
+	env.fog_light_color = Color(s.fog[0])
+	env.fog_density = 1.0
+	env.fog_depth_begin = 0.0
+	env.fog_depth_end = 2.2 / s.fog[1]
+	env.fog_depth_curve = .75
+	ex = s.ex
+	env.tonemap_exposure = s.ex * .68
+	env.ssao_enabled = hq and RenderingServer.get_current_rendering_method() == "forward_plus"
+	env.ssao_radius = 3.0
+	env.ssao_intensity = 2.2
+	env.ssao_light_affect = .15
+	# lights arrive in three.js units, where a surface shows light divided by pi
+	key.light_color = Color(s.key[0])
+	key.light_energy = s.key[1] / PI
+	key.look_at_from_position(v.call(s.key[2]), Vector3.ZERO)
+	rim.light_color = Color(s.rim[0])
+	rim.light_energy = s.rim[1] * .66 / PI
+	rim.look_at_from_position(v.call(s.rim[2]), Vector3.ZERO)
+	pt.visible = s.get("pt") != null
+	if pt.visible:
+		pt.light_color = Color(s.pt[0])
+		pt.light_energy = s.pt[1] * .05
+		pt.omni_range = 60
+		pt.position = v.call(s.pt[2])
+	crowd = scene.find_children("*", "MultiMeshInstance3D", true, false).filter(func(q): return q.is_in_group("crowd"))
+func tick(want: float):
+	if crowd.size():
+		cheer += (want - cheer) * (.09 if want > cheer else .03)
+		for c in crowd: c.material_override.set_shader_parameter("uCh", cheer)
+	fxl.light_energy *= .7

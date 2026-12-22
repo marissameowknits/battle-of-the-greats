@@ -1,0 +1,343 @@
+class_name Fighter3 extends Node3D
+# the 3D body: 25 free bones posed in code, feet that stay planted, weapon, face and springs
+const BN := ["pelvis","spine","chest","neck","head","uaR","faR","haR","uaL","faL","haL","thR","shR","ftR","thL","shL","ftL","tail1","tail2","jaw","wep","off","ht","eL","eR"]
+enum {PELVIS,SPINE,CHEST,NECK,HEAD,UAR,FAR_,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,TAIL1,TAIL2,JAW,WEP,OFF,HT,EL,ER}
+const U := 12.4
+var id := ""
+var cape := false
+var J := {}
+var R: Array[Vector3] = []
+var Q: Array[Quaternion] = []
+var W: Array[Vector3] = []
+var floor_y := 0.0
+var sk: RID
+var skin: MeshInstance3D
+var body: MeshInstance3D
+var mats: Array[ShaderMaterial] = []
+var sw := [0.0, 0.0, 0.0]
+var sv := [0.0, 0.0, 0.0]
+var ft := [null, null]
+var fk := [2.0, -2.0]
+var sf := 0
+var sx := 0.0
+var gz := [0.0, 0.0]
+var f0 := [0.0, 0.0, 0.0]
+var blink := 60.0
+var T := Transform3D()
+static var det: TextureLayered
+static var hair: Texture2D
+
+static func deg_y(a: float) -> Quaternion: return Quaternion(Vector3.UP, deg_to_rad(a))
+static func deg_x(a: float) -> Quaternion: return Quaternion(Vector3.RIGHT, deg_to_rad(a))
+static func deg_z(a: float) -> Quaternion: return Quaternion(Vector3.BACK, deg_to_rad(a))
+static func between(a: Vector3, b: Vector3) -> Quaternion:
+	if a.dot(b) < -.99999: return Quaternion(Vector3.RIGHT, PI)
+	return Quaternion(a, b)
+
+static func files(id_: String) -> Array:
+	return ["res://skins/%s.jpg" % id_, "res://skins/%s_n.jpg" % id_]
+
+# unpacks one fighter: pictures -> plain arrays -> two meshes. safe to run on a worker thread
+static func unpack(id_: String) -> Array:
+	var b := FileAccess.get_file_as_bytes("res://fighters/%s.fig" % id_)
+	var hn := b.decode_u32(0)
+	var h: Dictionary = JSON.parse_string(b.slice(4, 4 + hn).get_string_from_utf8())
+	var at_ := 4 + hn
+	var raw := {}
+	for k in h.m:
+		var im := Image.new()
+		im.load_webp_from_buffer(b.slice(at_, at_ + int(h.m[k][1])))
+		at_ += int(h.m[k][1])
+		im.convert(Image.FORMAT_RGBA8)
+		raw[k] = [im.get_data(), im.get_width(), im.get_height(), int(h.m[k][0])]
+	# read bytes as one picture format, turn them into another
+	var conv := func(k: String, from: int, to: int, px: int) -> PackedByteArray:
+		var r: Array = raw[k]
+		var im := Image.create_from_data(r[1] / px, r[2], false, from, r[0])
+		im.convert(to)
+		return im.get_data()
+	var v3 := func(k: String, from: int, px: int, t: Transform3D) -> PackedVector3Array:
+		var by: PackedByteArray = conv.call(k, from, Image.FORMAT_RGBF, px)
+		return t * by.slice(0, raw[k][3] * 12).to_vector3_array()
+	var sp: float = h.sp
+	var pt := Transform3D(Basis.from_scale(Vector3(sp, sp, sp)), Vector3(h.lo[0], h.lo[1], h.lo[2]))
+	var surf := func(s: String) -> Array:
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		var n: int = raw[s + "p"][3]
+		a[Mesh.ARRAY_VERTEX] = v3.call(s + "p", Image.FORMAT_RGBA16, 2, pt)
+		a[Mesh.ARRAY_NORMAL] = s8v(raw[s + "n"][0], raw[s + "n"][1], raw[s + "n"][2], n, 1.0)
+		a[Mesh.ARRAY_TEX_UV] = conv.call(s + "u", Image.FORMAT_RG16, Image.FORMAT_RGF, 1).slice(0, n * 8).to_vector2_array()
+		a[Mesh.ARRAY_COLOR] = conv.call(s + "c", Image.FORMAT_RGBA8, Image.FORMAT_RGBAF, 1).slice(0, n * 16).to_color_array()
+		a[Mesh.ARRAY_BONES] = raw[s + "b"][0].slice(0, n * 16).to_int32_array()
+		a[Mesh.ARRAY_WEIGHTS] = conv.call(s + "w", Image.FORMAT_RGBA8, Image.FORMAT_RGBAF, 1).slice(0, n * 16).to_float32_array()
+		a[Mesh.ARRAY_INDEX] = raw[s + "i"][0].slice(0, raw[s + "i"][3] * 12).to_int32_array()
+		if s != "h":
+			a[Mesh.ARRAY_CUSTOM0] = conv.call(s + "p", Image.FORMAT_RGBA16, Image.FORMAT_RGBAH, 2).slice(0, n * 8)
+			a[Mesh.ARRAY_CUSTOM1] = raw[s + "n"][0].slice(0, n * 4)
+		return a
+	const CF := (Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	var sm := ArrayMesh.new()
+	for q in ["blink", "effort", "pain"]: sm.add_blend_shape(q)
+	sm.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	var a: Array = surf.call("s")
+	var n: int = raw.sp[3]
+	a[Mesh.ARRAY_TANGENT] = s8f(raw.st, n)
+	var zn := PackedVector3Array()
+	zn.resize(n)
+	var zt := PackedFloat32Array()
+	zt.resize(n * 4)
+	var bs := []
+	for m in ["smb", "smr", "smp"]:
+		var q := []
+		q.resize(Mesh.ARRAY_MAX)
+		q[Mesh.ARRAY_VERTEX] = s8v(raw[m][0], raw[m][1], raw[m][2], n, .4)
+		q[Mesh.ARRAY_NORMAL] = zn
+		q[Mesh.ARRAY_TANGENT] = zt
+		bs.append(q)
+	sm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, bs, {}, CF)
+	var bm := ArrayMesh.new()
+	a = surf.call("c")
+	a[Mesh.ARRAY_TEX_UV2] = conv.call("c2", Image.FORMAT_RGBA8, Image.FORMAT_RGF, 1).slice(0, raw.cp[3] * 8).to_vector2_array()
+	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, CF)
+	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf.call("h"))
+	sm.set_meta("info", h)
+	return [sm, bm]
+# signed bytes: flip the top bit so they read as 0..1, then stretch back to -1..1
+static func flip(d: PackedByteArray) -> PackedByteArray:
+	var q := d.to_int64_array()
+	for i in q.size(): q[i] ^= -9187201950435737472
+	return q.to_byte_array()
+static func s8v(d: PackedByteArray, w: int, hh: int, n: int, k: float) -> PackedVector3Array:
+	var im := Image.create_from_data(w, hh, false, Image.FORMAT_RGBA8, flip(d))
+	im.convert(Image.FORMAT_RGBF)
+	var s := 255.0 / 127 * k
+	var o := -128.0 / 127 * k
+	return Transform3D(Basis.from_scale(Vector3(s, s, s)), Vector3(o, o, o)) * im.get_data().slice(0, n * 12).to_vector3_array()
+static func s8f(r: Array, n: int) -> PackedFloat32Array:
+	var x: PackedVector3Array = s8v(r[0], r[1], r[2], n, 1.0)
+	var o := PackedFloat32Array()
+	o.resize(n * 4)
+	var d: PackedByteArray = r[0]
+	for i in n:
+		var v := x[i]
+		o[i * 4] = v.x
+		o[i * 4 + 1] = v.y
+		o[i * 4 + 2] = v.z
+		o[i * 4 + 3] = -1.0 if d[i * 4 + 3] > 127 else 1.0
+	return o
+
+func setup(id_: String, cape_: bool, ms := []):
+	id = id_
+	cape = cape_
+	if det == null:
+		det = load("res://tex/detail.png")
+		hair = load("res://tex/hair.png")
+	var fs := files(id)
+	if ms.is_empty(): ms = unpack(id)
+	var sm: ArrayMesh = ms[0]
+	var bm: ArrayMesh = ms[1]
+	var inf: Dictionary = sm.get_meta("info")
+	for k in inf.j: J[k] = Vector3(inf.j[k][0], inf.j[k][1], inf.j[k][2])
+	floor_y = inf.floor
+	for n in BN:
+		R.append(J.get(n, Vector3.ZERO))
+		Q.append(Quaternion.IDENTITY)
+		W.append(Vector3.ZERO)
+	R[TAIL1] = Vector3(0, J.uaR.y + .3, -.7) if cape else Vector3(0, J.thR.y + .3, -.7)
+	R[TAIL2] = Vector3(0, J.uaR.y - 4.3, -1.3) if cape else Vector3(0, J.thR.y - 2.2, -1)
+	R[HT] = Vector3(0, J.head.y + .3, J.head.z - 1.1)
+	sk = RenderingServer.skeleton_create()
+	RenderingServer.skeleton_allocate_data(sk, 25)
+	for p in ["skin", "cloth", "hair"]:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/%s.gdshader" % p)
+		mats.append(m)
+	mats[0].set_shader_parameter("map", load(fs[0]))
+	mats[0].set_shader_parameter("nm", load(fs[1]))
+	mats[0].set_shader_parameter("det", det)
+	mats[1].set_shader_parameter("det", det)
+	mats[2].set_shader_parameter("map", hair)
+	for i in 2:
+		mats[i].set_shader_parameter("ro", Vector3(inf.lo[0], inf.lo[1], inf.lo[2]))
+		mats[i].set_shader_parameter("rs", inf.sp)
+	skin = MeshInstance3D.new()
+	skin.mesh = sm
+	skin.set_surface_override_material(0, mats[0])
+	body = MeshInstance3D.new()
+	body.mesh = bm
+	body.set_surface_override_material(0, mats[1])
+	body.set_surface_override_material(1, mats[2])
+	for m in [skin, body]:
+		m.custom_aabb = AABB(Vector3(-30, -25, -30), Vector3(60, 60, 60))
+		add_child(m)
+		RenderingServer.instance_attach_skeleton(m.get_instance(), sk)
+	rotation = Vector3.ZERO
+
+func _notification(w):
+	if w == NOTIFICATION_PREDELETE and sk.is_valid(): RenderingServer.free_rid(sk)
+
+func look_param(k: String, v: float):
+	for m in mats: m.set_shader_parameter(k, v)
+
+func face(e: Array, look: Array):
+	blink -= 1
+	if blink < 0: blink = 70 + randf() * 190
+	var bl := sin((7 - blink) / 7 * PI) if blink < 7 else 0.0
+	for i in 3: f0[i] += (e[i] - f0[i]) * .22
+	skin.set_blend_shape_value(0, clampf(bl * (1 - f0[1] * .7), 0, 1))
+	skin.set_blend_shape_value(1, f0[0])
+	skin.set_blend_shape_value(2, f0[1])
+	gz[0] += (look[0] - gz[0]) * .2
+	gz[1] += (look[1] - gz[1]) * .2
+
+func spring(vx: float, t: float):
+	var w := [16 + minf(60, maxf(-14, vx * 7)) + 4 * sin(t / 13), minf(50, maxf(-10, vx * 6)) + 7 * sin(t / 9 + 1), 5 * sin(t / 17)]
+	for i in 3:
+		sv[i] = (sv[i] + (w[i] - sw[i]) * .05) * .86
+		sw[i] += sv[i]
+
+func steps(x: float, f: int, vx: float, on: bool):
+	var X := x / U
+	var want := []
+	for z in fk: want.append(z + clampf(vx * f / U * 7, -2.6, 2.6))
+	if not on or ft[0] == null or sf != f or absf(X - sx) > 6:
+		sf = f
+		ft = []
+		for w in want: ft.append({w = X + w * f, z = w, lift = 0.0, t = 1.0, a = 0.0})
+		sx = X
+		return
+	sx = X
+	var fast := absf(vx) > .4
+	var sp := .13 if fast else .085
+	var e0 := absf((ft[0].w - X) * f - want[0])
+	var e1 := absf((ft[1].w - X) * f - want[1])
+	if not (ft[0].t < 1 or ft[1].t < 1) or maxf(e0, e1) > 6.5:
+		var i := 0 if e0 > e1 else 1
+		if [e0, e1][i] > (1.5 if fast else 1.15) and ft[i].t >= 1:
+			ft[i].t = 0.0
+			ft[i].a = ft[i].w
+	for i in 2:
+		var q: Dictionary = ft[i]
+		if q.t < 1:
+			q.t = minf(1, q.t + sp)
+			var e: float = q.t * q.t * (3 - 2 * q.t)
+			q.w = q.a + ((X + want[i] * f) - q.a) * e
+			q.lift = sin(q.t * PI) * minf(1.1, .25 + absf(want[i] * f + X - q.a) * .22)
+		else: q.lift = 0.0
+		q.z = (q.w - X) * f
+
+func S(i: int, q: Quaternion, par: int, jp: Vector3):
+	Q[i] = q
+	W[i] = Q[par] * (jp - R[par]) + W[par]
+
+func aim(a: Vector3, b: Vector3, yaw: float, side: float, ang: float) -> Quaternion:
+	var y := deg_y(yaw)
+	var r := y * (b - a).normalized()
+	var d := Vector3(side, -cos(deg_to_rad(ang)), sin(deg_to_rad(ang))).normalized()
+	return between(r, d) * y
+
+func turn(a: Vector3, b: Vector3, dir: Vector3, yaw: float) -> Quaternion:
+	var y := deg_y(yaw)
+	return between(y * (b - a).normalized(), dir) * y
+
+func low() -> float:
+	var lo := 0.0
+	for i in [FTR, FTL]:
+		for z in [-.45, 1.7]: lo = minf(lo, (Q[i] * Vector3(0, floor_y - R[i].y - .05, z) + W[i]).y)
+	return lo
+
+func pose(p: Array, o: Dictionary):
+	var tw: float = p[11]
+	var ln: float = p[0]
+	var br: float = o.breath
+	W[0] = Vector3(0, 0, o.sz)
+	Q[0] = deg_y(-26 + tw * .35) * deg_x(ln * .35)
+	S(SPINE, deg_y(-30 + tw * .65) * deg_x(ln * .75), PELVIS, R[SPINE])
+	S(CHEST, deg_y(-34 + tw) * deg_x(ln * 1.05 - br * 1.2), SPINE, R[CHEST])
+	S(NECK, deg_y(-34 + tw * .4) * deg_x(ln * .6 + p[1] * .4 + 8), CHEST, R[NECK])
+	var cy := -34 + tw
+	var hy := clampf(-36 + tw * .1 + o.look, cy - 30, cy + 30)
+	var np: float = ln * .6 + p[1] * .4 + 8
+	S(HEAD, deg_y(hy) * deg_x(clampf(ln * .22 + p[1] + 4, np - 20, np + 22)), NECK, R[HEAD])
+	S(JAW, Q[HEAD] * deg_x(o.jaw * 16), HEAD, R[JAW])
+	for l in [[THR, SHR, FTR, p[4], p[5], -1], [THL, SHL, FTL, p[2], p[3], 1]]:
+		var a: float = l[3]
+		var b: float = l[4]
+		var up := maxf(0, sin(deg_to_rad(maxf(0, a - 45))))
+		var rt: bool = l[5] < 0
+		S(l[0], aim(R[l[0]], R[l[1]], -22, l[5] * (.2 - .16 * up) + (p[12] if rt else 0.0), a), PELVIS, R[l[0]])
+		S(l[1], aim(R[l[1]], R[l[2]], -22, l[5] * .05, b), l[0], R[l[1]])
+		var k := .3 + .7 * smoothstep(45, 85, absf(b))
+		S(l[2], deg_y(-22 if rt else -48) * deg_x(-b * k + (6 if b < -15 and k < .6 else 0)), l[1], R[l[2]])
+	for l in [[UAR, FAR_, HAR, p[8], p[9], -1], [UAL, FAL, HAL, p[6], p[7], 1]]:
+		var a: float = l[3]
+		var b: float = l[4]
+		var rt: bool = l[5] < 0
+		var c := absf(cos(deg_to_rad(a)))
+		var ex := maxf(0, sin(deg_to_rad(a)) * sin(deg_to_rad(b)))
+		S(l[0], aim(R[l[0]], R[l[1]], -30 + tw, l[5] * (.46 * c + .12 - .2 * ex * (1.0 if rt else .3)), a), CHEST, R[l[0]])
+		S(l[1], aim(R[l[1]], R[l[2]], -30 + tw, -l[5] * (.42 * (1 - ex) - .06) + (-.1 if rt else 0.0), b), l[0], R[l[1]])
+		S(l[2], Q[l[1]], l[1], R[l[2]])
+	var ey := Q[HEAD] * deg_y(gz[0]) * deg_x(gz[1])
+	S(EL, ey, HEAD, R[EL])
+	S(ER, ey, HEAD, R[ER])
+	W[WEP] = Q[HAR] * (J.grR - R[HAR]) + W[HAR]
+	var wa := deg_to_rad(p[10])
+	Q[WEP] = between(Vector3.UP, Vector3(-.16, -cos(wa), sin(wa)).normalized())
+	W[OFF] = Q[HAL] * (J.grL - R[HAL]) + W[HAL]
+	Q[OFF] = deg_y(-14) * deg_x(ln * .5 - 6)
+	var par := CHEST if cape else PELVIS
+	var sway: float = clampf(sw[0] - 16, -14, 34)
+	S(TAIL1, deg_y(-32 + tw * .8 if cape else -26.0) * deg_x(ln * (.55 if cape else .2) + 5 + sway * (.5 if cape else .3)), par, R[TAIL1])
+	S(TAIL2, Q[TAIL1] * deg_x(3 + sway * .6), TAIL1, R[TAIL2])
+	S(HT, deg_y(-24) * deg_x(sw[1] * .7 - 4) * deg_z(sw[2]), HEAD, R[HT])
+	var an := Q[HT].angle_to(Q[HEAD])
+	if an > .42: Q[HT] = Q[HT].slerp(Q[HEAD], 1 - .42 / an)
+	var rot: float = o.rot
+	var k: float = o.plant
+	var lo := low()
+	fk = [W[FTR].z, W[FTL].z]
+	var h := -lo * (1 - rot) + 1.15 * rot
+	if k > 0:
+		h -= o.dip
+		for i in 2:
+			var F = ft[i]
+			if F == null: continue
+			var th := THR if i == 0 else THL
+			var sh := th + 1
+			var fo := th + 2
+			var w := W[fo]
+			var tg := w.lerp(Vector3(w.x, (-lo + w.y) + F.lift - h, F.z), k)
+			var a := W[th]
+			var l1 := R[sh].distance_to(R[th])
+			var l2 := R[fo].distance_to(R[sh])
+			var d := tg - a
+			var L := d.length()
+			var mx := (l1 + l2) * .995
+			if L > mx:
+				d *= mx / L
+				L = mx
+			var n := d.normalized()
+			var ang := acos(clampf((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1))
+			var pole := Vector3((-1 if i == 0 else 1) * .28, .15, 1).normalized()
+			pole = (pole - n * pole.dot(n)).normalized()
+			var kd := n * cos(ang) + pole * sin(ang)
+			var kn := a + kd * l1
+			var sd := (a + d - kn).normalized()
+			S(th, turn(R[th], R[sh], kd, -22), PELVIS, R[th])
+			S(sh, turn(R[sh], R[fo], sd, -22), th, R[sh])
+			var fq := Q[fo]
+			if F.lift > .02: fq = fq * deg_x(minf(26, F.lift * 16))
+			S(fo, fq, sh, R[fo])
+	T = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-90 * rot)), Vector3(0, h, 0))
+	for i in 25:
+		var m := T * Transform3D(Basis(Q[i]), W[i])
+		if i != WEP and i != OFF: m = m * Transform3D(Basis(), -R[i])
+		RenderingServer.skeleton_bone_set_transform(sk, i, m)
+
+func place(x: float, y: float, f: int):
+	transform = Transform3D(Basis.from_scale(Vector3(f, 1, 1)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO)
+
+func at(i: int, off := Vector3.ZERO) -> Vector3:
+	return transform * (T * (Q[i] * off + W[i]))
