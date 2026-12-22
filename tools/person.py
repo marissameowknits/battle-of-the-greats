@@ -156,7 +156,7 @@ class C:
         if W=='tail':
             w[:]=0;a=ss(s.hip+.4,y1,y);w[:,BI['pelvis']]=1-np.clip(a*2.2,0,1);w[:,BI['tail1']]=np.clip(a*2.2,0,1)*(1-ss(.45,1,a));w[:,BI['tail2']]=np.clip(a*2.2,0,1)*ss(.45,1,a)
         v2,q2,c2,w2=compact(v,s.kq[f],c,w);t2=tri(q2);v2,_=smoothedge(v2,t2,8);N=nrm(v2,t2);n=len(v2)
-        s.o.add(np.concatenate([v2,v2-N*.05]),np.concatenate([t2,t2[:,::-1]+n]),np.clip(np.concatenate([c2,c2*.55]),0,1),mat,rough,metal,np.concatenate([w2,w2]),np.concatenate([N,-N]))
+        s.o.add(np.concatenate([v2,v2-N*.05]),np.concatenate([t2,t2[:,::-1]+n]),np.clip(np.concatenate([c2,c2*.55]),0,1),mat,rough,metal,np.concatenate([w2,w2]),np.concatenate([N,-N]),1)
     def cape(s,col,y1,wid=2.3,mat='wool',lin='#5a0f1c',trim=None):
         nu,nv=60,40;u=np.linspace(-1,1,nu)[:,None];t=np.linspace(0,1,nv)[None];x=u*(1.75+(wid-1.75)*t);y=s.sh+.55-.35*np.abs(u)**2*(1-t)+(y1-s.sh)*t*1.0+0*u;z=-.95-.35*(1-np.abs(u)**3)-.9*t**1.3+.75*np.abs(u)**4*(1-t)
         z=z+(.06+.2*t)*np.sin(u*17+1.5*np.sin(t*4))+.05*vn(np.stack([x*2,y,x*0],-1));v=np.stack([x+0*t,y,z],-1).reshape(-1,3);q=grid(nu,nv);tt=tri(q);N=nrm(v,tt)
@@ -164,7 +164,7 @@ class C:
         T=np.broadcast_to(t,(nu,nv)).reshape(-1);w=np.zeros((len(v),len(BN)));a=ss(.0,.3,T);b=ss(.35,1,T);w[:,BI['chest']]=1-a;w[:,BI['tail1']]=a*(1-b);w[:,BI['tail2']]=a*b
         c=np.broadcast_to(hexc(col),(len(v),3)).copy()
         if trim:c[(T>.965)]=hexc(trim)
-        n=len(v);s.o.add(np.concatenate([v,v-N*.06]),np.concatenate([tt,tt[:,::-1]+n]),np.concatenate([c,np.broadcast_to(hexc(lin),c.shape)]),mat,.85,0,np.concatenate([w,w]),np.concatenate([N,-N]))
+        n=len(v);s.o.add(np.concatenate([v,v-N*.06]),np.concatenate([tt,tt[:,::-1]+n]),np.concatenate([c,np.broadcast_to(hexc(lin),c.shape)]),mat,.85,0,np.concatenate([w,w]),np.concatenate([N,-N]),2)
         s.capekeep=True
     # ----- head -----
     def rel(s,p):return p-s.E

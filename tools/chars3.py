@@ -133,6 +133,7 @@ def f(c):
 @ch('nero',sex='male',old=.05,muscle=.42,weight=.86,height=.0,det={'head/head-fat-incr':.7,'neck/neck-double-incr':.8,'neck/neck-scale-horiz-incr':.5,'head/head-round':.6,'mouth/mouth-lowerlip-volume-incr':.4,'eyebrows/eyebrows-trans-down':.4,'chin/chin-prominent-incr':.3})
 def f(c):
     c.eyes('#6a8290');p='#4c1448';wt='#e6dcc6'
+    c.cloth(lambda a,l,s,y,q:(l&(s<.55))|(~a&(y<c.hip+.6)),.06,wt,'linen',.9,0,.06)
     c.cloth(lambda a,l,s,y,q:(a&(s<.8))|(~a&~l&(y>c.hip-.2)&(y<c.nk-.25)),.1,wt,'linen',.85,0,.09,torso=True)
     g=lambda v,k,t,th:np.where((t>.94)[:,None],hexc(G),k)
     c.skirt(-6.3,wt,.35,'linen',.85,.12,.12,13,g);c.skirt(-4.4,p,.5,'silk',.5,.15,.22,11,g,part=lambda th,y:(th>-2.4)&(th<.95+.16*(y+4)))
@@ -151,7 +152,7 @@ def f(c):
     for s in(-1,1):v,t=tube([[s*.6,1.7,0],[s*1.35,2.6,0],[s*1.2,3.7,0],[s*.85,4.5,0],[s*1.15,5.1,0],[s*1.4,5.0,0]],[.17,.15,.13,.12,.1,.05],12);W_(c,v,t,G)
     v,t=tube([[-1.15,4.4,0],[1.15,4.4,0]],.09,10);W_(c,v,t,G)
     for x in np.linspace(-.5,.5,7):v,t=tube([[x*.6,1.7,.3],[x*1.2,4.4,.08]],.02,6);W_(c,v,t,'#f4ecd0','metal',.3,.6)
-    return lambda a,l,s,y:(a&(s>.7))|(~a&~l&(y>c.sh-.1))
+    return lambda a,l,s,y:(a&(s>.7))|(~a&~l&(y>c.sh-.1))|(l&(s>.4))
 # ---------------------------------------------------------------- Cromwell
 @ch('crom',sex='male',old=.45,muscle=.76,weight=.62,height=.05,det={'nose/nose-width2-incr':.6,'nose/nose-width3-incr':.5,'nose/nose-scale-vert-incr':.4,'head/head-square':.5,'chin/chin-width-incr':.3,'eyes/@eye-bag-incr':.4})
 def f(c):

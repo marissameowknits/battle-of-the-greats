@@ -33,6 +33,8 @@ In solo matches the arrows also move player 1.
 - **Rendering:** physically based materials, shadows, reflections, bloom and color grading in WebGL 2 through three.js
 - **Arenas:** built from code when they load, including the textures
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
+- **Cloth:** skirts, coats and capes are simulated, so they swing, trail and drape over the legs
+- **Statue room:** finish a rival with your Special and their statue goes on show. 3 times turns it bronze, 5 turns it gold. Progress is saved in the browser
 - **Graphics menu:** auto, high or light. High adds floor reflections, contact shadows, background blur and sharper skin, and is the default on computers
 - **Phones:** touch controls, and picture quality that drops by itself on slower devices
 

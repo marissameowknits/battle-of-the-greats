@@ -85,6 +85,7 @@ def f(c):
 @ch('curi',sex='female',old=.32,muscle=.42,weight=.42,det={'head/head-square':.25,'nose/nose-width1-incr':.3,'mouth/mouth-angles-down':.3,'forehead/forehead-scale-vert-incr':.4,'eyes/@eye-bag-incr':.4})
 def f(c):
     c.eyes('#7f8c90');k='#232a33'
+    c.cloth(lambda a,l,s,y,p:(l&(s<2.))|(~a&(y<c.hip+.6)),.05,'#15171c','silk',.7,0,.03)
     c.cloth(lambda a,l,s,y,p:(a&(s<1.9))|(~a&~l&(y>c.hip+.6)&(y<c.nk+.2)),lambda c:.1+.16*np.exp(-((c.S-.1)/.3)**2)*c.isarm,k,'wool',.88,0,.09,torso=True)
     c.skirt(-7.3,k,.75,'wool',.9,.13,.12,13);c.ring(c.hip+1.45,c.hip+1.8,.07,'#14181e','leather',.5);v,t=box(c.at(0,c.hip+1.62)+[0,0,.13],[.34,.3,.07]);put(c,v,t,'#b9c2c8','metal',.3,1,'spine')
     for x in(-.62,-.38,.38,.62):c.strip([[x,c.sh+.2],[x*.62,c.hip+1.8]],.07,.06,k,'silk',.6)
@@ -217,6 +218,7 @@ def f(c):
 @ch('tubm',sex='female',old=.3,race=(('african',1),),muscle=.72,weight=.5,height=-.1,det={'head/head-round':.3,'cheek/@cheek-bones-incr':.4,'mouth/mouth-lowerlip-volume-incr':.3})
 def f(c):
     c.eyes('#2a180e');p='#3c3050'
+    c.cloth(lambda a,l,s,y,p:(l&(s<2.))|(~a&(y<c.hip+.6)),.06,'#5a4c3c','linen',.9,0,.05)
     c.cloth(lambda a,l,s,y,p_:(a&(s<1.9))|(~a&~l&(y>c.hip+.6)&(y<c.nk+.1)),.12,p,'linen',.92,0,.09,torso=True)
     pl=lambda v,k,t,th:k*np.where((np.sin(v[:,1]*7)>.8)|(np.abs(np.sin(th*15))>.93),.62,1.)[:,None]
     c.skirt(-7.1,'#6a2e28',.8,'wool',.92,.14,.12,13,pl);c.skirt(-4.6,'#cbbd9c',.62,'linen',.92,.10,.26,11,part=lambda th,y:np.abs(th)<.95);c.ring(c.hip+1.45,c.hip+1.8,.12,'#cbbd9c','linen',.9);shoes(c,'#1d120e')

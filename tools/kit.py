@@ -100,11 +100,11 @@ def smoothedge(v,t,it=6):
     return v,b
 class Out:
     def __init__(s):s.p=[];s.n=0
-    def add(s,v,t,col,mat,rough,metal,W,N=None):
+    def add(s,v,t,col,mat,rough,metal,W,N=None,cl=0):
         k=len(v);c=np.broadcast_to(np.asarray(col,float),(k,3));W=np.asarray(W,float)
         if W.ndim==1:W=np.broadcast_to(W,(k,len(BN)))
         m=np.broadcast_to(np.array([rough*255,metal*255,MAT[mat]*32],float),(k,3))
-        s.p.append(dict(v=v,t=t+s.n,c=c,m=m,W=W,N=nrm(v,t) if N is None else N));s.n+=k
+        s.p.append(dict(v=v,t=t+s.n,c=c,m=m,W=W,N=nrm(v,t) if N is None else N,k=np.full(k,cl,'u1')));s.n+=k
     def get(s):return{k:np.concatenate([p[k] for p in s.p]) for k in s.p[0]}
 def rigid(b):w=np.zeros(len(BN));w[BI[b]]=1;return w
 def grid(nu,nv,cu=False):

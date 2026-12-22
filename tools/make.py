@@ -30,7 +30,7 @@ def build(i):
     for n0,li in c.lash:lb[n0:n0+len(li)]=MO['mb'][li]
     put_('cmb',m8(lb))
     put_('si',s['t'].astype('<u4' if len(s['v'])>65535 else '<u2'))
-    bi,bw=top3(m['W']);nb=len(m['v']);put_('cp',q(m['v']));put_('cn',n8(m['N']));put_('cc',(np.clip(m['c'],0,1)*255).astype('u1'));put_('cm',np.clip(m['m'],0,255).astype('u1'));put_('ca',(aoC*255).astype('u1'));put_('cb',bi);put_('cw',bw);put_('ci',m['t'].astype('<u4' if nb>65535 else '<u2'))
+    bi,bw=top3(m['W']);nb=len(m['v']);put_('cp',q(m['v']));put_('cn',n8(m['N']));put_('cc',(np.clip(m['c'],0,1)*255).astype('u1'));put_('cm',np.clip(m['m'],0,255).astype('u1'));put_('ca',(aoC*255).astype('u1'));put_('ck',m['k']);put_('cb',bi);put_('cw',bw);put_('ci',m['t'].astype('<u4' if nb>65535 else '<u2'))
     hair=[]
     for h in c.hc:
         k=len(hair);P=h['P'];hair.append(dict(n=P.shape[0],s=P.shape[1],b=int(h['b']),brow=int(h.get('brow',0))));put_(f'h{k}p',q(P));put_(f'h{k}c',(h['c']*255).astype('u1'));put_(f'h{k}w',(np.clip(h['w'],0,.5)*500).astype('u1'));put_(f'h{k}t',(h['wt']*255).astype('u1'))
