@@ -39,8 +39,8 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <div><h1>Clash of Centuries</h1><p>Thirty-two figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
 <style>
 #fighters{background:var(--red)}
-#wj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}#wj a{background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small,#cards h2 small{font:500 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0}#cards h2 small{white-space:nowrap;margin-left:6px;font-size:20px}#cards h2{scroll-margin-top:14px;margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{margin-bottom:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-#cards article{background:var(--deep);border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+#wj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}#wj a{background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small,#cards h2 small{font:500 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0}#cards h2 small{white-space:nowrap;margin-left:6px;font-size:20px}#cards h2{scroll-margin-top:14px;margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{--e:max(18px,calc(50vw - 600px));margin:0 calc(-1*var(--e)) 22px;padding:4px var(--e) 14px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--e);scrollbar-width:thin;scrollbar-color:var(--deep) transparent}.grp:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+#cards article{flex:0 0 clamp(236px,68vw,272px);scroll-snap-align:start;background:var(--deep);border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 #cards .mv{position:relative;padding:0;overflow:hidden;aspect-ratio:1/1.04}#cards .mv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 #cards article>div:last-child{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 #cards h3{margin:0;font-size:27px;line-height:1.05;color:var(--sun)}
@@ -48,7 +48,6 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #cards q{font-weight:700;font-size:19px;line-height:1.25;margin:4px 0 0}
 #cards small{font-size:15px;color:#ffe3b0}
 #cards button{margin-top:auto;width:100%;background:var(--ink);line-height:1.15}#cards button:disabled{opacity:1;background:none;border-style:dashed;font-weight:500;font-size:17px}
-@media(max-width:560px){#cards article{display:grid;grid-template-columns:146px minmax(0,1fr)}#cards .mv{height:100%;aspect-ratio:auto}}
 </style>
 <section class="band" id="fighters"><h2>Choose your fighter</h2><nav id="wj" aria-label="Worlds"></nav><div id="cards"></div></section>
 <style>
@@ -196,7 +195,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=33;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=34;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
@@ -204,7 +203,7 @@ for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><
 const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pg={};const read=()=>{try{pg=JSON.parse(localStorage.getItem('coc-progress'))||{}}catch{}};read();const open=id=>STARTERS.includes(id)||pg.all||pg.un?.[id];
 $('wj').innerHTML=WORLDS.map((w,k)=>`<a href="#w${k}" data-k="${k}">${w[0]} <small></small></a>`).join('');$('wj').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$('w'+a.dataset.k).scrollIntoView({behavior:still.matches?'auto':'smooth'})}};
-$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="w${k}">${g[1]} <small></small></h2><div class="grp">`+g[2].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg${V}" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
+$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="w${k}">${g[1]} <small></small></h2><div class="grp" tabindex="0" role="group" aria-label="${g[1]} fighters">`+g[2].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg${V}" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
 const marks=()=>{read();document.querySelectorAll('#cards article').forEach(a=>{const id=a.dataset.id,b=a.querySelector('button'),o=open(id);b.disabled=!o;b.textContent=o?'Play as '+ROSTER.find(d=>d.id===id).name:'To unlock: '+UNLOCK[id]});WORLDS.forEach((w,k)=>{const n=w[2].filter(open).length,t=n+' of '+w[2].length+' open';$('w'+k).querySelector('small').textContent=t;$('wj').children[k].querySelector('small').textContent=n+'/'+w[2].length})};marks();
 /* the fighters move: each loop loads when its card comes into view and rests when it leaves */
 const still=matchMedia('(prefers-reduced-motion:reduce)');
