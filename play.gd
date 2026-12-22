@@ -17,10 +17,6 @@ func _ready():
 	while g.f.size() < 2 or g.loading: await get_tree().process_frame
 	for i in 4: await get_tree().process_frame
 	if g.ui.tale:
-		for k in [0, 2, 3]:
-			g.ui.beat(k)
-			g.ui.tw.custom_step(2.2)
-			await snap('intro_%d' % k)
 		g.ui.beat(99)
 	g.set_process(false)
 	for i in 30: g.tick()

@@ -12,6 +12,7 @@ var th := Theme.new()
 var ft: Font
 var fb: Font
 var fx_: Font
+var fc: Font
 var world := 0
 var slot := 0
 var did := {}
@@ -91,6 +92,7 @@ func _ready():
 	ft = load("res://fonts/title.woff2")
 	fb = load("res://fonts/bold.woff2")
 	fx_ = load("res://fonts/body.woff2")
+	fc = load("res://fonts/caption.woff2")
 	th.default_font = fb
 	th.default_font_size = 25
 	root.theme = th
@@ -108,7 +110,7 @@ func _ready():
 		root.add_child(q[0])
 		place(q[0], [0, .34, 1, .34], [20, q[5], -20, q[6]])
 		q[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lab(cap, fb, 26, WHITE, 0)
+	lab(cap, fc, 27, WHITE, 0)
 	cap.add_theme_stylebox_override("normal", box(Color(INK, .82), 8, 0, INK, 16))
 	root.add_child(cap)
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -469,6 +471,7 @@ var gfxch := false
 # the portraits in the picker breathe and blink: 40 pictures, 10 a second
 var heads := []
 func _process(_d):
+	reel()
 	if not menu.visible: return
 	var k := int(Time.get_ticks_msec() / 100) % 40
 	for i in heads.size():
@@ -722,7 +725,7 @@ class Hud extends Control:
 		if f.said <= 0 or f.quote.is_empty() or G.F3[n] == null: return
 		var w3: Vector3 = G.F3[n].at(4, Vector3(0, 3.9 if f.d.id == "linc" else 2.7, 0))
 		var p := G.cam.unproject_position(w3)
-		var fo: Font = ui.fb
+		var fo: Font = ui.fc
 		var ls := []
 		var l := ""
 		for w in String(f.quote[0]).split(" "):
@@ -745,94 +748,95 @@ class Hud extends Control:
 		draw_colored_polygon(PackedVector2Array([Vector2(px - 9, y + H - 1), Vector2(px + 11, y + H - 1), Vector2(px + 1, y + H + 15)]), Color(ui.WHITE, .95 * a))
 		for i in ls.size(): draw_string(fo, Vector2(x + 16, y + 32 + i * 29), ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.INK, a))
 
-# ---------- introduction: five pictures with one line each, then the title. plays once by itself ----------
-const TALE := [["temple", "Outside of time, there is a room full of empty pedestals.", "bell", "bell rings"], ["arena", "Thirty-nine figures from history have been called to fill it.", "horn", "horns call"], ["", "Queens and pirates. Painters and presidents. Thinkers and tyrants.", "march", "marching feet"], ["castle", "Lose, and you turn to stone.", "stone", "stone cracks"], ["ship", "Win, and you make history.", "superc", "deep rising tone"]]
+# ---------- opening film: the film's own clock picks the line. plays once by itself ----------
+const TALE := [[0.0, "Outside of time, there is a room full of empty pedestals.", "bell rings"], [4.0, "Thirty-nine figures from history have been called to fill it.", "horn blows, crowd cheers"], [7.83, "Queens and pirates. Painters and presidents.\nThinkers and tyrants.", "marching feet"], [11.67, "Lose, and you turn to stone.", "stone cracks"], [15.83, "Win, and you make history.", "crowd cheers"], [19.33, "", ""]]
+const FILM := 22.5
 var tale: Control
-var tn := -1
-var tw: Tween
+var tn := 0
+var film: VideoStreamPlayer
+var t0 := 0
+var tl: Label
+var tc: Label
 func intro():
+	if tale: return
 	tale = Control.new()
 	root.add_child(tale)
 	tale.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tale.clip_contents = true
 	var bg := ColorRect.new()
-	bg.color = INK
+	bg.color = Color.BLACK
 	tale.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: beat(tn + 1))
+	film = VideoStreamPlayer.new()
+	film.stream = load("res://intro/open.ogv")
+	film.expand = true
+	film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	film.volume_db = -80.0 if G.snd.mode == "off" else 0.0
+	tale.add_child(film)
+	var sh := TextureRect.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0, 0, 0, 0))
+	gr.set_color(1, Color(0, 0, 0, .8))
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr
+	gt.fill_to = Vector2(0, 1)
+	sh.texture = gt
+	sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sh.name = "shade"
+	tale.add_child(sh)
+	place(sh, [0, .66, 1, 1], [0, 0, 0, 0])
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_END
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 2)
+	tale.add_child(v)
+	place(v, [.08, .6, .92, 1], [0, 0, 0, -24])
+	tl = lab(Label.new(), fc, 46, Color("#ffe9b8"), 8)
+	tc = lab(Label.new(), fc, 28, WHITE, 6)
+	for l in [tl, tc]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
 	var sk := btn("Skip", func(): beat(99))
 	tale.add_child(sk)
-	place(sk, [1, 1, 1, 1], [-124, -76, -18, -18])
+	place(sk, [1, 0, 1, 0], [-124, 18, -18, 76])
 	sk.grab_focus()
 	G.sv.intro = true
 	G.save()
+	G.snd.film(true)
+	get_viewport().disable_3d = true
 	tn = -1
-	beat(0)
+	t0 = Time.get_ticks_msec()
+	film.play()
+	reel()
 func beat(n: int):
+	if tale == null or n <= TALE.size(): return
+	film.stop()
+	tale.queue_free()
+	tale = null
+	G.snd.film(false)
+	get_viewport().disable_3d = false
+	var go := menu.find_child("Go", true, false)
+	if go: go.grab_focus()
+func reel():
 	if tale == null: return
-	if tw: tw.kill()
-	var old := tale.get_node_or_null("scene")
-	if old:
-		old.name = "gone"
-		old.queue_free()
-	if n > TALE.size():
-		tale.queue_free()
-		tale = null
-		var go := menu.find_child("Go", true, false)
-		if go: go.grab_focus()
-		return
+	var sz := tale.size
+	var k := maxf(sz.x / 16, sz.y / 9)
+	film.size = Vector2(16, 9) * k
+	film.position = (sz - film.size) / 2
+	# if a phone can't play the film, it still closes on time
+	if (Time.get_ticks_msec() - t0) / 1000.0 > .5 and not film.is_playing(): return beat(99)
+	if (Time.get_ticks_msec() - t0) / 1000.0 > FILM + 6: return beat(99)
+	var n := 0
+	while n + 1 < TALE.size() and film.stream_position >= TALE[n + 1][0]: n += 1
+	if n == tn: return
 	tn = n
-	var c := Control.new()
-	c.name = "scene"
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tale.add_child(c)
-	tale.move_child(c, 1)
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	c.modulate.a = 0
-	var sz := root.size
-	tw = create_tween().set_parallel()
-	tw.tween_property(c, "modulate:a", 1.0, .6)
-	if n == TALE.size():
-		var t := pic("res://title_tall.png", TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		c.add_child(t)
-		t.position = sz * .12
-		t.size = sz * .76
-		t.pivot_offset = t.size / 2
-		t.scale = Vector2(2, 2)
-		tw.tween_property(t, "scale", Vector2.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		G.snd.play("ko")
-		tw.chain().tween_interval(2.6)
-		tw.chain().tween_callback(func(): beat(99))
-		return
-	var q: Array = TALE[n]
-	if q[0]:
-		var t := pic("res://intro/s_%s.jpg" % q[0], TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-		c.add_child(t)
-		t.size = sz
-		t.pivot_offset = sz * Vector2(.5, .4)
-		t.modulate = Color(.66, .66, .66)
-		tw.tween_property(t, "scale", Vector2(1.14, 1.14), 5.0)
-	else:
-		var w := sz.x / 8.0
-		for i in 32:
-			var t := pic("res://faces/%s.jpg" % G.roster[i].id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-			c.add_child(t)
-			t.position = Vector2(i % 8 * w + 3, i / 8 * w * 1.04 + 3)
-			t.size = Vector2(w - 6, w * 1.04 - 6)
-			t.modulate = Color(.62, .62, .62, 0)
-			tw.tween_property(t, "modulate:a", 1.0, .35).set_delay(i * .045)
-	var l := lab(Label.new(), ft, 50, WHITE, 16)
-	l.text = q[1]
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c.add_child(l)
-	place(l, [.1, .68, .9, .92], [0, 0, 0, 0])
-	G.snd.play(q[2], .8)
-	cc_now(q[3])
-	tw.chain().tween_interval(4.0)
-	tw.chain().tween_callback(func(): beat(n + 1))
-func cc_now(a: String):
-	if G.sv.cap: cc(a, 100)
+	tl.text = TALE[n][1]
+	tc.text = "[" + TALE[n][2] + "]" if TALE[n][2] else ""
+	tc.visible = G.sv.cap
+	tale.get_node("shade").visible = tl.text != ""
 func pic(p: String, m: int) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = load(p)

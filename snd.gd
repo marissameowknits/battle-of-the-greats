@@ -53,3 +53,8 @@ func _process(d):
 	duck -= d
 	var want := linear_to_db(.12 if duck > 0 else .5)
 	mus.volume_db = move_toward(mus.volume_db, want, d * (60 if duck > 0 else 18))
+
+# the opening film brings its own music
+func film(on: bool):
+	mus.stream_paused = on
+	bed.stream_paused = on
