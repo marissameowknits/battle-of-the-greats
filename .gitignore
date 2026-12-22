@@ -1,4 +1,4 @@
 __pycache__/
 out/
-uv.pkl
+*.pkl
 .DS_Store

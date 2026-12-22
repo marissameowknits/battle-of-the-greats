@@ -73,7 +73,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T</dt><dd>Special, Super</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O and P on the same keyboard.</p></div>
 </div></section>
 <footer class="band" id="end"><h2>Make history</h2><button class="play-b" data-play>Play</button>
-<p>The game needs a browser with 3D graphics (WebGL 2). Each fighter downloads the first time they appear, about 2 to 3 MB, so Wi-Fi works best.</p>
+<p>The game needs a browser with 3D graphics (WebGL 2). Each fighter downloads the first time they appear, about 1 to 2 MB.</p>
 <p>Lines marked “attributed” have no confirmed original source. The human models started from <a href="https://github.com/makehumancommunity/makehuman">MakeHuman</a>, which is public domain (CC0). The 3D engine runs on <a href="https://threejs.org">three.js</a>.</p></footer>
 </div>
 <div id="app" hidden>
@@ -149,7 +149,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <section id="pick" aria-label="Choose your fight">
 <div id="roster"></div>
 <div id="info"><button id="s0"></button><button id="s1"></button></div>
-<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button class="go" id="go">Fight</button></div>
+<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><select id="gfx" aria-label="Graphics"><option value="auto">Graphics: auto</option><option value="high">Graphics: high</option><option value="light">Graphics: light</option></select><button class="go" id="go">Fight</button></div>
 </section>
 <section id="pad" hidden aria-label="Touch controls">
 <div id="dir"><svg viewBox="0 0 148 148" fill="#fff6e6"><path d="M74 8l12 16H62zM74 140l12-16H62zM8 74l16-12v24zM140 74l-16-12v24z"/></svg><div id="nub"></div></div>

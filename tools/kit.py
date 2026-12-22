@@ -20,7 +20,7 @@ def fbm(p,o=4):
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def hexc(h): return np.array([int(h[i:i+2],16) for i in(1,3,5)])/255.
 # ---------- bones ----------
-BN=['pelvis','spine','chest','neck','head','uaR','faR','haR','uaL','faL','haL','thR','shR','ftR','thL','shL','ftL','tail1','tail2','jaw','wep','off','ht']
+BN=['pelvis','spine','chest','neck','head','uaR','faR','haR','uaL','faL','haL','thR','shR','ftR','thL','shL','ftL','tail1','tail2','jaw','wep','off','ht','eL','eR']
 BI={n:i for i,n in enumerate(BN)}
 def bmap(b):
     s=b[-1] if b[-2:] in('.L','.R') else ''

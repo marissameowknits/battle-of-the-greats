@@ -21,7 +21,7 @@ def cravat(c,col='#f4efe6',kn=True):
         for i,(x,l) in enumerate(((-.12,1.),(.13,1.25),(0,.7))):c.strip([[x*.4,c.nk-.3],[x,c.nk-.3-l]],.34-.05*i,.12+.05*i,col,'linen',.75,taper=([0,.4,1],[.6,1,1.15]),n=16)
         ell(c,c.at(0,c.nk-.42)+[0,.05,.16],[.17,.15,.12],col,'linen',.75,0,'chest')
 def buttonsrow(c,x,y0,y1,n,**k):c.buttons([(x,y0+(y1-y0)*i/(n-1)) for i in range(n)],**k)
-def soft(c,col,L=.5,front=.74,temple=.36,side=0,n=1600,w=.11,curl=.02,fn=None,seg=7,lift=.35,clear=.05,var=.18,grav=.0,seed=2,back=1.,down=.4,cf=2.):
+def soft(c,col,L=.5,front=.74,temple=.36,side=0,n=1600,w=.11,curl=.02,fn=None,seg=7,lift=.35,clear=.05,var=.11,grav=.0,seed=2,back=1.,down=.4,cf=2.):
     c.hair(n,lambda p:(c.scalp(p,front,side,temple)>0).astype(float),L,fn or comb(back,down,.3),col,w,seg,grav,curl,cf,clear,lift,var,seed)
 # ---------------------------------------------------------------- Napoleon
 @ch('napo',sex='male',old=.18,muscle=.58,weight=.62,height=-.28,det={'chin/chin-prominent-incr':.4,'nose/nose-greek-incr':.4,'head/head-round':.4,'head/head-fat-incr':.25,'chin/chin-cleft-incr':.4})
@@ -93,7 +93,7 @@ def f(c):
     ell(c,c.at(0,c.nk-.3)+[0,0,.12],[.14,.17,.07],'#c9d2d8','metal',.25,1,'chest')
     for s in 'LR':c.limb(s,'arm',1.78,1.98,.08,'#e8e2d4','linen',.8);c.limb(s,'arm',1.72,1.8,.1,k,'wool',.9)
     shoes(c,'#121014')
-    H=S(c);soft(c,'#7a6350',.95,.74,.34,-.02,1700,.12,.05,lambda p,o,t:(H+[0,1.1,-.6]-p)*[.8,1.,1.]+np.array([0,.25*(1-t),-.35]),clear=.12,lift=.4,var=.28,cf=1.4)
+    H=S(c);soft(c,'#7a6350',.95,.74,.34,-.02,2400,.085,.035,lambda p,o,t:(H+[0,1.1,-.6]-p)*[.8,1.,1.]+np.array([0,.25*(1-t),-.35]),clear=.12,lift=.4,var=.28,cf=1.4)
     soft(c,'#8a7460',.5,.76,.36,-.05,260,.05,.09,lambda p,o,t:(H+[0,1.0,-.6]-p)*.8+np.stack([.5*np.sign(o[:,0]),.2-.5*t+0*p[:,0],0*p[:,0]],1),clear=.16,lift=.6,seed=5,cf=1.2)
     r=np.random.default_rng(3);n=420;u=np.linspace(0,1,9);a0=r.random(n)*6.28;tl=r.random((n,3))-.5;P=np.zeros((n,9,3));R=.42*r.uniform(.85,1.08,n);A=a0[:,None]+u*2.4;ph=(r.random(n)-.5)*2.4
     P[...,0]=np.cos(A)*R[:,None]*np.cos(ph)[:,None];P[...,1]=np.sin(ph)[:,None]*R[:,None]*.75+.12*np.sin(A*2);P[...,2]=np.sin(A)*R[:,None]*np.cos(ph)[:,None];P+=H+[0,1.12,-.55];c.hc.append(dict(P=P,c=np.clip(hexc('#7a6350')*(1+.25*r.normal(size=(n,1))),0,1),w=np.full(n,.13),b=BI['head'],wt=np.zeros((n,9))))
@@ -134,7 +134,7 @@ def f(c):
     H=S(c)
     def wild(p,o,t):
         r=o-H-[0,.35,-.1];r=r/np.linalg.norm(r,axis=1,keepdims=True);return r*(1.2-.5*t)+np.stack([.3*np.sin(o[:,2]*9),-.55*t-.05+0*p[:,0],-.35+0*p[:,0]],1)
-    soft(c,'#8a837a',.95,.76,.36,.12,2100,.15,.10,wild,8,.75,.12,.3,seed=2,cf=1.1);c.brows('#5e564e',190,1.7,.7,.2,-.03);c.paint('#d8a486','#96534c',1.2,'#6a625a',.76,.36,stub=.3,stubc='#4a4440',wr=.8)
+    soft(c,'#8a837a',.95,.76,.36,.12,3200,.095,.08,wild,9,.75,.12,.3,seed=2,cf=1.1);c.brows('#5e564e',190,1.7,.7,.2,-.03);c.paint('#d8a486','#96534c',1.2,'#6a625a',.76,.36,stub=.3,stubc='#4a4440',wr=.8)
     v,t=tube([[0,-.5,0],[0,-.1,0],[0,4.8,0]],[.12,.07,.025],12);W_(c,v,t,'#f0e8d6','flat',.35,0);v,t=ball([0,-.55,0],[.17,.32,.17]);W_(c,v,t,'#5a2f18','wood',.4,0)
     return lambda a,l,s,y:(a&(s>1.8))|(~a&~l&(y>c.nk))
 # ---------------------------------------------------------------- Blackbeard
@@ -150,7 +150,7 @@ def f(c):
         p=c.at(x,y)+[0,0,.38];a=np.array([s*.5,-.85,0]);lines(c,[p,p+a*.95],.075,'#3a3f48','metal',.35,1,'chest');v,t=tube([p-a*.05,p-a*.35+[-s*.1,0,0],p-a*.55+[-s*.34,.0,0]],[.1,.12,.1],10);put(c,v,t,'#7a4522','wood',.45,0,'chest');ell(c,p-a*.6+[-s*.36,0,0],[.12,.12,.12],G,b='chest');ell(c,p+[0,0,.08],[.1,.12,.06],G,b='chest')
     c.ring(c.hip+.7,c.hip+1.2,.24,'#2a160c','leather',.45);v,t=box(c.at(0,c.hip+.95)+[0,0,.3],[.72,.62,.1]);put(c,v,t,G,b='pelvis')
     for s in 'LR':c.limb(s,'arm',1.45,1.9,.26,'#2a0a0e','leather',.55);c.limb(s,'arm',1.45,1.5,.32,G,'metal',.3,1);c.limb(s,'leg',1.12,1.32,.2,'#3a2214','leather',.45,prof=([0,.8,1],[.2,2.4,2.6]))
-    H=S(c);bk='#120d10';soft(c,bk,1.9,.74,.34,.05,1700,.15,.07,lambda p,o,t:np.stack([.45*np.sign(o[:,0])*(1-t),-1+0*p[:,0],-.45+.35*t+0*p[:,0]],1),9,.5,.1,.15,cf=1.6);beardy(c,bk,1.5,1700,cheek=.1,curl=.07,w=.15,ml=.75,mn=520,grav=.5,d=(0,-1,.55))
+    H=S(c);bk='#120d10';soft(c,bk,1.9,.74,.34,.05,2300,.1,.05,lambda p,o,t:np.stack([.45*np.sign(o[:,0])*(1-t),-1+0*p[:,0],-.45+.35*t+0*p[:,0]],1),9,.5,.1,.15,cf=1.6);beardy(c,bk,1.5,2300,cheek=.1,curl=.055,w=.1,ml=.75,mn=520,grav=.5,d=(0,-1,.55))
     for i,x in enumerate((-.42,-.14,.18,.46)):v,t=tube([[x,c.my-1.1,c.E[2]+.0],[x*1.15,c.my-1.75,c.E[2]+.12],[x*1.1,c.my-2.15,c.E[2]+.1]],[.13,.11,.05],10);put(c,v,t,bk,'wool',.6,0);v,t=lathe([[.12,-.05],[.16,0],[.12,.05]],12);put(c,v+[x*1.14,c.my-1.75,c.E[2]+.12],t,'#a01824','silk',.5,0)
     def tri3(v,th,r,y):
         e=np.clip((r-1.02)/1.05,0,1);up=(.5+.5*np.cos(3*(th-np.pi)))**1.0;pinch=1-.30*e*(1-up)*0-.42*e*(1-(.5+.5*np.cos(3*th)));return np.stack([v[...,0]*pinch,v[...,1]+e**.75*(1.25*(1-(.5+.5*np.cos(3*th)))+.12),v[...,2]*pinch],-1)
@@ -177,7 +177,7 @@ def f(c):
     for s in(-1,1):c.strip([[s*.2,c.hip+.5],[s*.55,c.sh-1.4],[s*.85,c.sh+.5]],.18,.08,G,'silk',.45,.6);buttonsrow(c,s*.98,c.sh-.2,c.hip+.8,8,r=.07)
     buttonsrow(c,0,c.sh-.7,c.hip+.3,9,r=.05);cravat(c,'#f2ecde')
     for s in 'LR':c.limb(s,'arm',1.35,1.85,.24,'#6a2c1a','silk',.6,prof=([0,.1,.9,1],[.6,1.8,1.2,.4]));c.limb(s,'arm',1.35,1.4,.36,G,'silk',.4,.6);c.limb(s,'arm',1.85,2.05,.08,'#f2ecde','linen',.8,prof=([0,.6,1],[.3,1.5,3]));c.limb(s,'leg',1.04,1.12,.1,G,'metal',.3,1)
-    H=S(c);h='#8f8172';soft(c,h,2.7,.8,.4,-.1,2300,.15,.14,lambda p,o,t:np.stack([np.sign(o[:,0])*(1.0*(1-t)**2+.05),np.where(t<.15,.5,-1.)*np.ones(len(p)),-.35*(1-t)+0*p[:,0]+.15*(o[:,2]>H[2])],1),13,.7,.2,.2,cf=3.2)
+    H=S(c);h='#8f8172';soft(c,h,2.7,.8,.4,-.1,3000,.1,.12,lambda p,o,t:np.stack([np.sign(o[:,0])*(1.0*(1-t)**2+.05),np.where(t<.15,.5,-1.)*np.ones(len(p)),-.35*(1-t)+0*p[:,0]+.15*(o[:,2]>H[2])],1),13,.7,.2,.2,cf=3.2)
     c.brows('#5e5348',110,1.,.2);c.paint('#e2b498','#9a5c54',.8,'#7a6c5e',.8,.4,wr=.6,stub=.1)
     for i,(y0,y1,rr) in enumerate(((-1.,1.6,.3),(1.4,3.2,.25),(3.,4.7,.2))):
         v,t=lathe([[0,y0],[rr,y0],[rr,y1],[0,y1]],28);W_(c,v,t,'#5a2a16' if i==0 else '#c08a3a','leather' if i==0 else 'metal',.5 if i==0 else .25,0 if i==0 else 1)
@@ -268,7 +268,7 @@ def f(c):
     c.strip([[-.5,c.nk-.15],[0,c.sh-.6],[.5,c.nk-.15]],.24,.1,'#d8ccb0','linen',.8);c.ring(c.nk-.25,c.nk+.15,.08,'#d8ccb0','linen',.8,0,tilt=-.2)
     for s in(-1,1):c.strip([[s*1.35,c.sh+.5],[s*.72,c.sh-1.4],[s*.55,c.hip+1.5]],.5,.11,'#3a0f1b','silk',.6)
     for s in 'LR':c.limb(s,'arm',1.72,1.92,.1,'#d8ccb0','linen',.8);c.limb(s,'arm',.42,.5,.16,'#3a0f1b','silk',.6)
-    H=S(c);h='#9c948a';soft(c,h,2.3,.74,.4,-.05,1700,.14,.09,lambda p,o,t:np.stack([.6*np.sign(o[:,0])*(1-t),-1+0*p[:,0],-.35+.3*t+0*p[:,0]],1),10,.5,.1,.16,cf=1.8);beardy(c,h,1.8,1800,cheek=.06,curl=.08,w=.15,ml=.7,mn=480,grav=.6,d=(0,-1,.5))
+    H=S(c);h='#9c948a';soft(c,h,2.3,.74,.4,-.05,2500,.095,.07,lambda p,o,t:np.stack([.6*np.sign(o[:,0])*(1-t),-1+0*p[:,0],-.35+.3*t+0*p[:,0]],1),10,.5,.1,.16,cf=1.8);beardy(c,h,1.8,2300,cheek=.06,curl=.06,w=.1,ml=.7,mn=480,grav=.6,d=(0,-1,.5))
     hat(c,[[1.02,.36],[1.14,.38],[1.2,.5],[1.18,.62],[1.4,.7],[1.62,.86],[1.55,1.08],[1.1,1.3],[.5,1.4],[0,1.38]],'#7a1524','silk',.72,tilt=-.12,f=lambda v,th,r,y:v+np.stack([.18*np.clip(y-.7,0,1)+0*r*th,.05*np.sin(th*5+2)*(r>1.2)-.25*np.clip(y-.8,0,1)*np.sin(th-.9),-.2*np.clip(y-.7,0,1)+.0*r*th],-1),seg=72);hat(c,[[1.16,.34],[1.24,.38],[1.24,.52],[1.16,.56]],'#4a0c16','silk',.7,tilt=-.12)
     c.brows('#a89e92',170,1.6,.1,.22);c.paint('#d8a88a','#96584e',1.1,'#a89e92',.74,.4,wr=1.)
     v,t=tube([[0,-1.6,0],[0,0,0],[0,2.6,0]],[.05,.14,.12],14);W_(c,v,t,'#7a4a26','wood',.4,0);v,t=lathe([[.13,2.5],[.2,2.55],[.23,3.1],[.18,3.2]],20);W_(c,v,t,'#cfd4d8','metal',.25,1)

@@ -29,9 +29,11 @@ In solo matches the arrows also move player 1.
 ## What is inside
 
 - **Characters:** human models with adjustable anatomy, fitted costumes, hair made of strands, and bones posed by code
+- **Movement:** every joint is a spring, feet stay planted and step on their own, and faces blink, track the rival and react
 - **Rendering:** physically based materials, shadows, reflections, bloom and color grading in WebGL 2 through three.js
 - **Arenas:** built from code when they load, including the textures
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
+- **Graphics menu:** auto, high or light. High adds floor reflections, contact shadows, background blur and sharper skin, and is the default on computers
 - **Phones:** touch controls, and picture quality that drops by itself on slower devices
 
 | Path | What it holds |
