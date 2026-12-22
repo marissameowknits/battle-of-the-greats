@@ -1,6 +1,6 @@
 # Clash of Centuries
 
-A 3D fighting game that runs in the browser. Twenty-four people from history, from Cleopatra to Eisenhower, face off in twelve arenas, each with their own moves, supers and famous quotes.
+A 3D fighting game that runs in the browser. Twenty-eight people from history, from Cleopatra to Frida Kahlo, face off in fifteen arenas, each with their own moves, supers and famous quotes.
 
 ![Blackbeard against Joan of Arc on a pirate ship](img/hero.jpg)
 
@@ -23,6 +23,8 @@ Then open http://localhost:8000. There is no build step.
 | Move, jump, crouch | Left pad | WASD | Arrows |
 | Punch, Kick, Block | Buttons | F, G, H | K, L, J |
 | Special, Super | Buttons | R, T | O, P |
+| Throw | Button | Y | I |
+| Dodge | Hold Block, tap left or right | Hold H, tap A or D | Hold J, tap left or right |
 
 In solo matches the arrows also move player 1.
 
@@ -33,6 +35,11 @@ In solo matches the arrows also move player 1.
 - **Rendering:** physically based materials, shadows, reflections, bloom and color grading in WebGL 2 through three.js
 - **Arenas:** built from code when they load, including the textures
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
+- **Fighting:** throws that beat a block, throw escapes, dodges, launchers and air combos
+- **Practice mode:** teaches every move one at a time against a partner who stands, blocks or fights back
+- **Unlocks:** 12 fighters are open at the start. The other 16 each open after their own event, listed in `a/story.js`. Settings can unlock everyone
+- **Endings:** beating the ladder shows that fighter's ending, with real history under it
+- **Sound:** every hit, crowd and tune is made in the browser with Web Audio, with one theme per arena. Important sounds have captions
 - **Cloth:** skirts, coats and capes are simulated, so they swing, trail and drape over the legs
 - **Statue room:** finish a rival with your Special and their statue goes on show. 3 times turns it bronze, 5 turns it gold. Progress is saved in the browser
 - **Graphics menu:** auto, high or light. High adds floor reflections, contact shadows, background blur and sharper skin, and is the default on computers
@@ -43,9 +50,12 @@ In solo matches the arrows also move player 1.
 | `index.html` | Home page and game screen |
 | `a/game.js` | Rules, controls, computer opponent, camera |
 | `a/engine.js` | Materials, fighter bones, final picture |
-| `a/stage.js` | The twelve arenas |
+| `a/stage.js` | The arenas and the statue room |
 | `a/fx.js` | Projectiles, sparks and lightning |
 | `a/roster.js` | Fighters, moves, quotes and sources |
+| `a/story.js` | Move descriptions, unlock events, endings and sound captions |
+| `a/sound.js` | Sound effects, crowds and music |
+| `img/m_*.webp` | Moving fighters on the home page |
 | `tools/` | Python scripts that build the fighters |
 
 ## Credits

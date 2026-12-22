@@ -139,12 +139,12 @@ class C:
             c=np.broadcast_to(hexc(col),(len(v),3)).copy()
             if trim:c[np.tile(np.arange(9),28)>=8]=hexc(trim)
             w=rigid('ua'+sd)*(.45+.18*i)+rigid('chest')*(.55-.18*i);s.o.add(v,t,c,mat,rough,metal,w/w.sum())
-    def skirt(s,y1,col,flare=0,mat='wool',rough=.9,fold=.09,off=.1,nf=17,cf=None,part=None,W=None,y0=None,metal=0,slits=0):
+    def skirt(s,y1,col,flare=0,mat='wool',rough=.9,fold=.09,off=.1,nf=17,cf=None,part=None,W=None,y0=None,metal=0,slits=0,wide=0):
         """part: function(angle)->bool keeps some of the cloth, angle 0 = front"""
         v=s.kv.copy();y=v[:,1];top=y0 if y0 is not None else s.hip+1.1;t=np.clip((top-y)/max(top-y1,.1),0,1);th=np.arctan2(v[:,0],v[:,2]);h=np.stack([np.sin(th),0*th,np.cos(th)],1)
         wob=np.sin(th*nf+vn(np.stack([th*2,y*.3,th*0],1))*2.4+1.2*np.sin(y*.5))
         if slits:wob=np.sign(wob)*np.abs(wob)**.5
-        v+=h*(off+flare*t**1.2+fold*(.25+t)*wob+.04*vn(v*3))[:,None]
+        v+=h*(off+flare*t**1.2+wide*np.abs(np.sin(th))**1.6*np.sin(np.clip(t*3.4,0,1.5708))+fold*(.25+t)*wob+.04*vn(v*3))[:,None]
         f=(y[s.kq].mean(1)>y1)&(y[s.kq].mean(1)<top);
         if part:f&=part(np.arctan2(v[s.kq].mean(1)[:,0],v[s.kq].mean(1)[:,2]),y[s.kq].mean(1))
         c=np.broadcast_to(hexc(col),(len(v),3)).copy()*(1+.12*(wob*.5)[:,None])
