@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Clash of Centuries</title>
-<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-two historical figures in eight worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse sixteen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
+<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-nine historical figures in nine worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse seventeen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
 <style>
@@ -36,7 +36,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 .play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 </style>
 <header id="hero"><div id="heropic"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture></div>
-<div><h1>Clash of Centuries</h1><p>Thirty-two figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
+<div><h1>Clash of Centuries</h1><p>Thirty-nine figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
 <style>
 #fighters{background:var(--red)}
 #wj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}#wj a{background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small,#cards h2 small{font:500 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0}#cards h2 small{white-space:nowrap;margin-left:6px;font-size:20px}#cards h2{scroll-margin-top:14px;margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{--e:max(18px,calc(50vw - 600px));margin:0 calc(-1*var(--e)) 22px;padding:4px var(--e) 14px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--e);scrollbar-width:thin;scrollbar-color:var(--deep) transparent}.grp:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
@@ -58,7 +58,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #strip figcaption{font-weight:700;font-size:21px;margin-top:8px}
 .nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
 </style>
-<section class="band" id="arenas"><h2>Sixteen arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
+<section class="band" id="arenas"><h2>Seventeen arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
 <style>
 #how{background:var(--sun);color:var(--ink)}
 #how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 44px}
@@ -195,7 +195,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=34;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=35;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>

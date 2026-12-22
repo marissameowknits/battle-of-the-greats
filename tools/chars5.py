@@ -16,7 +16,7 @@ def edge(c,Y,Z0,Z1,col='#ccd4dc',th=.07,X=0):
 @ch('rame',sex='male',old=.16,race=(('caucasian',.55),('african',.45)),muscle=.84,weight=.42,height=.3,det={'nose/nose-hump-incr':.7,'nose/nose-scale-vert-incr':.4,'cheek/@cheek-bones-incr':.4,'chin/chin-prominent-incr':.3,'head/head-oval':.4,'mouth/mouth-lowerlip-volume-incr':.2})
 def f(c):
     c.eyes('#2e1a0e');lin='#e4dac2';bl='#1d4a7a'
-    c.cloth(lambda a,l,s,y,p:(l&(s<.35))|(~a&~l&(y<c.hip+.7)),.06,lin,'linen',.9,0,.05,torso=False);c.base(c.tv+c.sm*.04)
+    c.base(c.tv+c.sm*.04)
     pl=lambda v,k,t,th:np.where((t>.93)[:,None],hexc(G),k*(.86+.18*np.sin(th*44))[:,None])
     c.skirt(-2.6,lin,.38,'linen',.86,.05,.12,40,pl,slits=1)
     c.ring(c.hip+.95,c.hip+1.4,.1,G,'metal',.3,1,cf=lambda v,k:np.where((np.sin(np.arctan2(v[:,0],v[:,2])*28)>.4)[:,None],hexc(bl),k))
@@ -48,7 +48,7 @@ def f(c):
 @ch('aris',sex='male',old=.52,muscle=.46,weight=.5,height=.05,det={'forehead/forehead-scale-vert-incr':.6,'nose/nose-scale-vert-incr':.3,'nose/nose-width2-incr':.2,'head/head-oval':.3,'eyes/@eye-bag-incr':.3})
 def f(c):
     c.eyes('#5a4630');w='#e2dac6';oc='#a8763a'
-    c.cloth(lambda a,l,s,y,q:(l&(s<.6))|(~a&~l&(y<c.hip+.6)),.06,w,'linen',.9,0,.06)
+    c.cloth(lambda a,l,s,y,q:l&(s>1.)&(s<1.5),.06,w,'linen',.9,0,.06)
     c.cloth(lambda a,l,s,y,q:(a&(s<.6))|(~a&~l&(y>c.hip-.2)&(y<c.nk-.3)),.1,w,'linen',.88,0,.1,torso=True)
     c.skirt(-6.6,w,.35,'linen',.88,.14,.12,14);c.skirt(-5.2,oc,.52,'wool',.92,.16,.24,11,lambda v,k,t,th:np.where((t>.95)[:,None],hexc('#5a2f1c'),k),part=lambda th,y:(th>-2.6)&(th<1.1+.17*(y+4)))
     drape(c,[[1.5,c.sh+.62],[.7,c.sh-.9],[-.6,c.hip+1.1],[-1.5,c.hip+.4]],1.5,oc,.24,mat='wool');drape(c,[[1.5,c.sh+.6],[1.,c.sh-1.],[.3,c.hip+.7]],1.35,oc,.15,back=True,mat='wool');drape(c,[[1.45,c.sh+.55],[1.35,c.sh-1.2],[1.2,c.hip+.6]],.7,oc,.3,mat='wool')
@@ -61,7 +61,7 @@ def f(c):
     v,t=tube([[0,3.0,-.62],[0,3.0,.62]],.24,18);W_(c,v,t,'#e6d9b6','linen',.85,0)
     for z in(-.68,.68):v,t=ball([0,3.0,z],[.13,.13,.13]);W_(c,v,t,'#8a5a2c','wood',.5,0)
     v,t=tube([[.0,2.74,0],[.27,3.0,0],[0,3.27,0],[-.27,3.0,0],[0,2.74,0]],.035,8);W_(c,v,t,'#8e1f1c','wool',.9,0)
-    return lambda a,l,s,y:(a&(s>.3))|(~a&~l&(y>c.nk-.8))|(l&(s>.4))
+    return lambda a,l,s,y:(a&(s>.3))|(~a&~l&(y>c.nk-.8))|(l&(s>1.2))
 # ---------------------------------------------------------------- Alexander the Great
 @ch('alex',sex='male',old=.0,muscle=.84,weight=.42,height=-.05,det={'nose/nose-greek-incr':.7,'head/head-oval':.4,'chin/chin-cleft-incr':.3,'mouth/mouth-upperlip-volume-incr':.2,'eyes/@eye-scale-incr':.2})
 def f(c):

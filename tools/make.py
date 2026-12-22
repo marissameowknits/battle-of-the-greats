@@ -1,7 +1,7 @@
 import sys,struct,base64,json
 from chars import *
 import chars, importlib
-try: import chars2, chars3, chars4, chars5
+try: import chars2, chars3, chars4, chars5, chars6
 except ImportError: pass
 def build(i):
     d,f=CH[i];c=C(d);c.wo=Out();keep=f(c);c.skin(keep)
