@@ -42,11 +42,11 @@ uniform mediump sampler2DArray det;uniform vec3 uSun,uSunC;uniform float uStone,
 float dH;vec3 triD(float sc,float L){vec3 w=pow(abs(normalize(vRn)),vec3(5.));w/=w.x+w.y+w.z;vec3 p=vRest*sc;vec3 a=texture(det,vec3(p.zy,L)).rgb,b=texture(det,vec3(p.xz,L)).rgb,c=texture(det,vec3(p.xy,L)).rgb;dH=a.b*w.x+b.b*w.y+c.b*w.z;a=a*2.-1.;b=b*2.-1.;c=c*2.-1.;return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z;}`)
    .replace('#include <color_fragment>',o.cloth?'diffuseColor.rgb*=pow(clamp(vColor,0.,1.),vec3(2.2));':'')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 rn=normalize(vRn);float L=${o.cloth?'floor(vAm.z*255./32.+.5)':'0.'};vec3 g=triD(${o.cloth?'(L>6.5?.5:L>5.5?.5:L>4.5?.8:L>3.5?.3:L>2.5?.85:1.35)':'1.4'},L);if(uStone>.5)g=triD(1.6,0.)*.35+triD(.2,0.)*.25;g-=dot(g,rn)*rn;normal=normalize(normal+vRM*g*${o.cloth?'(L>7.5?0.:L>3.5&&L<4.5?.35:L<1.5?.6:.9)':'.3'});}`)
+ {vec3 rn=normalize(vRn);float L=${o.cloth?'floor(vAm.z*255./32.+.5)':'0.'};vec3 g=triD(${o.cloth?'(L>6.5?.5:L>5.5?.5:L>4.5?.8:L>3.5?.3:L>2.5?.85:1.35)':'1.4'},L);if(uStone>.5)g=uStone>1.5?triD(1.6,0.)*.35+triD(.2,0.)*.25:triD(1.9,0.)*.12;g-=dot(g,rn)*rn;normal=normalize(normal+vRM*g*${o.cloth?'(L>7.5?0.:L>3.5&&L<4.5?.35:L<1.5?.6:.9)':'.3'});}`)
    .replace('#include <roughnessmap_fragment>',o.cloth?'float roughnessFactor=clamp(vAm.x,.03,1.);':'float roughnessFactor=roughness;')
    .replace('#include <metalnessmap_fragment>',o.cloth?'float metalnessFactor=clamp(vAm.y,0.,1.);':'float metalnessFactor=0.;')
    .replace('#include <lights_physical_fragment>',`${o.cloth?`{float L=floor(vAm.z*255./32.+.5);float cv=.62+.76*dH;if(L<7.5)diffuseColor.rgb*=mix(1.,cv,L>3.5&&L<4.5?.35:.8);roughnessFactor=clamp(roughnessFactor+(dH-.5)*(L>3.5&&L<4.5?.5:-.18),.04,1.);diffuseColor.rgb*=mix(.62,1.,smoothstep(.15,.75,vAo));}`:`roughnessFactor=clamp(.5-.16*(dH-.5)+.0,.2,1.);diffuseColor.rgb*=.93+.14*dH;`}
- if(uStone>.5){diffuseColor.rgb=vec3(.60,.57,.52)*(.6+.55*dH)*mix(.45,1.,vAo);roughnessFactor=.72;metalnessFactor=0.;if(uStone>1.5){diffuseColor.rgb=(uStone>2.5?vec3(1.,.6,.18):vec3(.46,.23,.1))*(.75+.4*dH)*mix(.45,1.,vAo);roughnessFactor=(uStone>2.5?.27:.36)+.12*(dH-.5);metalnessFactor=1.;}}
+ if(uStone>.5){float d0=dH;vec3 vq=vRest*.42;vq+=.9*sin(vq.yzx*1.7+vec3(1.3,4.1,.7));vq+=.45*sin(vq.zxy*3.1+vec3(2.2,.4,5.1));vq+=.2*sin(vq.yzx*6.7);float vn=abs(sin(vq.x*1.1+vq.y*1.9+vq.z*.8)),vs=abs(sin(vq.x*2.7-vq.y*1.3+vq.z*2.2+1.));float vein=mix(.62,1.,smoothstep(0.,.16,vn))*mix(.86,1.,smoothstep(0.,.09,vs));diffuseColor.rgb=mix(vec3(.27,.28,.32),vec3(.60,.58,.545),smoothstep(.45,1.,vein))*(.95+.08*d0)*mix(.4,1.,vAo);roughnessFactor=.36+.12*(1.-vein);metalnessFactor=0.;if(uStone>1.5){diffuseColor.rgb=(uStone>2.5?vec3(1.,.6,.18):vec3(.46,.23,.1))*(.75+.4*dH)*mix(.45,1.,vAo);roughnessFactor=(uStone>2.5?.27:.36)+.12*(dH-.5);metalnessFactor=1.;}}
  #include <lights_physical_fragment>`)
    .replace('#include <aomap_fragment>','float vao=clamp(vAo,0.,1.);reflectedLight.indirectDiffuse*=vao;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(.55,1.,vAo);reflectedLight.directSpecular=min(reflectedLight.directSpecular*vAo,vec3(2.6));')
    .replace('#include <opaque_fragment>',`{float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
@@ -62,7 +62,7 @@ void main(){mat4 M=Bh*(1.-wt)+Bt*wt;vec3 q=position;q.y+=br*(uBrow.x+uBrow.y*(1.
 const HAIR_F=`precision highp float;uniform sampler2D map;uniform vec3 uSun,uSunC,uRim,uRimC,uAmb,uAmb2;uniform float uStone,uFlash;varying vec3 vT,vN,vP,vC;varying vec2 vUv;
 float kk(vec3 T,vec3 H,float e){float d=dot(T,H);return smoothstep(-1.,0.,d)*pow(sqrt(max(0.,1.-d*d)),e);}
 void main(){vec4 s=texture2D(map,vUv);float a=s.a*smoothstep(0.,.05,vUv.y+.03);if(a<.32)discard;vec3 V=normalize(-vP),N=normalize(vN);if(dot(N,V)<0.)N=mix(N,-N,.65);N=normalize(N);vec3 T=normalize(vT+N*(s.r-.5)*.35);
-vec3 c=pow(clamp(vC,0.,1.),vec3(2.2))*.8*(.45+.9*s.r)*(.42+.58*smoothstep(0.,.5,vUv.y));if(uStone>.5)c=(uStone>2.5?vec3(.8,.46,.12):uStone>1.5?vec3(.3,.15,.07):vec3(.55,.52,.47))*(.5+.6*s.r);
+vec3 c=pow(clamp(vC,0.,1.),vec3(2.2))*.8*(.45+.9*s.r)*(.42+.58*smoothstep(0.,.5,vUv.y));if(uStone>.5)c=(uStone>2.5?vec3(.8,.46,.12):uStone>1.5?vec3(.3,.15,.07):vec3(.56,.545,.51))*(.55+.5*s.r);
 float dl=clamp(dot(N,uSun)*.55+.45,0.,1.);vec3 o=c*(mix(uAmb2,uAmb,N.y*.5+.5)+uSunC*dl*.34+uRimC*clamp(dot(N,uRim)*.5+.35,0.,1.)*.2);
 if(uStone<.5){vec3 H=normalize(uSun+V),H2=normalize(uRim+V);float m=clamp(dl*1.4-.2,0.,1.);o+=uSunC*m*(kk(normalize(T-N*.1),H,110.)*.03*vec3(1.)+kk(normalize(T+N*.12),H,18.)*c*.5)*(.4+s.r);o+=uRimC*(kk(T,H2,30.)*(.05+c*.5))*(.4+s.r);}
 o+=vec3(1.,.86,.66)*uFlash*.6;gl_FragColor=vec4(o,smoothstep(.3,.62,a));}`;
@@ -113,7 +113,7 @@ class Fighter3{
   const R=this.R,ln=p[0],br=o.breath||0;W[0].set(o.sx||0,0,o.sz||0);
   S('pelvis',ry(-26+tw*.35).multiply(rx(ln*.35)));
   S('spine',ry(-30+tw*.65).multiply(rx(ln*.75)),'pelvis',R[1]);S('chest',ry(-34+tw).multiply(rx(ln*1.05-br*1.2)),'spine',R[2]);
-  S('neck',ry(-34+tw*.4).multiply(rx(ln*.6+p[1]*.4+8)),'chest',R[3]);S('head',ry(-36+tw*.1+(o.look||0)).multiply(rx(ln*.22+p[1]+(o.nod||0)+4)),'neck',R[4]);
+  S('neck',ry(-34+tw*.4).multiply(rx(ln*.6+p[1]*.4+8)),'chest',R[3]);{const cy=-34+tw,hy=Math.max(cy-30,Math.min(cy+30,-36+tw*.1+(o.look||0))),np=ln*.6+p[1]*.4+8,hp=Math.max(np-20,Math.min(np+22,ln*.22+p[1]+(o.nod||0)+4));S('head',ry(hy).multiply(rx(hp)),'neck',R[4])}
   S('jaw',Q[4].clone().multiply(rx((o.jaw||0)*16)),'head',R[BI.jaw]);
   const aim=(n,a,b,yaw,side,ang)=>{const r=b.clone().sub(a).normalize().applyQuaternion(q1.copy(ry(yaw))),d=V3(side,-Math.cos(ang*D2R),Math.sin(ang*D2R)).normalize();return new THREE.Quaternion().setFromUnitVectors(r,d).multiply(ry(yaw))};
   const legs=[['R',p[4],p[5],-1],['L',p[2],p[3],1]];for(const[s,a,b,x]of legs){const up=Math.max(0,Math.sin(Math.max(0,a-45)*D2R));S('th'+s,aim('',J['th'+s],J['sh'+s],-22,x*(.2-.16*up)+(s==='R'?(p[12]||0):0),a),'pelvis',J['th'+s]);S('sh'+s,aim('',J['sh'+s],J['ft'+s],-22,x*(.05),b),'th'+s,J['sh'+s]);const k=.3+.7*THREE.MathUtils.smoothstep(Math.abs(b),45,85);S('ft'+s,ry(s==='R'?-22:-48).multiply(rx(-b*k+(b<-15&&k<.6?6:0))),'sh'+s,J['ft'+s])}
@@ -122,7 +122,7 @@ class Fighter3{
   // the weapon sits in the right fist, the shield on the left forearm
   const gr=(s,n)=>{const i=BI['ha'+s];W[BI[n]].copy(J['gr'+s]).sub(R[i]).applyQuaternion(Q[i]).add(W[i])};gr('R','wep');const wa=p[10]??(p[9]+26);Q[BI.wep].setFromUnitVectors(Y,V3(-.16,-Math.cos(wa*D2R),Math.sin(wa*D2R)).normalize());if(o.wq)Q[BI.wep].multiply(o.wq);gr('L','off');Q[BI.off].copy(ry(-14)).multiply(rx(ln*.5-6));
   // cloth and hair follow with a spring
-  const par=this.cape?'chest':'pelvis';const sw=this.sw;Q[BI.tail1].copy(ry(this.cape?-32+tw*.8:-26)).multiply(rx(ln*(this.cape?.55:.2)+5));W[BI.tail1].copy(R[BI.tail1]).sub(R[BI[par]]).applyQuaternion(Q[BI[par]]).add(W[BI[par]]);S('tail2',Q[BI.tail1].clone().multiply(rx(3)),'tail1',R[BI.tail2]);S('ht',ry(-24).multiply(rx(sw[1]*.7-4)).multiply(rz(sw[2])),'head',R[BI.ht]);
+  const par=this.cape?'chest':'pelvis';const sw=this.sw;Q[BI.tail1].copy(ry(this.cape?-32+tw*.8:-26)).multiply(rx(ln*(this.cape?.55:.2)+5));W[BI.tail1].copy(R[BI.tail1]).sub(R[BI[par]]).applyQuaternion(Q[BI[par]]).add(W[BI[par]]);S('tail2',Q[BI.tail1].clone().multiply(rx(3)),'tail1',R[BI.tail2]);S('ht',ry(-24).multiply(rx(sw[1]*.7-4)).multiply(rz(sw[2])),'head',R[BI.ht]);{const h=Q[BI.ht],a=h.angleTo(Q[4]);if(a>.42)h.slerp(Q[4],1-.42/a)}
   // stand on the floor: find the lowest foot, then keep each foot where it was planted
   const low=()=>{let lo=0;for(const s of'RL'){const i=BI['ft'+s];for(const z of[-.45,1.7]){const v=V3(0,this.D.h.floor-R[i].y-.05,z).applyQuaternion(Q[i]).add(W[i]);lo=Math.min(lo,v.y)}}return lo};
   const rot=o.rot||0,k=o.plant||0,lo=low();this.fk=[W[BI.ftR].z,W[BI.ftL].z];let h=-lo*(1-rot)+1.15*rot;

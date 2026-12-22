@@ -34,3 +34,5 @@ const GROUPS=[['Legends',['cleo','caes','joan','tomo','napo','tesl','curi','shak
 
 /* open from the start; everyone else is unlocked by an event listed in story.js */
 const STARTERS=['cleo','caes','joan','napo','tesl','linc','curi','shak','blac','tubm','sunt','wash'];
+/* arena ids and names, for the home page and the stage picker */
+const ARENAS=[['ship','Pirate deck'],['arena','Roman arena'],['castle','Castle courtyard'],['bloom','Cherry blossom shrine'],['nile','Temple on the Nile'],['lab','Tesla’s laboratory'],['karst','Misty mountains'],['stage','Candlelit theater'],['plain','Autumn homestead'],['night','North Star forest'],['snow','Winter camp'],['hall','Great hall'],['court','Court of Ndongo'],['moor','Standing stones'],['patio','Blue courtyard']];
