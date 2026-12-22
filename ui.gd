@@ -773,8 +773,8 @@ class Hud extends Control:
 		for i in ls.size(): draw_string(fo, Vector2(x + 16, y + 32 + i * 29), ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.INK, a))
 
 # ---------- opening film: the film's own clock picks the line. plays once by itself ----------
-const TALE := [[0.0, "Outside of time, there is a room full of empty pedestals.", "bell rings"], [4.0, "Thirty-nine figures from history have been called to fill it.", "horn blows, crowd cheers"], [7.83, "Queens and pirates. Painters and presidents.\nThinkers and tyrants.", "marching feet"], [11.67, "Lose, and you turn to stone.", "stone cracks"], [15.83, "Win, and you make history.", "crowd cheers"], [19.33, "", ""]]
-const FILM := 22.5
+const TALE := [[0.0, "Outside of time, there is a room full of empty pedestals.", "bell rings"], [4.0, "Thirty-nine figures from history have been called to fill it.", "horn blows, crowd cheers"], [7.83, "Eighteen stages, from a pirate deck to the pyramids.", "brass and war drums"], [17.43, "Queens and pirates. Painters and presidents. Thinkers and tyrants.", "marching feet"], [21.27, "Everyone fights in their own way.", "swords clash, punches land"], [30.93, "Fill your energy, then let go of a super.", "train roars past"], [34.93, "In the adventure, you run, smash and fight across history.", "strings and a reed pipe, wood breaks"], [37.43, "Bring back the greats you freed to fight beside you.", "heavy steps, metal rings"], [41.43, "Grow stronger after every place.", ""], [42.7, "Decide who deserves to leave the stone.", "stone cracks and hardens"], [45.53, "He is waiting for you in the museum.", "glass bells, keys rattle"], [48.53, "Lose, and you turn to stone.", "stone cracks"], [52.7, "Win, and you make history.", "crowd cheers"], [56.2, "", ""]]
+const FILM := 59.4
 var tale: Control
 var tn := 0
 var film: VideoStreamPlayer

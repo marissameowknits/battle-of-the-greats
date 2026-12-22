@@ -70,7 +70,13 @@ class FS:
 	var top := 0
 	var bnc := false
 	var P0 := []
-	func keep(): P0 = [x, y, pose.duplicate(), rot, lz, dip]
+	var mc := ""
+	var mf := 0.0
+	var mw := 0.0
+	var mu := 1.0
+	var mz := 0.0
+	var seq := 0
+	func keep(): P0 = [x, y, pose.duplicate(), rot, lz, dip, mc, mf, mw, seq]
 var D: Dictionary
 var P: Dictionary
 var blade: Array
@@ -548,6 +554,7 @@ func press(n: int, b: String): if n < f.size() and phase != "select": f[n].buf[b
 func set_(o: FS, s: String):
 	o.st = s
 	o.t = 0
+	o.seq += 1
 func body(o: FS):
 	if phase == "walk" and o.n in [1, 4]: return null
 	if o.st in ["held", "down", "up", "statue", "gone"] or o.st == "dodge" and o.t < 17: return null
@@ -1064,10 +1071,10 @@ func step(o: FS, r: FS):
 			if o.t > o.stun: set_(o, "idle")
 		"down":
 			o.vx *= .85
-			if o.t > 32 and o.hp > 0: set_(o, "up")
+			if o.t > 24 and o.hp > 0: set_(o, "up")
 		"up":
 			o.inv = 14
-			if o.t > 14: set_(o, "idle")
+			if o.t > 26: set_(o, "idle")
 		"fly": pass
 		_: o.vx = 0
 	if o.y < 0 or o.vy < 0:
@@ -1122,8 +1129,71 @@ func stride(o: FS, p: Array, run: float, arms: bool):
 			p[q[1]] = a + lerpf(22, 84, run)
 		p[10] = 48 + 14 * sin(o.ph) + 40 * run
 		p[11] = 9 * sin(o.ph)
+# ---------- recorded movement: which clip, which frame, how much of it ----------
+const REAL := {jab = "jab", punch = "cross", hook = "hook", body = "body", haymaker = "over", palm = "reverse", palm2 = "jab2", flick = "cut2", stab = "cross", thrust = "cross", bash = "hook", slash = "cut", swing = "over", sweepArm = "hookr", lunge = "oi", twoCut = "cut2", chop = "over", kick = "round", snap = "front", side = "side", stomp = "push", low = "sweep", up = "upr"}
+func real(o: FS):
+	var c := ""
+	var w := 1.0
+	var u := 1.0
+	var z := 0.0
+	var T := float(o.t)
+	Fighter3.moves()
+	match o.st:
+		"atk":
+			var j := o.an_ if o.an_ else String(o.mv.p)
+			if o.mv.p == "up" or o.mv.p == "low": j = o.mv.p
+			c = REAL.get(j, "")
+			if c:
+				var m: Array = Fighter3.MV[c]
+				var tc: float = o.mv.s + 2
+				var te: float = o.mv.s + o.mv.n + o.mv.r
+				var a0 := maxf(0, m[2] - tc * 3.0)
+				if T <= tc: o.mf = lerpf(a0, m[2], pow(T / tc, 1.25))
+				else: o.mf = lerpf(m[2], minf(m[1] - 1, m[2] + (te - tc) * 2.4), (T - tc) / (te - tc))
+				w = clampf((te + 1 - T) / 6.0, 0, 1)
+				# step in or lean away, so the fist or foot stops at the body and not behind it
+				var e: FS = foe_of(o)
+				var gap := absf(e.x - o.x) / 12.4 if e else 9.0
+				z = clampf(gap - 1.1 - m[4] * 8.3, -3.4, 2.6) * (smoothstep(0, tc, T) if T <= tc else 1 - smoothstep(tc + 3, te, T))
+		"jump":
+			if o.used and T - o.at < 26:
+				c = "fly"
+				o.mf = clampf(12 + (T - o.at) * 2.0, 0, 50)
+				w = clampf((26 - T + o.at) / 7.0, 0, 1)
+		"fly":
+			if o.mc != "slip" and o.mc != "rug" or T <= 1: c = "slip" if o.vy < -6.5 and o.hp > 0 else "rug"
+			else: c = o.mc
+			var b: float = {slip = 38.0, rug = 6.0}[c]
+			o.mf = minf(b + T * {slip = 1.15, rug = .8}[c], {slip = 74.0, rug = 27.0}[c])
+		"down":
+			c = "rug" if o.mc != "slip" else "slip"
+			o.mf = {slip = 76.0, rug = 28.0}[c] + T * 1.6
+		"up":
+			c = "getup"
+			o.mf = lerpf(18, 214, T / 26.0)
+			w = clampf((28 - T) / 6.0, 0, 1)
+		"idle":
+			if absf(o.vx) > .5 and phase != "select":
+				var fwd := o.vx * o.f > 0
+				c = "run" if absf(o.vx) > 5.8 else ("walk" if fwd else "wback")
+				var m: Array = Fighter3.MV[c]
+				if o.mc != c: o.mf = 0.0
+				o.mf = fmod(o.mf + absf(o.vx) / (12.4 * 8.3 * m[3]) * 60.0, m[1])
+				u = 1.0 if o.go > 0 else .12
+	o.mz += (z - o.mz) * .6
+	if c == "":
+		o.mw = maxf(0, o.mw - .2)
+		return
+	o.mu = u
+	if o.mc != c or o.mw < .01:
+		o.mc = c
+		if o.st == "idle": o.seq += 1
+	o.mw = w if o.st in ["fly", "down", "up"] else move_toward(o.mw, w, .34)
 func target(o: FS):
+	real(o)
 	if o.st == "gone" or o.st == "statue" and o.turn > .5: return
+	# everyone but the fencers stands with the left foot in front, like a boxer
+	var lead: bool = D.styleOf.get(o.d.id, "") != "fence"
 	var p: Array = o.kit.idle
 	var s := .13
 	var c := .72
@@ -1153,6 +1223,7 @@ func target(o: FS):
 			dip = .12 + .12 * b
 			var free_ := o.go > 0
 			if w:
+				lead = false
 				stride(o, p, clampf((absf(o.vx) - 4.6) / 2.6, 0, 1), free_)
 				s = .5
 				c = .42
@@ -1160,6 +1231,7 @@ func target(o: FS):
 				dip = 0.0
 			elif free_:
 				# nobody to fight: stand like a person, not like a fencer
+				lead = false
 				p = [1.5 * b, 1.0 * q, -8.0, -13.0, 10.0, -3.0, 4 + 2 * q, 18 + 3 * b, 6 + 2 * q, 22 + 3 * b, 40 + 4 * z, 3.0 * q, 0.0]
 				dip = 0.0
 		"crouch":
@@ -1184,7 +1256,9 @@ func target(o: FS):
 			var hit: bool = not wind and T <= e + 1
 			s = .42 if wind else (.58 if hit else .16)
 			c = .5 if hit or wind else .68
-			if m.p in ["kick", "low"]: plant = T > e + 6
+			if m.p in ["kick", "low"]:
+				plant = T > e + 6
+				lead = lead and T > e + 7
 			lz = -.7 if wind else ({punch = 1.5, chop = 1.9, up = .7, kick = .5}.get(m.p, .4) if T <= e + 5 else 0.0)
 			dip = .3 if wind else (.45 if hit and m.p != "up" else .15)
 		"jump":
@@ -1274,9 +1348,15 @@ func target(o: FS):
 			c = .8
 			dip = .6
 	var v := o.pv
+	if lead and not o.st in ["dash", "jump", "daze"]: p = [p[0], p[1], p[4], p[5], p[2], p[3]] + p.slice(6)
 	for i in 13:
 		v[i] = (v[i] + (p[i] - o.pose[i]) * s * LG[i]) * (minf(.86, c + .12) if i == 10 else c)
 		o.pose[i] += v[i]
+	# an elbow only bends one way
+	for i in [6, 8]:
+		if o.pose[i + 1] < o.pose[i]:
+			o.pose[i + 1] = o.pose[i]
+			v[i + 1] = maxf(v[i + 1], v[i])
 	o.rot += (rot - o.rot) * rs
 	if o.y < 0: o.air = true
 	elif o.air:
@@ -1678,20 +1758,24 @@ func render(n: int):
 		var rot := o.rot
 		var lz := o.lz
 		var dip := o.dip
+		var mf := o.mf
+		var mw := o.mw
 		if al < 1 and q.size() and absf(q[0] - o.x) < 60:
 			x = lerpf(q[0], x, al)
 			y = lerpf(q[1], y, al)
 			rot = lerpf(q[3], rot, al)
 			lz = lerpf(q[4], lz, al)
 			dip = lerpf(q[5], dip, al)
+			mw = lerpf(q[8], mw, al)
+			if q[6] == o.mc and q[9] == o.seq and absf(q[7] - mf) < 12: mf = lerpf(q[7], mf, al)
 			p = p.duplicate()
 			for k in 13: p[k] = lerpf(q[2][k], p[k], al)
 		if freeze > 0 and o.flash > 0 and o.st in ["hit", "fly"]: x += randf_range(-1, 1) * minf(7, freeze * 1.1)
 		m.yaw += ((.5 if phase == "scene" and o.st == "idle" else 0.0) - m.yaw) * (.06 if n else 0.0)
 		m.fs = (o.x - x) / U * o.f
-		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, plant = o.pk, dip = maxf(0, dip), sz = lz})
+		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, plant = o.pk * (1 - mw), dip = maxf(0, dip), sz = lz, cl = [o.mc, mf, mw, o.mu, o.mz] if o.mc else null, seq = o.seq, dn = n})
 		m.place(x, -y, o.f)
-		m.visible = not (o.inv > 0 and o.st == "up" and t % 4 < 2) and not (phase == "ending" and i)
+		m.visible = not (phase == "ending" and i)
 	var w := shot_for()
 	var k: float = 1.0 if not shown else 1 - pow(1 - w.k, (clampf(dt * 60, 0, 6) * (0.0 if paused else 1.0)) if is_processing() else float(maxi(1, n) if n else 0))
 	shown = true

@@ -249,7 +249,56 @@ func steps(x: float, f: int, vx: float, on: bool):
 		else: q.lift = 0.0
 		q.z = (q.w - X) * f
 
+# ---------- recorded movement: every joint can lean towards a frame of a real person ----------
+static var MV := {}
+static var MD := PackedByteArray()
+static func moves():
+	if MV.size(): return
+	MD = FileAccess.get_file_as_bytes("res://data/moves.bin")
+	var n := MD.decode_u32(0)
+	MV = JSON.parse_string(MD.slice(4, 4 + n).get_string_from_utf8())
+	MD = MD.slice(4 + n)
+var cq := {}
+var cw := 0.0
+var cp := Vector3.ZERO
+# after a change of clip the old pose melts into the new one instead of jumping
+var px: Array[Quaternion] = []
+var xf := 0.0
+var xk := -1
+var cu := 1.0
+func clip(name_: String, fr: float, w: float):
+	cw = w
+	cq = {}
+	if w <= 0: return
+	moves()
+	var m: Array = MV[name_]
+	var N := int(m[1])
+	var i0 := clampi(int(fr), 0, N - 1)
+	var i1 := mini(i0 + 1, N - 1) if not name_ in ["run", "walk", "wback"] else (i0 + 1) % N
+	var u := clampf(fr - i0, 0, 1)
+	var a := []
+	var o0 := (int(m[0]) + i0 * 45) * 2
+	var o1 := (int(m[0]) + i1 * 45) * 2
+	for k in 45: a.append(lerpf(MD.decode_s16(o0 + k * 2), MD.decode_s16(o1 + k * 2), u) / 8000.0)
+	var qs := []
+	for k in 3: qs.append(Quaternion(a[k * 4], a[k * 4 + 1], a[k * 4 + 2], a[k * 4 + 3]).normalized())
+	cq[PELVIS] = qs[0]
+	cq[SPINE] = qs[0].slerp(qs[1], .5)
+	cq[CHEST] = qs[1]
+	cq[NECK] = qs[1].slerp(qs[2], .5)
+	cq[HEAD] = qs[2]
+	for l in [[THL, SHL, 0, 0], [SHL, FTL, 1, 0], [THR, SHR, 2, 0], [SHR, FTR, 3, 0], [UAL, FAL, 4, 1], [FAL, HAL, 5, 1], [UAR, FAR_, 6, 1], [FAR_, HAR, 7, 1]]:
+		var d := Vector3(a[12 + l[2] * 3], a[13 + l[2] * 3], a[14 + l[2] * 3]).normalized()
+		cq[l[0]] = between(qs[l[3]] * (R[l[1]] - R[l[0]]).normalized(), d) * qs[l[3]]
+	cq[HAL] = cq[FAL]
+	cq[HAR] = cq[FAR_]
+	for l in [[FTL, SHL, 8], [FTR, SHR, 9]]:
+		var d := Vector3(a[12 + l[2] * 3], a[13 + l[2] * 3], a[14 + l[2] * 3]).normalized()
+		cq[l[0]] = between(cq[l[1]] * Vector3(0, -.187, .982), d) * cq[l[1]]
+	cp = Vector3(a[42], a[43], a[44])
 func S(i: int, q: Quaternion, par: int, jp: Vector3):
+	if cw > 0 and cq.has(i): q = q.slerp(cq[i], cw * (1.0 if i >= THR or i == PELVIS else cu))
+	if xf > 0 and px.size(): q = q.slerp(px[i], xf * xf * (3 - 2 * xf))
 	Q[i] = q
 	W[i] = Q[par] * (jp - R[par]) + W[par]
 
@@ -273,8 +322,22 @@ func pose(p: Array, o: Dictionary):
 	var tw: float = p[11]
 	var ln: float = p[0]
 	var br: float = o.breath
-	W[0] = Vector3(0, 0, o.sz)
+	var cl = o.get("cl")
+	if o.has("seq"):
+		if o.seq != xk:
+			xk = o.seq
+			px = Q.duplicate()
+			xf = 1.0
+		xf = maxf(0, xf - .17 * o.dn)
+	else: xf = 0.0
+	cu = cl[3] if cl and cl.size() > 3 else 1.0
+	if cl: clip(cl[0], cl[1], cl[2])
+	else: cw = 0.0
+	var leg := R[SHR].distance_to(R[THR]) + R[FTR].distance_to(R[SHR])
+	W[0] = Vector3(cp.x * leg * cw * .5, 0, o.sz * (1 - cw) + (clampf(cp.z * leg * .55, -3, 4.5) * cw if cl[0] in ["slip", "rug", "getup"] else (cl[4] if cl.size() > 4 else 0.0))) if cw > 0 else Vector3(0, 0, o.sz)
 	Q[0] = deg_y(-26 + tw * .35) * deg_x(ln * .35)
+	if cw > 0: Q[0] = Q[0].slerp(cq[PELVIS], cw)
+	if xf > 0 and px.size(): Q[0] = Q[0].slerp(px[0], xf * xf * (3 - 2 * xf))
 	S(SPINE, deg_y(-30 + tw * .65) * deg_x(ln * .75), PELVIS, R[SPINE])
 	S(CHEST, deg_y(-34 + tw) * deg_x(ln * 1.05 - br * 1.2), SPINE, R[CHEST])
 	S(NECK, deg_y(-34 + tw * .4) * deg_x(ln * .6 + p[1] * .4 + 8), CHEST, R[NECK])
@@ -307,6 +370,9 @@ func pose(p: Array, o: Dictionary):
 	W[WEP] = Q[HAR] * (J.grR - R[HAR]) + W[HAR]
 	var wa := deg_to_rad(p[10])
 	Q[WEP] = between(Vector3.UP, Vector3(-.16, -cos(wa), sin(wa)).normalized())
+	if cw > 0:
+		var fd := cq[FAR_] * (R[HAR] - R[FAR_]) as Vector3
+		if Vector2(fd.x, fd.z).length() > .3: Q[WEP] = Quaternion(Vector3.UP, atan2(fd.x, fd.z) * cw) * Q[WEP]
 	W[OFF] = Q[HAL] * (J.grL - R[HAL]) + W[HAL]
 	Q[OFF] = deg_y(-14) * deg_x(ln * .5 - 6)
 	var par := CHEST if cape else PELVIS
@@ -316,13 +382,18 @@ func pose(p: Array, o: Dictionary):
 	S(HT, deg_y(-24) * deg_x(sw[1] * .7 - 4) * deg_z(sw[2]), HEAD, R[HT])
 	var an := Q[HT].angle_to(Q[HEAD])
 	if an > .42: Q[HT] = Q[HT].slerp(Q[HEAD], 1 - .42 / an)
-	var rot: float = o.rot
+	var rot: float = o.rot * (1 - cw)
 	var k: float = o.plant
 	var lo := low()
 	fk = [W[FTR].z, W[FTL].z]
 	var h := -lo * (1 - rot) + 1.15 * rot
+	if cw > 0:
+		# close to the floor the body rests on its back, not on its feet
+		h = lerpf(h, maxf(cp.y, .14) * leg - .4, cw * smoothstep(.8, .5, cp.y))
 	if k > 0:
 		h -= o.dip
+		var fl0 := W[FTL].y
+		var fr0 := W[FTR].y
 		for i in 2:
 			var F = ft[i]
 			if F == null: continue
@@ -330,7 +401,11 @@ func pose(p: Array, o: Dictionary):
 			var sh := th + 1
 			var fo := th + 2
 			var w := W[fo]
-			var tg := w.lerp(Vector3(w.x, (-lo + w.y) + F.lift - h, F.z + fs), k)
+			# a planted foot stays on the floor and never further away than the leg can reach
+			var wy := minf(w.y, minf(fr0, fl0) + .35)
+			var ty: float = (-lo + wy) + F.lift - h
+			var rz := sqrt(maxf(1, pow((R[sh].distance_to(R[th]) + R[fo].distance_to(R[sh])) * .985, 2) - pow(ty - W[th].y, 2) - pow(w.x - W[th].x, 2)))
+			var tg := w.lerp(Vector3(w.x, ty, clampf(F.z + fs, W[th].z - rz, W[th].z + rz)), k)
 			var a := W[th]
 			var l1 := R[sh].distance_to(R[th])
 			var l2 := R[fo].distance_to(R[sh])

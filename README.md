@@ -35,3 +35,7 @@ Adventure mode walks through 18 places in six chapters. You fight the Unfinished
 
 - `adv.gd` runs the adventure.
 - `data/adventure.json` holds every place, line, choice and ending, so the story can be edited without touching the code. `tools/people/make.py` writes that file.
+
+## Movement
+
+Punches, kicks, sword cuts, falls, getting up, walking and running come from recordings of real people in the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), which is free for all uses. It was created with funding from NSF EIA-0196217. `tools/motion/clips.py` cuts the recordings into `data/moves.bin`.

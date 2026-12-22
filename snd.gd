@@ -19,7 +19,9 @@ func st(n: String) -> AudioStream:
 		var p := "res://snd/%s.ogg" % n
 		cache[n] = load(p) if ResourceLoader.exists(p) else null
 	return cache[n]
+var note := Callable()
 func play(n: String, vol := 1.0, pitch := 1.0):
+	if note.is_valid(): note.call(n, vol, pitch)
 	if mode == "off": return
 	var s := st(n)
 	if s == null: return
