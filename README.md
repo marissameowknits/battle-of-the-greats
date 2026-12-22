@@ -1,11 +1,11 @@
 # Battle of the Greats, Godot version
 
-The PC and Android version of [Battle of the Greats](https://marissameowknits.github.io/battle-of-the-greats/), built in Godot 4.8. The web version is on the `main` branch.
+The PC and Android version of [Battle of the Greats](https://marissameowknits.github.io/clash-of-centuries/), built in Godot 4.8. The web version is on the `main` branch.
 
 ## Open it
 
 1. Get Godot 4.8 (the standard version, not .NET).
-2. Download this branch, or run `git clone -b godot --single-branch https://github.com/marissameowknits/battle-of-the-greats.git`
+2. Download this branch, or run `git clone -b godot --single-branch https://github.com/marissameowknits/clash-of-centuries.git`
 3. Import `project.godot` in Godot. The first start takes a few minutes while Godot imports the pictures and sounds.
 4. Press F5 to play.
 
