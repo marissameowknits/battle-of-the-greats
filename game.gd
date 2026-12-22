@@ -102,7 +102,7 @@ var acc := 0.0
 var packs := {}
 var inp := [{}, {}]
 var fresh := []
-var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false}
+var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}}
 var auto := ""
 const RULES := [["noblock", "No blocking"], ["nospecial", "No Specials and no Supers"], ["half", "You start every round with half your health"], ["sudden", "Sudden death. Both of you start with a quarter of your health"], ["super", "Your rival starts with a full Super bar"], ["quick", "Rounds last 20 seconds"], ["tough", "Your rival is a champion and takes less damage"]]
 
@@ -231,6 +231,7 @@ func mk(i: int, n: int) -> FS:
 	return q
 
 func menu():
+	leave_room()
 	phase = "select"
 	paused = false
 	dark = 0
@@ -576,6 +577,8 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 			say("Set in stone", a.d.name + " makes history")
 			if a.n == 0 and human():
 				sv.own[o.d.id] = sv.own.get(o.d.id, 0) + 1
+				if not sv.by.has(o.d.id): sv.by[o.d.id] = a.d.id
+				won = ix[o.d.id]
 				next_in(o.d.id)
 			shake = 16
 		else:
@@ -1385,7 +1388,123 @@ func shot_for() -> Dictionary:
 		return near.call(win, 1.75, 12.5, .05)
 	if slo > 0: return {x = mid / U, w = wide.w / 1.22, y = 9.5, k = .12}
 	return wide
+# ---------- statue room ----------
+const GAP := 27.0
+const SPOSE := ["win", "win1", "up", "win1", "win", "up", "win1", "chop0"]
+var gi := 0
+var ga := 0.0
+var gheld := false
+var gwait := 0.0
+var won := -1
+var stat := {}
+var gtok := 0
+static func tier(n: int) -> int: return 3 if n >= 5 else (2 if n >= 3 else 1)
+func enter_room(i := -1):
+	while loading: await get_tree().process_frame
+	phase = "gallery"
+	paused = false
+	ents = []
+	fx = []
+	fxn.clear()
+	dark = 0
+	slo = 0
+	freeze = 0
+	shake = 0
+	roar = 0
+	say("")
+	for b in F3: if b: b.visible = false
+	if i < 0:
+		i = 0
+		for k in roster.size():
+			if sv.own.has(roster[k].id):
+				i = k
+				break
+	gi = i
+	stage = "museum"
+	var p := "res://stages/museum.scn"
+	ResourceLoader.load_threaded_request(p, "", true)
+	ui.load_bar(.3)
+	while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
+	arena.open(stage)
+	ui.load_bar(-1)
+	snd.theme("museum")
+	cc("music: " + D.music.museum, 160)
+	shown = false
+	ui.show_phase()
+	visit(i)
+func visit(i: int):
+	gi = posmod(i, roster.size())
+	ga = 0
+	ui.gallery()
+	gtok += 1
+	var me := gtok
+	var want := []
+	for k in [gi, gi - 1, gi + 1]: if k >= 0 and k < roster.size() and sv.own.has(roster[k].id): want.append(k)
+	for k in stat.keys():
+		if not k in want:
+			stat[k].queue_free()
+			stat.erase(k)
+	for k in want:
+		if stat.has(k): continue
+		var id: String = roster[k].id
+		var out := []
+		var j := WorkerThreadPool.add_task(func(): out.append_array(Fighter3.unpack(id)))
+		while not WorkerThreadPool.is_task_completed(j): await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(j)
+		if me != gtok or phase != "gallery": return
+		if stat.has(k): continue
+		var m := Fighter3.new()
+		add_child(m)
+		m.setup(id, D.cape.has(id), out)
+		m.look_param("stone", tier(sv.own[id]))
+		m.pose(P[SPOSE[k % SPOSE.size()]], {rot = 0.0, jaw = 0.0, breath = 0.0, look = -6.0, plant = 0.0, dip = 0.0, sz = 0.0})
+		stat[k] = m
+func leave_room():
+	gtok += 1
+	for k in stat: stat[k].queue_free()
+	stat.clear()
+	packs.clear()
+func room_frame(dt: float):
+	t += 1
+	ui.tick()
+	if gheld: gwait = 2.5
+	else:
+		gwait -= dt
+		if gwait < 0: ga = wrapf(ga, -PI, PI) * pow(.04, dt)
+	for k in stat: stat[k].transform = Transform3D(Basis(Vector3.UP, .42 + (ga if k == gi else 0.0)), Vector3(Arena.CX + k * GAP, 4.9, 0))
+	var vs := get_viewport().get_visible_rect().size
+	var x := Arena.CX + gi * GAP
+	var H := 34.0
+	var w := H * vs.x / vs.y
+	var k := 1.0 if not shown else 1 - pow(.0025, dt)
+	shown = true
+	CM.x += (x - CM.x) * k
+	CM.w += (w - CM.w) * k
+	CM.y = 0
+	var dist: float = CM.w / 2 / .325
+	cam.position = Vector3(CM.x, 12, dist)
+	var q := 2 / dist
+	cam.set_frustum(CM.w * vs.y / vs.x * q, Vector2(0, (-7.5 - 12 + H / 2) * q), 2, 1800)
+	arena.pt.position.x = CM.x
+	arena.env.tonemap_exposure += (arena.ex * .74 - arena.env.tonemap_exposure) * .2
+	arena.tick(0)
+func fight_statue():
+	var i := gi
+	leave_room()
+	mode = "single"
+	if pick[0] == i:
+		for k in roster.size():
+			if k != i and is_open(roster[k].id):
+				pick[0] = k
+				break
+	pick[1] = i
+	ladder = []
+	begin_match()
+
 func _process(dt: float):
+	if phase == "gallery":
+		if not loading: room_frame(dt)
+		return
 	if f.size() < 2 or F3[0] == null or loading: return
 	var n := 0
 	if not paused:

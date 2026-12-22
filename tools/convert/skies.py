@@ -17,7 +17,8 @@ ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 STARS={}
 src=open('/home/claude/g/site/stage.js').read()
 import re
-for i in 'ship arena temple castle bloom nile lab karst stage plain night snow hall court mali moor patio'.split():
+import sys
+for i in (sys.argv[1:] or 'ship arena temple castle bloom nile lab karst stage plain night snow hall court mali moor patio'.split()):
     s=json.load(open(f'raw_a/{i}/m.json'))['st'];m=re.search(r"(?:^|\n|\s)"+i+r":\{sun:.*?b\(K\)",src,re.S);st=re.search(r"stars:([\d.]+)",m.group(0)) if m else None;stars=float(st.group(1)) if st else 0
     u=(np.arange(W)+.5)/W*2*np.pi-np.pi;v=(np.arange(H)+.5)/H*np.pi;U,Vv=np.meshgrid(u,v);x=(np.sin(Vv)*np.sin(U)).astype(np.float32);z=(-np.sin(Vv)*np.cos(U)).astype(np.float32);y=np.cos(Vv).astype(np.float32);Y=np.maximum(y,0)
     a,b,c=map(srgb,s['sky']);e=lambda t:t[...,None]

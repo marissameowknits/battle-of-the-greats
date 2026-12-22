@@ -226,7 +226,7 @@ func _init():
 	ResourceSaver.save(am, "res://stages/person.res")
 	var only := OS.get_cmdline_user_args()
 	for d in DirAccess.get_directories_at("/home/claude/gd/raw_a/"):
-		if d != "museum" and (only.is_empty() or only.has(d)): stage(d)
+		if only.is_empty() or only.has(d): stage(d)
 	for d in DirAccess.get_files_at("/home/claude/gd/raw_m/"):
 		if d.ends_with(".gj") and (only.is_empty() or only.has(d.get_basename())): model(d.get_basename())
 	quit()

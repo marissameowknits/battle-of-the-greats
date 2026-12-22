@@ -37,6 +37,7 @@ var pausep := PanelContainer.new()
 var pausb: Button
 var lvlb: Button
 var stb: Button
+var roomb: Button
 var note := Label.new()
 var hint := Label.new()
 const MODES := [["arcade", "Arcade ladder"], ["title", "World title"], ["daily", "Daily challenge"], ["single", "Single fight"], ["two", "Two players"], ["practice", "Practice"]]
@@ -110,6 +111,7 @@ func _ready():
 	lab(cap, fb, 26, WHITE, 0)
 	cap.add_theme_stylebox_override("normal", box(Color(INK, .82), 8, 0, INK, 16))
 	root.add_child(cap)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	place(cap, [.5, 1, .5, 1], [0, -62, 0, -18])
 	cap.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	cap.visible = false
@@ -124,13 +126,15 @@ func _ready():
 	bar.visible = false
 	root.add_child(tst)
 	tst.add_theme_stylebox_override("panel", box(INK, 12, 3, SUN))
-	place(tst, [.5, 0, .5, 0], [-150, 90, 150, 160])
+	place(tst, [.5, 0, .5, 0], [0, 90, 0, 90])
 	tst.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	tst.visible = false
 	pausb = btn("II", func(): pause(true))
 	root.add_child(pausb)
 	place(pausb, [.5, 0, .5, 0], [-32, 92, 32, 148])
 	build_pause()
+	build_gallery()
+	gal.visible = false
 	get_tree().root.size_changed.connect(func(): hud.queue_redraw())
 
 # ---------- choose a fighter ----------
@@ -159,7 +163,7 @@ func build_menu():
 		b.pressed.connect(func():
 			slot = n if n == 0 or G.mode in ["single", "two", "practice"] else 0
 			redraw())
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT if n == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		menu.add_child(b)
 		place(b, [n, 0, n, 0], [16 if n == 0 else -336, 92, 336 if n == 0 else -16, 160])
 		b.add_theme_font_size_override("font_size", 27)
@@ -214,12 +218,15 @@ func build_menu():
 	v.add_child(b2)
 	b2.add_child(lvlb)
 	b2.add_child(stb)
+	roomb = btn("Statue room", func(): if not G.loading: G.enter_room())
+	b2.add_child(roomb)
 	b2.add_child(btn("Settings", func(): pause(true)))
 	note.add_theme_font_override("font", fx_)
 	note.add_theme_font_size_override("font_size", 22)
 	note.add_theme_color_override("font_color", WHITE)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD
 	b2.add_child(note)
 	var go := btn("Fight", func():
@@ -236,6 +243,8 @@ func scroll(c: Control, h: int) -> ScrollContainer:
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	s.scroll_deadzone = 14
 	s.follow_focus = true
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if c is BoxContainer: c.alignment = BoxContainer.ALIGNMENT_CENTER
 	s.add_child(c)
 	return s
 func redraw():
@@ -253,6 +262,7 @@ func redraw():
 	for id in W[world][2]: row.add_child(card(id))
 	for k in modes: paint(modes[k], k == G.mode)
 	lvlb.text = LV[G.lvl]
+	roomb.text = "Statue room %d/%d" % [G.sv.own.size(), G.roster.size()]
 	var sn := "Rival's home"
 	if G.spot == "random": sn = "Random arena"
 	for a in G.D.arenas: if a[0] == G.spot: sn = a[1]
@@ -327,7 +337,7 @@ var ob := {}
 func build_over():
 	root.add_child(over)
 	over.add_theme_stylebox_override("panel", box(Color(INK, .93), 16, 3, SUN, 26))
-	place(over, [.5, .5, .5, .5], [-350, -170, 350, 170])
+	place(over, [.5, .5, .5, .5], [0, 0, 0, 0])
 	over.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	over.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new()
@@ -336,10 +346,12 @@ func build_over():
 	for q in [["t", ft, 40, SUN], ["q", fb, 28, WHITE], ["s", fx_, 21, SKY], ["f", fx_, 24, WHITE], ["u", fb, 25, SUN]]:
 		var l := lab(Label.new(), q[1], q[2], q[3], 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.custom_minimum_size.x = 640
 		v.add_child(l)
 		ob[q[0]] = l
 	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 12)
 	v.add_child(h)
 	ob.n = btn("Next fight", func():
@@ -350,6 +362,10 @@ func build_over():
 		over.visible = false
 		G.menu())
 	h.add_child(ob.n)
+	ob.r = btn("See the statue", func():
+		over.visible = false
+		G.enter_room(G.won))
+	h.add_child(ob.r)
 	h.add_child(ob.b)
 	over.visible = false
 func result():
@@ -369,12 +385,16 @@ func result():
 	ob.u.visible = l.size() > 0
 	ob.n.text = "Done" if day or last and G.mode == "title" else ("See your ending" if last else (("Next fight" if me else "Try again") if G.climb() else "Rematch"))
 	ob.b.visible = true
+	ob.r.visible = G.won >= 0 and G.f[1].st == "statue"
 	over.visible = true
+	refit(over)
 	ob.n.grab_focus()
 func ending(id: String):
 	G.phase = "ending"
 	show_phase()
 	var e: Array = G.D.ending[id]
+	G.sv.ends[id] = 1
+	G.save()
 	ob.t.text = G.roster[G.ix[id]].name
 	ob.q.text = e[0]
 	ob.s.text = "What really happened"
@@ -382,13 +402,15 @@ func ending(id: String):
 	ob.u.visible = false
 	ob.n.text = "Done"
 	ob.b.visible = false
+	ob.r.visible = false
 	over.visible = true
+	refit(over)
 	ob.n.grab_focus()
 var pv: VBoxContainer
 func build_pause():
 	root.add_child(pausep)
 	pausep.add_theme_stylebox_override("panel", box(Color(INK, .95), 16, 3, SUN, 26))
-	place(pausep, [.5, .5, .5, .5], [-300, -200, 300, 200])
+	place(pausep, [.5, .5, .5, .5], [0, 0, 0, 0])
 	pausep.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pausep.grow_vertical = Control.GROW_DIRECTION_BOTH
 	pausep.visible = false
@@ -406,6 +428,8 @@ func pause(on: bool):
 	var g := G.phase != "select"
 	var l := lab(Label.new(), ft, 36, SUN, 0)
 	l.text = "Paused" if g else "Settings"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = 460
 	pv.add_child(l)
 	var again := func(): pause(true)
 	pv.add_child(btn("Sound: " + {all = "everything", fx = "effects only", off = "off"}[G.sv.snd], func():
@@ -439,6 +463,7 @@ func pause(on: bool):
 	if not OS.has_feature("mobile"): pv.add_child(btn("Quit game", func(): get_tree().quit()))
 	var b := btn("Back to the fight" if g else "Done", func(): pause(false), true)
 	pv.add_child(b)
+	refit(pausep)
 	b.grab_focus()
 var gfxch := false
 # the portraits in the picker breathe and blink: 40 pictures, 10 a second
@@ -450,9 +475,16 @@ func _process(_d):
 		var q := (k + i * 11) % 40
 		heads[i].region.position = Vector2(q % 8 * 150, q / 8 * 156)
 
+# a box that held longer text keeps its old width. this lets it shrink, still centered
+func refit(c: Control):
+	c.offset_left = 0
+	c.offset_right = 0
+	if c.anchor_top == c.anchor_bottom and c != cap: c.offset_bottom = c.offset_top
 func show_phase():
 	var s := G.phase == "select"
-	var fight := not G.phase in ["select", "over", "ending", "load"]
+	var fight := not G.phase in ["select", "over", "ending", "load", "gallery"]
+	if gal: gal.visible = G.phase == "gallery"
+	safe()
 	menu.visible = s
 	hud.visible = fight
 	pausb.visible = fight
@@ -476,6 +508,10 @@ func say(a: String, b: String, n: int):
 	msg.add_theme_font_size_override("font_size", 76 if a.length() < 16 else 54)
 func cc(a: String, n: int):
 	cap.text = "[" + a + "]"
+	refit(cap)
+	var up := 118 if G.phase == "gallery" else 0
+	cap.offset_top = -62 - up
+	cap.offset_bottom = -18 - up
 	cap.visible = true
 	ct = n
 func toast(id: String, t := ""):
@@ -503,7 +539,7 @@ func next_toast():
 	l.text = "New fighter\n" + G.roster[G.ix[q[0]]].name if q[0] else "How to unlock\n" + q[1]
 	h.add_child(l)
 	tst.visible = true
-	tst.reset_size()
+	refit(tst)
 	tt = 180
 func tick():
 	if mt > 0:
@@ -533,6 +569,11 @@ func _input(e: InputEvent):
 	var playing := hud.visible and not G.paused
 	if e is InputEventKey and not e.echo:
 		var c: int = e.physical_keycode
+		if e.pressed and G.phase == "gallery" and c in [KEY_ESCAPE, KEY_LEFT, KEY_RIGHT]:
+			if c == KEY_ESCAPE: G.menu()
+			else: G.visit(G.gi + (1 if c == KEY_RIGHT else -1))
+			get_viewport().set_input_as_handled()
+			return
 		if e.pressed and c == KEY_ESCAPE and (hud.visible or pausep.visible):
 			pause(not G.paused)
 			get_viewport().set_input_as_handled()
@@ -567,6 +608,7 @@ func _input(e: InputEvent):
 func _notification(w):
 	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if hud and hud.visible: pause(true)
+		elif w == NOTIFICATION_WM_GO_BACK_REQUEST and G and G.phase == "gallery": G.menu()
 
 class Pad extends Control:
 	var ui
@@ -798,3 +840,117 @@ func pic(p: String, m: int) -> TextureRect:
 	t.stretch_mode = m
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
+
+# keeps everything clear of a camera hole or rounded corners, by the same amount on both sides
+func safe():
+	var w := DisplayServer.window_get_size()
+	var r := DisplayServer.get_display_safe_area()
+	var m := 0.0
+	if OS.has_feature("mobile") and w.x > 0 and r.size.x > 0: m = clampf(maxf(r.position.x, w.x - r.end.x), 0, w.x * .08) * get_viewport().get_visible_rect().size.x / w.x
+	for c in [hud, pad]:
+		c.offset_left = m
+		c.offset_right = -m
+	menu.offset_left = 0
+	menu.offset_right = 0
+	if gal:
+		gal.offset_left = m
+		gal.offset_right = -m
+
+# ---------- statue room ----------
+var gal: Control
+var gl := {}
+var grow: HBoxContainer
+func build_gallery():
+	gal = Control.new()
+	root.add_child(gal)
+	root.move_child(gal, 0)
+	gal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gal.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: G.gheld = e.pressed
+		if e is InputEventMouseMotion and G.gheld: G.ga += e.relative.x * .011)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(INK, .84), 14, 0, INK, 20))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gal.add_child(p)
+	place(p, [0, 0, 0, 0], [18, 18, 398, 18])
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(v)
+	for q in [["n", ft, 34, SUN], ["w", fx_, 21, WHITE], ["t", fb, 23, WHITE], ["q", fb, 24, SKY], ["f", fx_, 21, WHITE]]:
+		var l := lab(Label.new(), q[1], q[2], q[3], 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.custom_minimum_size.x = 340
+		v.add_child(l)
+		gl[q[0]] = l
+	var r := VBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
+	gal.add_child(r)
+	place(r, [1, 0, 1, 0], [-258, 18, -18, 18])
+	r.add_child(btn("Back", func(): G.menu()))
+	gl.b = btn("", func(): G.fight_statue(), true)
+	r.add_child(gl.b)
+	gl.e = btn("See the ending", func():
+		var id: String = G.roster[G.gi].id
+		G.pick[0] = G.gi
+		G.leave_room()
+		G.mode = "arcade"
+		await G.menu()
+		while G.loading: await get_tree().process_frame
+		ending(id))
+	r.add_child(gl.e)
+	for q in [[0, "<", -1, 18, 90], [1, ">", 1, -90, -18]]:
+		var b := btn(q[1], func(): G.visit(G.gi + q[2]))
+		gal.add_child(b)
+		b.add_theme_font_size_override("font_size", 36)
+		place(b, [q[0], 1, q[0], 1], [q[3], -108, q[4], -18])
+	grow = HBoxContainer.new()
+	grow.add_theme_constant_override("separation", 6)
+	var s := scroll(grow, 94)
+	gal.add_child(s)
+	place(s, [0, 1, 1, 1], [102, -112, -102, -14])
+	for i in G.roster.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(84, 90)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		var t := pic("res://faces/%s.jpg" % G.roster[i].id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		b.add_child(t)
+		t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+		b.pressed.connect(func():
+			G.snd.play("click")
+			G.visit(i))
+		grow.add_child(b)
+func gallery():
+	var i := G.gi
+	var d: Dictionary = G.roster[i]
+	var n: int = G.sv.own.get(d.id, 0)
+	gl.n.text = d.name
+	gl.w.text = G.D.worlds[G.world_of(d.id)][1] + ". " + d.who
+	var s := ""
+	if n:
+		s = ("Gold statue. " if n >= 5 else ("Bronze statue. " if n >= 3 else "Stone statue. ")) + "Set in stone " + ("once" if n == 1 else "%d times" % n)
+		if G.sv.by.has(d.id): s += ", first by " + G.roster[G.ix[G.sv.by[d.id]]].name
+		s += "."
+		if n < 3: s += " Reach 3 for bronze."
+		elif n < 5: s += " Reach 5 for gold."
+	else: s = "This plinth is empty. Win the match, then land your Special when \u201cMake history!\u201d appears."
+	var op := G.is_open(d.id)
+	if not op: s += "\nTo unlock: " + G.D.unlock.get(d.id, "") + "."
+	gl.t.text = s
+	gl.q.text = "\u201c" + d.q[0][0] + "\u201d"
+	gl.q.visible = n > 0
+	gl.f.text = d.fact
+	gl.f.visible = n > 0
+	gl.b.text = "Fight this rival" if op else "Locked"
+	gl.b.disabled = not op
+	gl.e.visible = G.sv.ends.has(d.id)
+	var pn: Control = gl.n.get_parent().get_parent()
+	pn.offset_bottom = pn.offset_top
+	for k in grow.get_child_count():
+		var b: Button = grow.get_child(k)
+		var m: int = G.sv.own.get(G.roster[k].id, 0)
+		var c: Color = INK if m == 0 else [Color("#b9b4a8"), Color("#b06a34"), SUN][Game.tier(m) - 1]
+		for q in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(q, box(c, 8, 4 if k == i else 0, WHITE))
+		b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), 8, 3, WHITE))
+		b.get_child(0).modulate = Color.WHITE if m else Color(.22, .2, .24)
+		if k == i: (func(): grow.get_parent().scroll_horizontal = int(b.position.x + 42 - grow.get_parent().size.x / 2)).call_deferred()
