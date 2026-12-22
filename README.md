@@ -4,13 +4,17 @@ A 3D fighting game that runs in the browser. Thirty-nine people from history, fr
 
 ![Blackbeard against Joan of Arc on a pirate ship](img/hero.jpg)
 
+**Play now:** https://marissameowknits.github.io/battle-of-the-greats/
+
+The PC and Android version, built in Godot 4.8, is on the [`godot` branch](https://github.com/marissameowknits/battle-of-the-greats/tree/godot).
+
 ## Play it on your computer
 
 The game loads its own files, so it needs a small local web server. Double-clicking `index.html` will not work.
 
 ```bash
-git clone https://github.com/marissameowknits/clash-of-centuries.git
-cd clash-of-centuries
+git clone https://github.com/marissameowknits/battle-of-the-greats.git
+cd battle-of-the-greats
 python3 -m http.server 8000
 ```
 
