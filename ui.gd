@@ -565,12 +565,14 @@ func frame():
 	if hud.visible: hud.queue_redraw()
 
 # ---------- input ----------
-const K1 := {KEY_A: "l", KEY_D: "r", KEY_W: "u", KEY_S: "d", KEY_F: "p", KEY_G: "k", KEY_H: "b", KEY_R: "s", KEY_T: "x", KEY_Y: "t"}
+const K1 := {KEY_A: "l", KEY_D: "r", KEY_W: "u", KEY_S: "d", KEY_F: "p", KEY_G: "k", KEY_H: "b", KEY_R: "s", KEY_T: "x", KEY_Y: "t", KEY_E: "a"}
 const K2 := {KEY_LEFT: "l", KEY_RIGHT: "r", KEY_UP: "u", KEY_DOWN: "d", KEY_K: "p", KEY_L: "k", KEY_J: "b", KEY_O: "s", KEY_P: "x", KEY_I: "t"}
-const JB := {JOY_BUTTON_DPAD_LEFT: "l", JOY_BUTTON_DPAD_RIGHT: "r", JOY_BUTTON_DPAD_UP: "u", JOY_BUTTON_DPAD_DOWN: "d", JOY_BUTTON_X: "p", JOY_BUTTON_A: "k", JOY_BUTTON_RIGHT_SHOULDER: "b", JOY_BUTTON_LEFT_SHOULDER: "b", JOY_BUTTON_Y: "s", JOY_BUTTON_B: "t"}
+const JB := {JOY_BUTTON_DPAD_LEFT: "l", JOY_BUTTON_DPAD_RIGHT: "r", JOY_BUTTON_DPAD_UP: "u", JOY_BUTTON_DPAD_DOWN: "d", JOY_BUTTON_X: "p", JOY_BUTTON_A: "k", JOY_BUTTON_RIGHT_SHOULDER: "b", JOY_BUTTON_LEFT_SHOULDER: "b", JOY_BUTTON_Y: "s", JOY_BUTTON_B: "t", JOY_BUTTON_RIGHT_STICK: "a"}
 var ax := {}
 func act(n: int, k: String, on: bool):
 	if k in ["l", "r", "u", "d", "b"]: G.inp[n][k] = int(on)
+	elif k == "a":
+		if on: G.adv.ally()
 	elif on: G.press(n, k)
 func _input(e: InputEvent):
 	if G == null: return
@@ -623,7 +625,8 @@ class Pad extends Control:
 	var touch := DisplayServer.is_touchscreen_available() and OS.has_feature("mobile")
 	var own := {}
 	var held := {}
-	const B := {p = [-250, -118, 62, "Punch"], k = [-112, -118, 62, "Kick"], b = [-385, -90, 54, "Block"], s = [-190, -248, 52, "Special"], x = [-68, -248, 52, "Super"], t = [-312, -222, 48, "Throw"]}
+	const B := {p = [-250, -118, 62, "Punch"], k = [-112, -118, 62, "Kick"], b = [-385, -90, 54, "Block"], s = [-190, -248, 52, "Special"], x = [-68, -248, 52, "Super"], t = [-312, -222, 48, "Throw"], a = [-432, -214, 46, "Ally"]}
+	func on_ally() -> bool: return ui.G and ui.G.mode == "adv" and ui.G.f.size() > 1 and ui.G.adv.helpers().size() > 0
 	func c0() -> Vector2: return Vector2(150, size.y - 150)
 	func pos(k: String) -> Vector2: return Vector2(size.x + B[k][0], size.y + B[k][1])
 	func reset():
@@ -640,6 +643,7 @@ class Pad extends Control:
 					var best := ""
 					var bd := 1e9
 					for k in B:
+						if k == "a" and not on_ally(): continue
 						var d: float = p.distance_to(pos(k)) - B[k][2]
 						if d < bd:
 							bd = d
@@ -676,12 +680,15 @@ class Pad extends Control:
 			var n := Vector2(-d.y, d.x)
 			draw_colored_polygon(PackedVector2Array([c + d * 98, c + d * 62 + n * 24, c + d * 62 - n * 24]), ui.SUN if held.has(q[0]) else Color(ui.WHITE, .75))
 		for k in B:
+			if k == "a" and not on_ally(): continue
 			var p := pos(k)
 			var r: float = B[k][2]
 			var full: bool = ui.G and ui.G.f.size() and ui.G.f[0].en >= (100 if k == "x" else (25 if k == "s" else 0))
-			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a")}[k]
+			if k == "a": full = ui.G.adv.ally_t <= 0
+			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a"), a = Color("#2f7a4a")}[k]
 			draw_circle(p, r, Color(col.lightened(.3) if held.has(k) else col, .82 if full else .35))
 			draw_arc(p, r, 0, TAU, 48, Color(ui.WHITE, .8 if full else .3), 3, true)
+			if k == "a" and not full: draw_arc(p, r - 5, -PI / 2, -PI / 2 + TAU * (1 - float(ui.G.adv.ally_t) / ui.G.adv.ally_max()), 40, ui.SUN, 6, true)
 			var w: float = ui.fb.get_string_size(B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
 			draw_string(ui.fb, p + Vector2(-w / 2, 8), B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.WHITE, 1.0 if full else .5))
 
@@ -727,6 +734,7 @@ class Hud extends Control:
 				var q := G.cam.unproject_position(G.F3[k].at(4, Vector3(0, 2.6, 0)))
 				draw_rect(Rect2(q.x - 45, q.y - 8, 90, 11), ui.INK)
 				draw_rect(Rect2(q.x - 43, q.y - 6, 86 * maxf(0, o.hp) / 100, 7), Color("#e8dcc0"))
+			pad_tick()
 			if G.adv.go_t > 0 and not G.adv.gate and G.t % 40 < 28: txt(Vector2(size.x - 40, size.y * .45), "Go  >", 54, ui.SUN, ui.ft, 2)
 			return
 		txt(Vector2(m, 62), str(maxi(0, ceili(G.time / 60.0))) if G.mode != "practice" else "∞", 44, ui.WHITE, ui.ft, 1)
@@ -734,7 +742,8 @@ class Hud extends Control:
 		if G.mode == "practice" and G.phase == "fight":
 			txt(Vector2(m, 190), "Down + Punch: uppercut.  Down + Kick: sweep.  Block + direction: dodge.", 24, ui.WHITE, ui.fb, 1)
 		elif not ui.pad.visible and G.rnd == 1 and G.phase in ["intro", "fight"] and G.time > 60 * 50:
-			txt(Vector2(m, size.y - 84), "WASD move   F punch   G kick   H block   R special   T super   Y throw" + ("   |   P2: arrows, K L J O P I" if G.mode == "two" else ""), 24, ui.WHITE, ui.fb, 1)
+			txt(Vector2(m, size.y - 84), "WASD move   F punch   G kick   H block   R special   T super   Y throw" + ("   E ally" if G.mode == "adv" else "") + ("   |   P2: arrows, K L J O P I" if G.mode == "two" else ""), 24, ui.WHITE, ui.fb, 1)
+	func pad_tick(): if ui.pad.visible and ui.G.t % 6 == 0: ui.pad.queue_redraw()
 	func bubble(G: Game, n: int):
 		var f := G.f[n]
 		if f.said <= 0 or f.quote.is_empty() or G.F3[n] == null: return

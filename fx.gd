@@ -45,9 +45,73 @@ func _init():
 	add_child(mi)
 func model(k: String) -> Node3D:
 	if pool.has(k) and pool[k].size(): return pool[k].pop_back()
+	if k in ["wbox", "wkeg"]: return prop(k)
 	var p := "res://fxm/%s.scn" % k
 	if not ResourceLoader.exists(p): p = "res://fxm/ball.scn"
 	return load(p).instantiate()
+# a wooden crate and a powder barrel to smash
+var wood: StandardMaterial3D
+func prop(k: String) -> Node3D:
+	var o := Node3D.new()
+	o.set_meta("F", 0)
+	if wood == null:
+		wood = StandardMaterial3D.new()
+		var n := FastNoiseLite.new()
+		n.seed = 4
+		n.frequency = .02
+		var im_ := Image.create(256, 256, false, Image.FORMAT_RGB8)
+		for y in 256:
+			for x in 256:
+				var g := .74 + .22 * n.get_noise_2d(x * .5, y * 7.0) + .1 * n.get_noise_2d(x * 3.0, y * 30.0)
+				if y % 64 < 3: g *= .3
+				im_.set_pixel(x, y, Color(g * .62, g * .42, g * .25))
+		im_.generate_mipmaps()
+		wood.albedo_texture = ImageTexture.create_from_image(im_)
+		wood.roughness = .8
+	var add := func(m: Mesh, p: Vector3, c: Color, r := Vector3.ZERO, metal := false):
+		var i := MeshInstance3D.new()
+		i.mesh = m
+		i.position = p
+		i.rotation = r
+		var t: StandardMaterial3D = wood.duplicate()
+		t.albedo_color = c
+		if metal:
+			t.albedo_texture = null
+			t.metallic = .7
+			t.roughness = .45
+		i.material_override = t
+		o.add_child(i)
+	if k == "wbox":
+		var b := BoxMesh.new()
+		b.size = Vector3(4.6, 4.6, 4.6)
+		add.call(b, Vector3(0, .6, 0), Color(.92, .9, .86))
+		for a in [-1, 1]:
+			for d in [-1, 1]:
+				for q in 3:
+					var e := BoxMesh.new()
+					e.size = [Vector3(5.1, .62, .62), Vector3(.62, 5.1, .62), Vector3(.62, .62, 5.1)][q]
+					add.call(e, Vector3(0, .6, 0) + [Vector3(0, a, d), Vector3(a, 0, d), Vector3(a, d, 0)][q] * 2.24, Color(.7, .64, .58))
+		var x := BoxMesh.new()
+		x.size = Vector3(5.6, .55, .3)
+		add.call(x, Vector3(0, .6, 2.4), Color(.72, .66, .6), Vector3(0, 0, PI / 4))
+		o.rotation.y = .3
+	else:
+		var y0 := -1.6
+		var R := [1.55, 1.95, 2.1, 1.95, 1.55]
+		for i in 4:
+			var c := CylinderMesh.new()
+			c.bottom_radius = R[i]
+			c.top_radius = R[i + 1]
+			c.height = 1.4
+			c.cap_top = i == 3
+			add.call(c, Vector3(0, y0 + .7 + i * 1.4, 0), Color(1.1, .5, .38))
+		for q in [[.35, 1.72], [1.75, 2.05], [3.85, 2.05], [5.25, 1.72]]:
+			var c := CylinderMesh.new()
+			c.top_radius = q[1]
+			c.bottom_radius = q[1]
+			c.height = .34
+			add.call(c, Vector3(0, y0 + q[0], 0), Color(.2, .19, .2), Vector3.ZERO, true)
+	return o
 func clear():
 	for e in live.keys(): drop(e)
 func drop(id):
@@ -92,7 +156,7 @@ func update(G, t: float, f3: Array, moved: bool):
 		var x: float = e.x / U
 		var y: float = -e.y / U
 		var s: float = BIG.get(k, 1.0) if e.big else (1.35 if k == "ball" and e.sup else 1.0)
-		o.transform = Transform3D(Basis.from_scale(Vector3(e.f * s, s, s)), Vector3(x, y, -5 if k in ["fireship", "ship", "train", "boat"] else 0))
+		o.transform = Transform3D(Basis.from_scale(Vector3(e.f * s, s, s)), Vector3(x, y, -5 if k in ["fireship", "ship", "train", "boat"] else (-4.2 if k in ["wbox", "wkeg"] else 0)))
 		var F: int = o.get_meta("F")
 		if F >= 1:
 			var fr: PackedFloat32Array = o.get_meta("fr")

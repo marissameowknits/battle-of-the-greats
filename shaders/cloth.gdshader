@@ -14,6 +14,7 @@ void fragment(){float ao=COLOR.a,L=floor(code+.5);float sc=L>6.5?.5:L>5.5?.62:L>
 	if(L<7.5)ALBEDO*=mix(1.,.62+.76*d,mt?.35:.8);ROUGHNESS=clamp(ROUGHNESS+(d-.5)*(mt?.5:-.18),.04,1.);ALBEDO*=mix(.5,1.,smoothstep(.12,.8,ao));
 	if(L<7.5){vec3 q=rest*.55;q+=.7*sin(q.yzx*1.9+vec3(.4,2.,4.));q+=.35*sin(q.zxy*4.1);float wr=.5+.25*sin(q.x*1.7+q.y)+.25*sin(q.z*2.3-q.y*1.4),lu=dot(ALBEDO,vec3(.3,.59,.11));if(!mt){ALBEDO=mix(vec3(lu),ALBEDO,.8)*mix(.8,1.04,wr);ROUGHNESS=clamp(ROUGHNESS+.1*(wr-.4),.04,1.);}else{ALBEDO*=mix(.66,1.,wr);ROUGHNESS=clamp(ROUGHNESS+.22*(1.-wr),.04,1.);}}
 	if(dmg>.01&&L<7.5){float g=nz3(rest*.7+2.),g2=nz3(rest*2.3+5.);float m=smoothstep(1.-dmg*.6,1.12-dmg*.42,g*.7+g2*.38)+.5*dmg*smoothstep(yr.x+7.,yr.x,rest.y);m=clamp(m,0.,1.);ALBEDO=mix(ALBEDO,mix(ALBEDO*.45,vec3(.17,.135,.1),.45),m*.8);ROUGHNESS=mix(ROUGHNESS,.88,m*(mt?.6:.9));if(mt)METALLIC*=1.-.55*m;}
+	if(L<7.5&&!mt)ALBEDO+=vec3(.021,.02,.023)*(.5+d)*(1.-smoothstep(0.,.09,dot(ALBEDO,vec3(.3,.59,.11))));
 	if(L<7.5&&!mt){RIM=L>4.5?.35:.22;RIM_TINT=.85;}
 #include "stone.gdshaderinc"
 	AO=clamp(ao,0.,1.);AO_LIGHT_AFFECT=.4;float nv=clamp(dot(NORMAL,VIEW),0.,1.);EMISSION=ge+vec3(1.,.86,.66)*flash*(.03+1.5*pow(1.-nv,3.));}

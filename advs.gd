@@ -41,6 +41,86 @@ func _ready():
 	g.set_process(false)
 	g.ui.pad.touch = true
 	seed(3)
+	if "w" in only:
+		await area(1, 0, "caes")
+		run(50)
+		for k in 6:
+			run(7, true)
+			await snap("w%d" % k)
+	if "h" in only:
+		await area(0, 0)
+		run(40)
+		await snap("h0")
+		for i in 400: run(1, true)
+		await snap("h1")
+	for q in [["n", 1, 1, "caes"], ["s", 3, 2, "newt"], ["m", 5, 2, "newt"], ["t", 4, 1, "boud"]]:
+		if not q[0] in only: continue
+		await area(q[1], q[2], q[3])
+		g.adv.S.free = ["linc", "sunt"]
+		var seen := 0
+		for i in 9000:
+			run(1, true)
+			g.f[0].hp = 90
+			var l: Array = g.f.slice(2, 4).filter(func(m): return m.st != "gone" and m.y == 0) if g.phase == "walk" else []
+			if seen == 0 and l.size() > 1 and i % 40 == 0:
+				seen = 1
+				await snap(q[0] + "0")
+			if seen == 1 and l.any(func(m): return m.kind in ["b", "t", "g"]) and i % 60 == 0:
+				seen = 2
+				await snap(q[0] + "1")
+				g.adv.ally()
+				run(36)
+				await snap(q[0] + "2")
+			if g.phase == "fight" and g.t0 <= 0:
+				run(90, true)
+				await snap(q[0] + "3")
+				break
+			if g.phase == "intro" and g.t0 == 60: await snap(q[0] + "4")
+	for q in [["N", 2, 2, "newt"], ["S", 5, 0, "boud"], ["H", 0, 2, "caes"], ["M", 5, 2, "newt"], ["L", 5, 1, "nzin"]]:
+		if not q[0] in only: continue
+		await area(q[1], q[2], q[3])
+		g.adv.S.free = ["linc", "sunt"]
+		run(10)
+		g.adv.items.append_array([])
+		await snap(q[0] + "0")
+		g.adv.ei = g.adv.evs.size() - 2
+		g.f[0].x = g.adv.evs[g.adv.ei].x - 160
+		for i in 700:
+			run(1, true)
+			g.f[0].hp = 90
+			if g.phase == "intro" and g.t0 == 60: await snap(q[0] + "1")
+			if g.phase == "fight" and i > 200 and g.f[0].st == "atk" and g.f[0].hit:
+				await snap(q[0] + "2")
+				break
+		g.f[0].x = g.B0 + 40
+		g.f[1].x = g.B0 + 170
+		g.set_(g.f[1], "idle")
+		run(60, true)
+		await snap(q[0] + "3")
+	if "K" in only:
+		for q in [[2, 2, "caes", ["b", "x"]], [4, 1, "joan", ["r", "r"]], [3, 1, "tomo", ["t", "g"]], [1, 2, "wash", ["b", "t"]]]:
+			await area(q[0], q[1], q[2])
+			g.adv.S.free = ["linc"]
+			run(130, true)
+			g.adv.gate = [g.B0, g.B1]
+			g.adv.groups = []
+			g.adv.spawn(q[3], g.f[0])
+			run(86)
+			await snap("K%d" % q[0])
+		for k in 4:
+			run(6, true)
+	if "W" in only:
+		for q in [[0, 1, "tubm"], [5, 0, "cleo"]]:
+			await area(q[0], q[1], q[2])
+			run(90)
+			for k in 3:
+				run(6, true)
+				await snap("W%d%d" % [q[0], k])
+	if "p" in only:
+		await area(1, 0)
+		g.adv.show_perks(2)
+		run(10)
+		await snap("perk")
 	if "a" in only:
 		g.mode = "adv"
 		g.ui.redraw()

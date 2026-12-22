@@ -63,6 +63,11 @@ class FS:
 	var dm := 0.0
 	var hs := {}
 	var wait := 0
+	var ph := 0.0
+	var go := 0.0
+	var pw := 1.0
+	var kind := ""
+	var top := 0
 	var bnc := false
 	var P0 := []
 	func keep(): P0 = [x, y, pose.duplicate(), rot, lz, dip]
@@ -400,13 +405,14 @@ func flow():
 				b.buf.clear()
 				a.said = 0
 				b.said = 0
-			if z and pt == 12: talk(a, 98)
-			if z and pt == 112: talk(b, 98)
+			if z and pt == 12 and mode != "adv": talk(a, 98)
+			if z and pt == 112 and mode != "adv": talk(b, 98)
 			if pt == z + 1:
 				var s := ""
 				if mode == "daily": s = today().r[1]
 				elif climb() and rnd == 1: s = "Champion of " + D.worlds[cup][1] if mode == "title" and top_rung() else "Fight %d of %d" % [rung + 1, ladder.size()]
-				say("Final round" if rnd > 2 else "Round %d" % rnd, s, 60)
+				if mode == "adv": say(b.d.name, b.d.who, 66)
+				else: say("Final round" if rnd > 2 else "Round %d" % rnd, s, 60)
 			if pt == z + 70:
 				say("Fight!", "", 40)
 				snd.play("bell")
@@ -543,6 +549,7 @@ func set_(o: FS, s: String):
 	o.st = s
 	o.t = 0
 func body(o: FS):
+	if phase == "walk" and o.n in [1, 4]: return null
 	if o.st in ["held", "down", "up", "statue", "gone"] or o.st == "dodge" and o.t < 17: return null
 	var h := 106.0 if o.st == "crouch" or o.st == "block" and o.low or o.st == "atk" and o.mv.get("low") else 172.0
 	return [o.x - 25, o.y - h, o.x + 25, o.y]
@@ -649,8 +656,9 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	var air := o.y < -12
 	var n := a.combo + 1 if o.st in ["hit", "fly"] else 1
 	a.combo = n
+	a.top = maxi(a.top, n)
 	a.ct = 70
-	var dm: float = h.d * a.d.pow * maxf(.45, 1 - (n - 1) * .13)
+	var dm: float = h.d * a.d.pow * a.pw * maxf(.45, 1 - (n - 1) * .13)
 	o.hp = maxf(1 if mode == "practice" else 0, o.hp - dm * (.76 if o.champ else 1.0) * o.df)
 	if n == 5: did(a, "combo5")
 	if n == 3: did(a, "combo3")
@@ -912,7 +920,7 @@ func step(o: FS, r: FS):
 			o.vx = 0
 		else:
 			if o.st != "idle": set_(o, "idle")
-			o.vx = (int(Rr) - int(L)) * o.d.spd
+			o.vx = (int(Rr) - int(L)) * (o.go if o.go else o.d.spd)
 			if o.vx and o.t % 19 == 9 and fight:
 				var q: String = D.floor[stage][0]
 				snd.play("step_" + q)
@@ -1094,6 +1102,26 @@ func step(o: FS, r: FS):
 # ---------- body language ----------
 const LG := [1.0, .7, 1.0, 1.0, 1.0, 1.0, .85, .8, .9, .9, .75, 1.1, 1.0]
 func wob(o: FS, a: float, b: float) -> float: return sin(t * a + o.n * 2.3 + b)
+# a real step: legs swing from the hip, knees bend on the way forward, arms swing the other way
+func stride(o: FS, p: Array, run: float, arms: bool):
+	var amp := lerpf(25, 41, run)
+	var len := lerpf(176, 330, run)
+	o.ph = wrapf(o.ph + o.vx * o.f * TAU / len, 0, TAU)
+	for q in [[4, 5, 0.0], [2, 3, PI]]:
+		var a: float = o.ph + q[2]
+		var th := lerpf(4, 12, run) + amp * sin(a)
+		p[q[0]] = th
+		p[q[1]] = th - 7 - lerpf(46, 88, run) * maxf(0, cos(a + .25)) - 8 * run
+	p[12] = 0.0
+	if arms:
+		p[0] = lerpf(2, 15, run)
+		p[1] = -lerpf(1, 9, run)
+		for q in [[8, 9, PI], [6, 7, 0.0]]:
+			var a := lerpf(3, -4, run) + lerpf(24, 44, run) * sin(o.ph + q[2])
+			p[q[0]] = a
+			p[q[1]] = a + lerpf(22, 84, run)
+		p[10] = 48 + 14 * sin(o.ph) + 40 * run
+		p[11] = 9 * sin(o.ph)
 func target(o: FS):
 	if o.st == "gone" or o.st == "statue" and o.turn > .5: return
 	var p: Array = o.kit.idle
@@ -1122,7 +1150,18 @@ func target(o: FS):
 			p[10] += 6 * wob(o, .07, 1.4)
 			p[11] += 3.5 * q + (6 * sin(T / 5.0) if w else 0.0)
 			lz = .45 * z + (d * .5 if w else 0.0)
-			dip = .12 + .12 * b + (.12 + .1 * absf(sin(T / 5.0)) if w else 0.0)
+			dip = .12 + .12 * b
+			var free_ := o.go > 0
+			if w:
+				stride(o, p, clampf((absf(o.vx) - 4.6) / 2.6, 0, 1), free_)
+				s = .5
+				c = .42
+				plant = false
+				dip = 0.0
+			elif free_:
+				# nobody to fight: stand like a person, not like a fencer
+				p = [1.5 * b, 1.0 * q, -8.0, -13.0, 10.0, -3.0, 4 + 2 * q, 18 + 3 * b, 6 + 2 * q, 22 + 3 * b, 40 + 4 * z, 3.0 * q, 0.0]
+				dip = 0.0
 		"crouch":
 			p = P.crouch
 			s = .2
@@ -1267,7 +1306,7 @@ func cpu(o: FS, r: FS):
 			else: o.buf.s = 5
 		return
 	if o.st == "held": return
-	if d < 76 and r.st == "block" and o.st in FREE and randf() < [.008, .03, .07][L]:
+	if d < 90 and r.st == "block" and o.st in FREE and randf() < [.008, .03, .07][L]:
 		o.buf.t = 6
 		I.b = 0
 		return
@@ -1325,7 +1364,7 @@ func cpu(o: FS, r: FS):
 		elif r_ < .9: o.buf.k = 8
 		else: I[bk] = 1
 	else:
-		if d < 72 and r_ < .09: o.buf.t = 8
+		if d < 90 and r_ < .09: o.buf.t = 8
 		elif r_ < .34: o.buf.p = 8
 		elif r_ < .58: o.buf.k = 8
 		elif r_ < .72:
@@ -1372,9 +1411,9 @@ func tick():
 	if auto: cpu(a, b)
 	step(a, b)
 	step(b, a)
-	if body(a) != null and body(b) != null and absf(a.x - b.x) < 54 and absf(a.y - b.y) < 120:
+	if body(a) != null and body(b) != null and absf(a.x - b.x) < 76 and absf(a.y - b.y) < 120:
 		var s := 1 if a.x <= b.x else -1
-		var q := (54 - absf(a.x - b.x)) / 2
+		var q := (76 - absf(a.x - b.x)) / 2
 		a.x -= s * q
 		b.x += s * q
 	var mx := 672.0
@@ -1402,7 +1441,7 @@ func move_ents():
 		e.vy += e.g
 		e.x += e.vx
 		e.y += e.vy
-		for o in (f.slice(1) if e.n == 0 else [f[0]]):
+		for o in (([f[0]] if e.n else f.slice(1)) if phase != "walk" else ([f[0]] if e.n else f.slice(2, 4))):
 			if e.hs.has(o.n) or e.d <= 0 or not hitbox([e.x - e.w, e.y - e.h, e.x + e.w, e.y + e.h], body(o)) or not hurt(o, e.o, e.hv, o.x, clampf(e.y, -150, -20)): continue
 			e.hs[o.n] = 1
 			if not e.k in ["flood", "legion", "column", "crack", "glow", "tornado", "ship", "moose", "train", "tank", "boat", "horse", "flame", "plane", "guard", "chariot", "bronze", "flora", "obelisk", "phalanx", "libtree", "camel", "elephant", "stallion", "fireship", "gear"]: e.life = 0
@@ -1448,6 +1487,7 @@ func shot_for() -> Dictionary:
 	var near := func(o: FS, z: float, h: float, k: float): return {x = o.x / U + o.f * 1.6, w = vw / U / z, y = h, k = k}
 	if mode == "adv" and phase in ["walk", "scene"]: return adv.shot(vw, near)
 	if phase == "intro" and t0 and pt < t0 - 14:
+		if mode == "adv": return near.call(b, 1.9, 15.6, .09)
 		if pt < 104: return near.call(a, 2.2, 17.2, .07)
 		if pt < 204: return near.call(b, 2.2, 17.2, .07)
 	if dark > 4 and freeze > 0: return near.call(a if a.st == "cast" else b, 1.75, 11.0, .16)
@@ -1627,7 +1667,7 @@ func render(n: int):
 		m.look_param("flash", .32 * o.flash / 5.0 if o.flash > 0 else 0.0)
 		var st := o.st == "statue"
 		if o.st in ["statue"] or o.turn < 1: m.look_param("turn", o.turn)
-		m.look_param("dmg", o.dm)
+		m.look_param("dmg", 0.0 if o.kind else o.dm)
 		if n and (not st or o.turn < .6):
 			var talks: bool = o.said > 8
 			m.face(mood_of(o), [4, 0] if o.said > 0 or o.st == "win" or sel or o.mood else ([8 * sin(t / 9.0), 6] if o.st == "daze" else [27, 0]), 1.0 if talks else 0.0, .3 if o.st in ["hit", "atk"] else .14)

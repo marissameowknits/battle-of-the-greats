@@ -42,7 +42,7 @@ func _ready():
 		if g.loading or g.phase == "load": continue
 		if g.phase == "camp":
 			var bs := deep(g.adv.camp)
-			if randf() < .5: bs[randi() % (bs.size() - 3)].pressed.emit()
+			if bs.size() > 5 and randf() < .5: bs[randi() % (bs.size() - 3)].pressed.emit()
 			bs[-1].pressed.emit()
 			continue
 		if g.phase == "select": break
@@ -52,7 +52,7 @@ func _ready():
 				var bs := deep(g.adv.card)
 				if bs[0].text == "Try again": deaths += 1
 				if bs[0].text == "The end":
-					print("ENDING ", g.adv.S.seen, " tyrants ", g.adv.S.tyr, " free ", g.adv.S.free.size(), " pages ", g.adv.S.pages.size())
+					print("ENDING ", g.adv.S.seen, " tyrants ", g.adv.S.tyr, " free ", g.adv.S.free.size(), " pages ", g.adv.S.pages.size(), " stars ", g.adv.S.stars, " perks ", g.adv.S.perk)
 				bs[0].pressed.emit()
 				break
 			if g.adv.talkp.visible:
@@ -60,10 +60,12 @@ func _ready():
 				else: press(g)
 			if g.phase == "walk":
 				var p := g.f[0]
+				if randf() < .01: g.adv.ally()
 				if g.adv.gate and g.adv.tgt and g.adv.tgt != g.adv.ghost: g.cpu(p, g.adv.tgt)
 				else:
 					for q in ["l", "u", "d", "b"]: p.I[q] = 0
 					p.I.r = 1
+					for e in g.adv.items: if e.what == "box" and e.x > p.x and e.x - p.x < 90: p.buf.k = 5
 			elif g.phase == "fight": g.cpu(g.f[0], g.f[1])
 			g.tick()
 			ticks += 1

@@ -69,8 +69,8 @@ func open(i: String):
 	env.fog_depth_begin = 0.0
 	env.fog_depth_end = 2.2 / s.fog[1]
 	env.fog_depth_curve = .75
-	ex = s.ex
-	env.tonemap_exposure = s.ex * .68
+	ex = s.ex * {hall = .74, temple = .9, arena = .94}.get(id, 1.0)
+	env.tonemap_exposure = ex * .68
 	env.ssao_enabled = hq and RenderingServer.get_current_rendering_method() == "forward_plus"
 	env.ssao_radius = 3.0
 	env.ssao_intensity = 2.2
@@ -92,6 +92,20 @@ func open(i: String):
 		pt.omni_range = 60
 		pt.position = v.call(s.pt[2])
 	crowd = scene.find_children("*", "MultiMeshInstance3D", true, false).filter(func(q): return q.is_in_group("crowd"))
+	for c in crowd:
+		# the stage files hold simple stand-ins. swap in pictures of real people
+		var mt: ShaderMaterial = c.material_override.duplicate()
+		var w: String = "tgksr"[int(mt.get_shader_parameter("uW"))]
+		mt.shader = load("res://shaders/ppl.gdshader")
+		mt.set_shader_parameter("map", load("res://ppl/%s.webp" % w))
+		mt.set_shader_parameter("mk", load("res://ppl/%sm.jpg" % w))
+		c.material_override = mt
+		if quad == null:
+			quad = QuadMesh.new()
+			quad.size = Vector2(6.9, 13.8)
+			quad.center_offset = Vector3(0, 13.8 / 2 - 3.9, 0)
+		c.multimesh.mesh = quad
+var quad: QuadMesh
 func tick(want: float):
 	if crowd.size():
 		cheer += (want - cheer) * (.09 if want > cheer else .03)

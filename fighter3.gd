@@ -367,8 +367,9 @@ func pose(p: Array, o: Dictionary):
 		for q in 8: v += Vector3(bw[q][0], bw[q][1], bw[q][2]) * fw[q]
 		RenderingServer.skeleton_bone_set_transform(sk, 25 + i, hd * Transform3D(Basis(Vector3.BACK, atan(v.y) * (1 if i == 0 else -1)), c + Vector3(0, v.x, v.z)) * Transform3D(Basis(), -c))
 
+var sc := 1.0
 func place(x: float, y: float, f: int):
-	transform = Transform3D(Basis.from_scale(Vector3(f, 1, 1)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2 - yaw), Vector3.ZERO)
+	transform = Transform3D(Basis.from_scale(Vector3(f * sc, sc, sc)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2 - yaw), Vector3.ZERO)
 
 func at(i: int, off := Vector3.ZERO) -> Vector3:
 	return transform * (T * (Q[i] * off + W[i]))
