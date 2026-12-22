@@ -20,6 +20,7 @@ const S={
  block:()=>{nz({f:600,q:1.1,v:.42,d:.07});tn({f:210,f2:120,d:.1,v:.3,w:'triangle'})},
  clang:()=>{ring(780+Math.random()*180,.12,.42);nz({f:3800,q:2,v:.2,d:.05})},
  fall:()=>{tn({f:92,f2:30,d:.34,v:.8});nz({f:240,q:.5,v:.62,d:.2});nz({f:900,q:.6,v:.16,d:.28,t:.05})},
+ quake:()=>{for(let i=0;i<6;i++)nz({f:180+Math.random()*420,q:1.6,v:.42,d:.09,t:i*.05});tn({f:74,f2:32,d:.6,v:.7})},
  land:()=>nz({f:210,q:.6,v:.3,d:.09}),jump:()=>nz({f:380,f2:900,q:1,v:.12,a:.02,d:.12}),
  step:k=>nz({f:k==='snow'?2300:k==='sand'||k==='soil'?1100:k==='wood'?320:560,q:k==='wood'?3:.9,v:k==='wood'?.16:.07,d:k==='snow'?.09:.045}),
  dodge:()=>nz({f:420,f2:1500,q:1.1,v:.24,a:.05,d:.2}),
@@ -48,8 +49,8 @@ const S={
  hiss:()=>nz({f:5200,q:1.4,v:.26,a:.06,d:.4}),splat:()=>{nz({f:700,f2:180,q:1.6,v:.6,d:.13});tn({f:300,f2:90,d:.12,v:.3})},
  sour:()=>[370,392.5,523].forEach(f=>tn({f,f2:f*.93,d:.7,v:.1,w:'sawtooth'})),bird:()=>{for(let i=0;i<5;i++)tn({f:2100+i*160,f2:3000,d:.07,v:.07,t:i*.08})},
  shout:()=>crowd(1.3,.5),blast:()=>{S.boom();S.fire()}};
-const KIND={asp:'hiss',ball:'boom',bolt:'bolt',orb:'geiger',arrow:'bow',ink:'splat',wave:'horn',keg:'fire',apple:'whoosh',star:'ice',scroll:'paper',crate:'whoosh',curtain:'clang',note:'sour',glider:'whoosh',axe:'whoosh',spear:'bow',medal:'bell',paint:'splat'};
-const SUP={cleo:'wave',caes:'march',joan:'bow',tomo:'wind',napo:'boom',tesl:'bolt',linc:'boom',curi:'geiger',shak:'wind',beet:'fate',blac:'wave',newt:'whoosh',tedd:'hooves',tubm:'train',sunt:'bow',leon:'boom',wash:'wave',jeff:'paper',gran:'boom',ikee:'boom',stal:'wind',muss:'train',nero:'fire',crom:'hooves',nzin:'march',boud:'hooves',cath:'hooves',frid:'bird'};
+const KIND={asp:'hiss',ball:'boom',bolt:'bolt',orb:'geiger',arrow:'bow',ink:'splat',wave:'horn',keg:'fire',apple:'whoosh',star:'ice',scroll:'paper',crate:'whoosh',curtain:'clang',note:'sour',glider:'whoosh',axe:'whoosh',spear:'bow',medal:'bell',paint:'splat',obelisk:'quake',swallow:'bird',slash:'clang',cleaver:'clang'};
+const SUP={cleo:'wave',caes:'march',joan:'bow',tomo:'wind',napo:'boom',tesl:'bolt',linc:'boom',curi:'geiger',shak:'wind',beet:'fate',blac:'wave',newt:'whoosh',tedd:'hooves',tubm:'train',sunt:'bow',leon:'boom',wash:'wave',jeff:'paper',gran:'boom',ikee:'boom',stal:'wind',muss:'train',nero:'fire',crom:'hooves',nzin:'march',boud:'hooves',cath:'hooves',frid:'bird',rame:'hooves',aris:'bird',alex:'march',spar:'fire'};
 /* ---------- crowds and places ---------- */
 let bed=[];const HAS={arena:1,stage:1,hall:1};
 function crowd(v=1,d=1.4){for(const[f,q,k]of[[620,1.6,1],[1150,2,.8],[2100,1.6,.35]])nz({f:f*(.94+Math.random()*.1),f2:f*1.12,q,v:.34*v*k,a:.18,d});for(let i=0;i<9;i++){const f=260+Math.random()*420;tn({f,f2:f*(1.1+Math.random()*.3),sl:.4,d:.35+Math.random()*d*.6,v:.022*v,a:.08,w:'sawtooth',t:Math.random()*.5})}for(let i=0;i<26*v;i++)nz({f:1500+Math.random()*1500,q:1.4,v:.06*v,d:.018,t:.2+Math.random()*d})}
@@ -87,6 +88,7 @@ const TH={
  court:{b:116,r:50,s:pen,c:'0030 0430',l:['marim','a.cd.e.dc.ac....|e.dc.d.eg.e.....|h.ge.g.ed.ed.c..|d.ca.c.ba.......'],a:['kora','0314 2413'],p:null,d:{B:'x..x..x.',T:'..x.xx.x',H:'xx.xx.xx',K:'x..x.x..'}},
  moor:{b:110,r:45,s:dor,c:'0060 0660',l:['brass','a---..e-g-e-d-e-|a---..g-e-d-b-a-|h---g-e-g-e-d-b-|d---b-g-a-------'],a:['harp','0.4. 0.4.'],p:'choir',d:{B:'x.xx..x.',T:'x...x.xx',S:'.......x'}},
  patio:{b:106,r:52,s:phr,c:'0010 3010',l:['guitar','a.bcb.a.e---....|d.cbc.b.a---....|e.fgf.e.d.c.b...|c.b.a.b.a---....'],a:['guitar','0.24 .242'],p:'str',d:{C:'..x..x.x',T:'x..x..x.',H:'x.x.x.x.'}},
+ temple:{b:100,r:50,s:dor,c:'0030 0630',l:['harp','a.c.e.d.c.b.a...|c.d.e.g.e.d.c...|e.g.h.g.e.d.e...|d.c.b.g.a.......'],a:['reed','0... 2...'],p:'pad',d:{B:'x...x...',T:'..x...xx',H:'x.x.x.x.'}},
  museum:{b:70,r:52,s:maj,c:'0350 0340',l:['glass','e...g...c.......|d...f...b.......|c...e...h...g...|f...d...e.......'],a:['harp','0.2. 4.2.'],p:'pad',d:{}}};
 let cur='',step=0,next=0,fast=1;const deg=(T,n,o=0)=>{const L=T.s.length;return T.r+T.s[((n%L)+L)%L]+12*(Math.floor(n/L)+o)};
 function sched(){if(!live()||!cur||mode==='fx')return;const T=TH[cur],q=60/T.b/2/fast;if(next<now()-.3)next=now()+.05;while(next<now()+.22){const bar=step>>3,k=step&7,t=next,ch=+T.c.replace(' ','')[bar%8],L=T.l[1].replace(/\|/g,''),i=step%64,c=L[i];

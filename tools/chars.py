@@ -11,7 +11,7 @@ def dirto(*d):
 def comb(back=1,down=.35,side=0,part=None,fr=0):
     """hair combed back from the face and down over the skull"""
     def f(p,o,t):
-        r=p-H_;x=r[:,0];s=np.sign(x if part is None else x-part);y=r[:,1]
+        r=p-H_;x=r[:,0];s=np.tanh((x if part is None else x-part)/.3);y=r[:,1]
         return np.stack([s*side*np.clip(y,0,1)+0*x,-down*np.ones(len(x))*(1.4-np.clip(y,0,1.2)),-back*np.ones(len(x))],1)
     return f
 H_=np.zeros(3)
@@ -49,14 +49,19 @@ def soles(c,col='#1a1210'):
     for sd in 'LR':
         a=c.J['foot.'+sd][0];x=c.tv[(c.isleg)&(c.S>1.9)&(c.L==(sd=='L'))];b=trimesh.path.polygons if 0 else None
 def beardy(c,col,L=.5,n=900,mus=True,jaw=True,chin=False,cheek=0,curl=.03,w=.12,d=(0,-1,.35),ml=.36,mdir=1.,seg=8,grav=.3,mn=260,mup=0):
+    w*=.5;n=int(n*1.9);mn=int(mn*1.9);curl*=.7;ml*=.7
     if jaw or chin:
         m=c.beardmask(mus=False,jaw=True,chin=chin,cheek=cheek)
         if chin:m0=m;m=lambda p:((np.abs(c.rel(p)[:,0])<.24)&(c.rel(p)[:,1]<c.my-c.E[1]-.12)&(c.rel(p)[:,1]>c.my-c.E[1]-.7)&(c.rel(p)[:,2]>-.5)).astype(float)
         ll=lambda p:L*(.45+.75*np.clip(1-np.abs(c.rel(p)[:,0])/.9,0,1))*(1+.25*np.clip(-(c.rel(p)[:,1]+.6),0,.6))
         c.hair(n,m,ll,lambda p,o,t:np.stack([-.16*p[:,0]*t+.12*np.sign(o[:,0]),-np.ones(len(p)),d[2]*(1-t)*np.ones(len(p))],1),col,w,seg,grav,curl,1.6,.03,.55,seed=4,guard=False)
     if mus:
-        m=lambda p:((np.abs(c.rel(p)[:,0])<.34)&(p[:,1]>c.my+.07)&(p[:,1]<c.my+.3)&(c.rel(p)[:,2]>-.12)).astype(float)
-        c.hair(mn,m,ml,guard=False,dirf=lambda p,o,t:np.stack([np.sign(o[:,0])*(.55+.75*t)*mdir,-.75*(1-t)+mup*t-.1+0*o[:,0],.25*(1-t)-.35*t+0*o[:,0]],1),col=col,w=.075,seg=7,curl=.008,cf=1,clear=.035,lift=.35,seed=8)
+        m=lambda p:((np.abs(c.rel(p)[:,0])<.34)&(p[:,1]>c.my+.07)&(p[:,1]<c.my+.23)&(c.rel(p)[:,2]>-.12)).astype(float)
+        c.hair(mn,m,ml,guard=False,dirf=lambda p,o,t:np.stack([np.sign(o[:,0])*(.55+.75*t)*mdir,-.75*(1-t)+mup*t-.1+0*o[:,0],.25*(1-t)-.35*t+0*o[:,0]],1),col=col,w=.032,seg=7,curl=.006,cf=1,clear=.02,lift=.12,seed=8)
+def under(c,top):
+    """drop hair that would poke through a hat or crown"""
+    h=c.hc[-1];k=(h['P'][:,:,1].max(1)-c.E[1])<top
+    for q in('P','c','w','wt'):h[q]=h[q][k]
 CH={}
 def ch(i,**d):
     def w(f):CH[i]=(d,f);return f
@@ -77,9 +82,9 @@ def f(c):
     for s in 'LR':c.limb(s,'arm',.52,.72,.03,G,'metal',.25,1);c.limb(s,'arm',1.55,1.92,.03,G,'metal',.25,1);c.limb(s,'arm',1.7,1.78,.06,'#1b8a9c','metal',.2,.3)
     seth(c)
     c.hair(1700,lambda p:((c.scalp(p,.7,.0,.2)>0)&(c.rel(p)[:,2]<-.42)).astype(float),lambda p:1.15+1.25*np.clip(p[:,1]-c.E[1]+.5,0,1.7),lambda p,o,t:np.stack([np.sign(p[:,0])*np.clip(p[:,1]-c.E[1]-.3,0,1)*1.6,-np.clip(1.3-np.clip(p[:,1]-c.E[1]-.4,0,1.1),.2,2),-.10*np.ones(len(p))],1),'#15101a',.13,10,.5,.012,3,.1,.25,seed=2)
-    c.hair(260,lambda p:((c.scalp(p,.66,0,.3)>0)&(c.rel(p)[:,2]>-.5)).astype(float),lambda p:.12+.62*np.clip(p[:,1]-c.E[1]-.36,0,.8),lambda p,o,t:np.stack([.12*p[:,0],-np.ones(len(p)),.55*np.ones(len(p))-t*.6],1),'#15101a',.11,7,.4,.006,3,.09,.2,seed=3)
-    c.ring(c.E[1]+.52,c.E[1]+.7,.16,G,'metal',.24,1,tilt=.03,mesh=c.head,W='head')
-    z=c.E+[0,.64,.42];v,t=tube([z+[0,-.1,-.06],z+[0,.1,.12],z+[0,.34,.2],z+[0,.56,.12],z+[0,.68,.2],z+[0,.64,.36]],[.05,.09,.13,.11,.09,.04],12,1.5);put(c,v,t,G);v,t=ball(z+[0,.36,.2],[.17,.2,.05]);put(c,v,t,'#16617a','metal',.2,.4)
+    c.hair(700,lambda p:((c.scalp(p,.66,0,.3)>0)&(c.rel(p)[:,2]>-.7)).astype(float),lambda p:.14+.8*np.clip(p[:,1]-c.E[1]-.36,0,1.),lambda p,o,t:np.stack([.12*p[:,0],-(.05+1.1*np.maximum(t,np.clip(1.15-(p[:,1]-c.E[1]),0,1))),1.05-1.25*t*np.ones(len(p))],1),'#15101a',.09,8,.3,.004,3,.06,.05,.12,seed=3)
+    c.ring(c.E[1]+.52,c.E[1]+.7,.25,G,'metal',.24,1,tilt=.03,mesh=c.head,W='head')
+    z=c.E+[0,.64,.50];v,t=tube([z+[0,-.1,-.06],z+[0,.1,.12],z+[0,.34,.2],z+[0,.56,.12],z+[0,.68,.2],z+[0,.64,.36]],[.05,.09,.13,.11,.09,.04],12,1.5);put(c,v,t,G);v,t=ball(z+[0,.36,.2],[.17,.2,.05]);put(c,v,t,'#16617a','metal',.2,.4)
     for s in(-1,1):v,t=ball(c.E+[s*.78,-.82,-.9],[.09,.13,.09]);put(c,v,t,G)
     c.brows('#120c12',150,1.1,.2,.17);c.paint('#b98058','#8a2430',.55,'#15101a',.66,.25,kohl=1)
     v,t=tube([[0,-1.6,0],[0,4.6,0]],.11,14);n=len(v);k=np.where((np.sin(v[:,1]*7)>0)[:,None],hexc(G),hexc('#16617a'));W_(c,v,t,k,'metal',.28,.9)

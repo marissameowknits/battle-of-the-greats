@@ -22,6 +22,7 @@ def cravat(c,col='#f4efe6',kn=True):
         ell(c,c.at(0,c.nk-.42)+[0,.05,.16],[.17,.15,.12],col,'linen',.75,0,'chest')
 def buttonsrow(c,x,y0,y1,n,**k):c.buttons([(x,y0+(y1-y0)*i/(n-1)) for i in range(n)],**k)
 def soft(c,col,L=.5,front=.74,temple=.36,side=0,n=1600,w=.11,curl=.02,fn=None,seg=7,lift=.35,clear=.05,var=.11,grav=.0,seed=2,back=1.,down=.4,cf=2.):
+    n=int(n*1.45);w*=.62
     c.hair(n,lambda p:(c.scalp(p,front,side,temple)>0).astype(float),L,fn or comb(back,down,.3),col,w,seg,grav,curl,cf,clear,lift,var,seed)
 # ---------------------------------------------------------------- Napoleon
 @ch('napo',sex='male',old=.18,muscle=.58,weight=.62,height=-.28,det={'chin/chin-prominent-incr':.4,'nose/nose-greek-incr':.4,'head/head-round':.4,'head/head-fat-incr':.25,'chin/chin-cleft-incr':.4})
@@ -42,7 +43,7 @@ def f(c):
         for i in range(26):
             a=(i/25-.5)*3.5;q=sh+[x*np.cos(a)*.58,-.02,np.sin(a)*.5];v,t=tube([q,q+[x*.05,-.2,0],q+[x*.03,-.46,0]],.05,6);put(c,v,t,'#c9942c',W=rigid('chest')*.35+rigid('ua'+s)*.65)
         c.limb(s,'arm',1.55,1.92,.24,'#a31c26','wool',.8);c.limb(s,'leg',1.16,1.24,.17,G,'metal',.3,1)
-    H=S(c);soft(c,'#3a2416',.38,.7,.3,.1,1200,.1,.01,comb(-.8,.5,.3));flap(c,H+[0,.0,.05],1.9,1.2,.5,1.1,'#17141c',G,arc=-.05)
+    H=S(c);soft(c,'#3a2416',.38,.7,.3,.1,1200,.1,.01,comb(-.8,.5,.3));under(c,.64);flap(c,H+[0,.0,.05],1.9,1.2,.5,1.1,'#17141c',G,arc=-.05)
     v,t=ball(H+[0,.55,0],[c.hw+.12,.6,1.05],24,12);put(c,v,t,'#17141c','wool',.85,0)
     for r,k,d in((.2,'#b01c2a',0),(.14,'#f0ece0',.03),(.075,'#22438f',.06)):ell(c,H+[.55,1.05,.86+d],[r,r,.05],k,'silk',.5,0)
     c.brows('#33211a',120,1.05,.4);c.paint('#e2b394','#a8605a',1.1,'#3a2416',.7,.3,stub=.12)
@@ -66,15 +67,15 @@ def f(c):
 def f(c):
     c.eyes('#6a7278')
     suit(c,'#1a181f','#e9e5da','#18161c',1.2,.5,'#0e0c10',False,True,tl=-3.0)
-    c.strip([[0,c.sh-.35],[0,c.hip+1.0]],1.05,.03,'#141218','silk',.5,n=50,taper=([0,.25,1],[.1,.75,.8]));buttonsrow(c,0,c.sh-1.1,c.hip+1.2,6,r=.055)
+    c.strip([[0,c.sh-.35],[0,c.hip+1.0]],1.05,.03,'#141218','wool',.5,n=50,taper=([0,.25,1],[.1,.75,.8]));buttonsrow(c,0,c.sh-1.1,c.hip+1.2,6,r=.055)
     c.ring(c.nk-.1,c.nk+.52,.06,'#f0ece2','linen',.75,0,tilt=-.12)
-    for s in(-1,1):v,t=ball(c.at(s*.26,c.nk-.18)+[0,.03,.14],[.27,.15,.09],14,10);put(c,v,t,'#0e0c11','silk',.4,0,'chest')
-    ell(c,c.at(0,c.nk-.18)+[0,.03,.18],[.09,.1,.08],'#0e0c11','silk',.4,0,'chest')
+    for s in(-1,1):v,t=ball(c.at(s*.26,c.nk-.18)+[0,.03,.14],[.27,.15,.09],14,10);put(c,v,t,'#0e0c11','wool',.4,0,'chest')
+    ell(c,c.at(0,c.nk-.18)+[0,.03,.18],[.09,.1,.08],'#0e0c11','wool',.4,0,'chest')
     P=[c.at(x,c.hip+1.75-.35*(1-(x/.42)**2))+[0,0,.09] for x in np.linspace(-.42,.42,12)];lines(c,P,.026,G,b='spine')
     H=S(c);soft(c,'#1d1512',.5,.72,.32,.12,1500,.1,.03,comb(.9,.5,.4));beardy(c,'#1d1512',.5,1300,mus=False,cheek=-.02,curl=.05)
     hw=c.hw+.1;r=lambda y:1.0+.03*np.cos((y-1)*2)
-    hat(c,[[.9,.52],[1.05,.55],[1.62,.66],[1.66,.70],[1.62,.72],[1.08,.64],[1.05,.7],[1.02,1.4],[1.03,2.1],[1.07,2.72],[1.05,2.79],[.9,2.8],[0,2.8]],'#121016','silk',.42,f=lambda v,th,r,y:v+np.stack([0*r*th,.18*np.clip(r-1.05,0,1)*np.cos(2*th)*-1.3,0*r*th],-1),tilt=-.05);hat(c,[[1.055,.64],[1.09,.66],[1.075,1.02],[1.04,1.03]],'#2a2632','silk',.6,tilt=-.05)
-    c.brows('#1d1512',150,1.4,.35,.2);c.paint('#c8926e','#8a5248',.9,'#1d1512',.72,.32,stub=.2,wr=1.)
+    hat(c,[[.9,.52],[1.05,.55],[1.62,.66],[1.66,.70],[1.62,.72],[1.08,.64],[1.05,.7],[1.02,1.4],[1.03,2.1],[1.07,2.72],[1.05,2.79],[.9,2.8],[0,2.8]],'#121016','wool',.42,f=lambda v,th,r,y:v+np.stack([0*r*th,.18*np.clip(r-1.05,0,1)*np.cos(2*th)*-1.3,0*r*th],-1),tilt=-.05);hat(c,[[1.055,.64],[1.09,.66],[1.075,1.02],[1.04,1.03]],'#2a2632','wool',.6,tilt=-.05)
+    c.hc=[dict(h,P=h['P'][k],c=h['c'][k],w=h['w'][k],wt=h['wt'][k]) for h in c.hc for k in [h['P'][...,1].max(1)<c.E[1]+.50]];c.brows('#1d1512',150,1.4,.35,.2);c.paint('#c8926e','#8a5248',.9,'#1d1512',.72,.32,stub=.2,wr=1.)
     v,t=tube([[0,-1.9,0],[0,1.5,.03],[0,4.9,0]],[.14,.12,.12],14,1.35);W_(c,v,t,'#9a6a3c','wood',.55,0)
     n=16;u=np.linspace(0,1,n)[:,None];w=np.linspace(-1,1,14)[None];x=-.35+2.1*u+.0*w;y=4.35+w*(.42+.5*u**1.8)-.05*u;z=.2*(1-u)**.8+.0*w;v=np.concatenate([np.stack([x+0*w,y,z+0*w],-1).reshape(-1,3),np.stack([x+0*w,y,-z+0*w],-1).reshape(-1,3)]);g=tri(grid(n,14));k=n*14;rim=[]
     t=np.concatenate([g[:,::-1],g+k]);N=nrm(v,t)

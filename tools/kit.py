@@ -121,7 +121,7 @@ def tube(P,R,seg=8,flat=1):
     v=P[None]+(np.cos(th)[:,None,None]*A[None]*flat+np.sin(th)[:,None,None]*B[None])*R[None,:,None];v=v.reshape(-1,3);q=tri(grid(seg,len(P),True))[:,::-1]
     k=len(v);v=np.concatenate([v,P[:1],P[-1:]]);n=len(P)
     c=[[k,((i+1)%seg)*n,i*n] for i in range(seg)]+[[k+1,i*n+n-1,((i+1)%seg)*n+n-1] for i in range(seg)]
-    return v,np.concatenate([q,np.array(c)[:,::-1]])
+    q=np.concatenate([q,np.array(c)[:,::-1]]);return v,orient(v,q)
 def ball(c,r,seg=16,rings=10):
     a=np.linspace(0,np.pi,rings);r=np.broadcast_to(np.asarray(r,float),(3,));v,t=lathe(np.stack([np.sin(a),-np.cos(a)],1),seg);return v*r+np.array(c),t
 def box(c,s,bev=.12):

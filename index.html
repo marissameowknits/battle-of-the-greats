@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Clash of Centuries</title>
-<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring twenty-eight historical figures, including presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse fifteen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
+<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-two historical figures in eight worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse sixteen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
 <style>
@@ -36,10 +36,10 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 .play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 </style>
 <header id="hero"><div id="heropic"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture></div>
-<div><h1>Clash of Centuries</h1><p>Twenty-eight figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
+<div><h1>Clash of Centuries</h1><p>Thirty-two figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
 <style>
 #fighters{background:var(--red)}
-#cards h2{margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{margin-bottom:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+#wj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}#wj a{background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small,#cards h2 small{font:500 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0}#cards h2 small{white-space:nowrap;margin-left:6px;font-size:20px}#cards h2{scroll-margin-top:14px;margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{margin-bottom:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 #cards article{background:var(--deep);border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 #cards .mv{position:relative;padding:0;overflow:hidden;aspect-ratio:1/1.04}#cards .mv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 #cards article>div:last-child{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -50,7 +50,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #cards button{margin-top:auto;width:100%;background:var(--ink);line-height:1.15}#cards button:disabled{opacity:1;background:none;border-style:dashed;font-weight:500;font-size:17px}
 @media(max-width:560px){#cards article{display:grid;grid-template-columns:146px minmax(0,1fr)}#cards .mv{height:100%;aspect-ratio:auto}}
 </style>
-<section class="band" id="fighters"><h2>Choose your fighter</h2><div id="cards"></div></section>
+<section class="band" id="fighters"><h2>Choose your fighter</h2><nav id="wj" aria-label="Worlds"></nav><div id="cards"></div></section>
 <style>
 #arenas{background:var(--ink)}
 #strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
@@ -59,7 +59,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #strip figcaption{font-weight:700;font-size:21px;margin-top:8px}
 .nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
 </style>
-<section class="band" id="arenas"><h2>Fifteen arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
+<section class="band" id="arenas"><h2>Sixteen arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
 <style>
 #how{background:var(--sun);color:var(--ink)}
 #how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 44px}
@@ -70,7 +70,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </style>
 <section class="band" id="how"><h2>How to fight</h2><div class="cols">
 <div><h3>Moves</h3><dl><dt>Combo</dt><dd>Punch, then Kick, then Special</dd><dt>Uppercut</dt><dd>Hold down and press Punch</dd><dt>Sweep</dt><dd>Hold down and press Kick. It beats a standing block.</dd><dt>Super</dt><dd>Ready when the lower bar turns pink</dd><dt>Throw</dt><dd>Stand close and press Throw. It beats a block.</dd><dt>Dodge</dt><dd>Hold Block, then tap left or right to slide past anything</dd><dt>Air combo</dt><dd>Kick, then hold down and press Punch, then jump and press Kick</dd><dt>Finisher</dt><dd>When “Make history!” appears, land your Special to turn your rival into a statue. It goes on show in your statue room. Do it 3 times for bronze and 5 for gold.</dd></dl></div>
-<div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open. The other 16 each open after their own event.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
+<div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open, spread across the worlds.</dd><dt>Statues</dt><dd>Turn a rival to stone and the next fighter from that world opens.</dd><dt>Fights</dt><dd>Every locked fighter also has an event of their own, such as winning in the Roman arena.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
 <div><h3>Phone or tablet</h3><dl><dt>Left pad</dt><dd>Move, jump and crouch</dd><dt>Right buttons</dt><dd>Punch, Kick, Throw, Block, Special, Super</dd></dl></div>
 <div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T, Y</dt><dd>Special, Super, Throw</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O, P and I on the same keyboard.</p></div>
 </div></section>
@@ -134,16 +134,17 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 
 <style>
 #pick{flex:none;padding:10px max(12px,calc(50% - 560px)) 12px;display:grid;gap:8px}
-#roster{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px}#roster svg{display:none}#roster .lock img{filter:grayscale(1) brightness(.3)}#roster .lock svg{display:block;position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%);fill:var(--w)}#lk{margin:0;text-align:center;font-size:17px;background:var(--ink);border-radius:8px;padding:6px 10px}button:disabled{opacity:.55;cursor:default}
+#wd{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;justify-content:safe center}#wd button{flex:none;font-size:18px;padding:4px 12px;background:var(--deep)}#wd button[aria-pressed=true]{background:var(--sun);color:var(--ink)}#wd small{font-size:15px;font-weight:500;margin-left:3px}
+#roster{display:flex;gap:6px;overflow-x:auto;padding:4px;scrollbar-width:none;justify-content:safe center}#roster button{flex:0 0 108px;height:136px;justify-content:flex-start;background:var(--ink)}#roster span{flex:1;display:grid;place-items:center;padding:1px 2px;font-size:15px;line-height:1}#roster svg{display:none}#roster .lock img{filter:grayscale(1) brightness(.3)}#roster .lock svg{display:block;position:absolute;left:50%;top:36%;width:42%;transform:translate(-50%,-50%);fill:var(--w)}#lk{margin:0;text-align:center;font-size:17px;background:var(--ink);border-radius:8px;padding:6px 10px}button:disabled{opacity:.55;cursor:default}
 #roster button{padding:0;min-height:44px;border-radius:6px;overflow:hidden;font-size:16px;position:relative;line-height:1.05;display:flex;flex-direction:column;align-items:center}
-#roster img{display:block;width:100%;height:auto}
+#roster img{display:block;width:100%;height:102px;object-fit:cover;object-position:50% 60%}
 #roster .p1{outline:4px solid var(--sun)}#roster .p2{box-shadow:inset 0 0 0 4px var(--sky)}
 #info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #info button{text-align:left;font-weight:500;font-size:16px;line-height:1.2}
 #info strong{display:block;font-size:19px}
 #info button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--sun)}
 #info #s1[aria-pressed=true]{border-color:var(--sky)}
-@media(max-width:900px){#roster{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}@media(max-width:640px){#roster button{height:46px;min-height:44px}#roster img{height:100%;object-fit:cover;object-position:50% 30%}#prac{top:128px;font-size:16px}#mode button,#mode select{font-size:16px;padding:6px 9px}}
+@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:84px;height:106px}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode #stg,#mode #room,#mode #go{grid-column:span 6}#mode #go{font-size:22px}}
 #pad{flex:none;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
 #dir{width:148px;height:148px;flex:none;border-radius:50%;background:var(--deep);border:4px solid var(--ink);position:relative;touch-action:none}
 #dir svg{position:absolute;inset:0;width:100%;height:100%}
@@ -157,11 +158,10 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 @media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad{display:none}}
 @media(max-height:520px) and (orientation:landscape){
 #app.sel{flex-direction:row}#app.sel #pick{width:52%;overflow:auto;padding:10px;align-content:start}
-#roster{grid-template-columns:repeat(7,minmax(0,1fr))}
 #pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;opacity:.82}#pad>*{pointer-events:auto}#tools{top:62px}}
 </style>
 <section id="pick" aria-label="Choose your fight">
-<div id="roster"></div>
+<div id="wd" role="group" aria-label="Worlds"></div><div id="roster"></div>
 <p id="lk" role="status" hidden></p>
 <div id="info"><button id="s0"></button><button id="s1"></button></div>
 <div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
@@ -170,7 +170,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #gal{flex:none;padding:12px max(14px,calc(50% - 560px)) 14px;display:grid;gap:8px}
 #gal h2{margin:0;font-size:27px;color:var(--sun)}#gal p{margin:0;font-size:17px;line-height:1.3;max-width:80ch}#gal p:empty{display:none}#gq{font-weight:700}
 #gs{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 8px}#gs button{flex:none;width:50px;padding:0;border-radius:6px;overflow:hidden;background:var(--ink)}#gs img{display:block;width:100%;height:auto;filter:grayscale(1)}
-#gs .no img{filter:grayscale(1) brightness(.28)}#gs .t2 img{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.75)}#gs .t3 img{filter:grayscale(1) sepia(1) saturate(3.4) brightness(1.05)}#gs [aria-pressed=true]{outline:3px solid var(--sun)}
+#gs span{flex:none;align-self:center;text-align:right;font-weight:700;font-size:16px;line-height:1.1;margin-left:10px}#gs small{display:block;font-weight:500;font-size:15px;color:#ffe3b0}#gs .no img{filter:grayscale(1) brightness(.28)}#gs .t2 img{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.75)}#gs .t3 img{filter:grayscale(1) sepia(1) saturate(3.4) brightness(1.05)}#gs [aria-pressed=true]{outline:3px solid var(--sun)}
 .gal #stage{touch-action:none;cursor:grab}.gal #tools{display:none}.gal #cc{bottom:auto;top:12px}
 @media(max-height:520px) and (orientation:landscape){#app.gal{flex-direction:row}#app.gal #gal{width:46%;overflow:auto;align-content:start}}
 </style>
@@ -199,8 +199,9 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 {
 const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pg={};const read=()=>{try{pg=JSON.parse(localStorage.getItem('coc-progress'))||{}}catch{}};read();const open=id=>STARTERS.includes(id)||pg.all||pg.un?.[id];
-$('cards').innerHTML=GROUPS.map(g=>`<h2>${g[0]}</h2><div class="grp">`+g[1].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
-const marks=()=>{read();document.querySelectorAll('#cards article').forEach(a=>{const id=a.dataset.id,b=a.querySelector('button'),o=open(id);b.disabled=!o;b.textContent=o?'Play as '+ROSTER.find(d=>d.id===id).name:'To unlock: '+UNLOCK[id].toLowerCase()})};marks();
+$('wj').innerHTML=WORLDS.map((w,k)=>`<a href="#w${k}" data-k="${k}">${w[0]} <small></small></a>`).join('');$('wj').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$('w'+a.dataset.k).scrollIntoView({behavior:still.matches?'auto':'smooth'})}};
+$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="w${k}">${g[1]} <small></small></h2><div class="grp">`+g[2].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
+const marks=()=>{read();document.querySelectorAll('#cards article').forEach(a=>{const id=a.dataset.id,b=a.querySelector('button'),o=open(id);b.disabled=!o;b.textContent=o?'Play as '+ROSTER.find(d=>d.id===id).name:'To unlock: '+UNLOCK[id]});WORLDS.forEach((w,k)=>{const n=w[2].filter(open).length,t=n+' of '+w[2].length+' open';$('w'+k).querySelector('small').textContent=t;$('wj').children[k].querySelector('small').textContent=n+'/'+w[2].length})};marks();
 /* the fighters move: each loop loads when its card comes into view and rests when it leaves */
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const eye=new IntersectionObserver(es=>es.forEach(e=>{const m=e.target,src=m.dataset.mv;if(!e.isIntersecting||still.matches){m.on=0;m.querySelector('.lp')?.remove();return}if(m.on)return;m.on=1;const w=new Image;w.className='lp';w.alt='';w.src=src;w.decode().then(()=>{if(m.on)m.append(w)}).catch(()=>{})}),{rootMargin:'80px'});

@@ -1,6 +1,6 @@
 # Clash of Centuries
 
-A 3D fighting game that runs in the browser. Twenty-eight people from history, from Cleopatra to Frida Kahlo, face off in fifteen arenas, each with their own moves, supers and famous quotes.
+A 3D fighting game that runs in the browser. Thirty-two people from history, from Ramesses II to Frida Kahlo, face off in sixteen arenas, each with their own moves, supers and famous quotes.
 
 ![Blackbeard against Joan of Arc on a pirate ship](img/hero.jpg)
 
@@ -37,11 +37,12 @@ In solo matches the arrows also move player 1.
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
 - **Fighting:** throws that beat a block, throw escapes, dodges, launchers and air combos
 - **Practice mode:** teaches every move one at a time against a partner who stands, blocks or fights back
-- **Unlocks:** 12 fighters are open at the start. The other 16 each open after their own event, listed in `a/story.js`. Settings can unlock everyone
+- **Worlds:** Ancient Egypt, Ancient Greece, Rome and its rebels, Asia, Rulers and raiders, Artists and thinkers, America, Dictators. `WORLDS` in `a/roster.js` sets who belongs where
+- **Unlocks:** 12 fighters are open at the start. Turn a rival to stone and the next locked fighter from that world opens. Each locked fighter also has an event of their own, listed in `a/story.js`. Settings can unlock everyone
 - **Endings:** beating the ladder shows that fighter's ending, with real history under it
 - **Sound:** every hit, crowd and tune is made in the browser with Web Audio, with one theme per arena. Important sounds have captions
 - **Cloth:** skirts, coats and capes are simulated, so they swing, trail and drape over the legs
-- **Stage picker:** fight in the rival's home arena, a random one, or any of the fifteen
+- **Stage picker:** fight in the rival's home arena, a random one, or any of the sixteen
 - **Statue room:** finish a rival with your Special and their statue goes on show. 3 times turns it bronze, 5 turns it gold. Progress is saved in the browser
 - **Graphics menu:** auto, light, high or ultra. Ultra draws at the screen's full sharpness. High adds floor reflections, contact shadows, background blur and sharper skin, and is the default on computers
 - **Phones:** touch controls, and picture quality that drops by itself on slower devices
@@ -61,7 +62,7 @@ In solo matches the arrows also move player 1.
 
 ## Credits
 
-- Human base mesh and shape data from [MakeHuman](https://github.com/makehumancommunity/makehuman) and [MPFB](https://github.com/makehumancommunity/mpfb2), both CC0 for assets
+- Human base mesh and shape data from [MakeHuman](https://github.com/makehumancommunity/makehuman) and [MPFB](https://github.com/makehumancommunity/mpfb2), both CC0 for assets. Skin photos come from the same CC0 set (the `makehuman-data` package); the builder reads them from `tools/skins`, or from the folder named in the `SKINS` variable
 - [three.js](https://threejs.org), MIT license
 - Built with Claude
 

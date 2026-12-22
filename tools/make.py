@@ -1,7 +1,7 @@
 import sys,struct,base64,json
 from chars import *
 import chars, importlib
-try: import chars2, chars3, chars4
+try: import chars2, chars3, chars4, chars5
 except ImportError: pass
 def build(i):
     d,f=CH[i];c=C(d);c.wo=Out();keep=f(c);c.skin(keep)
@@ -25,7 +25,7 @@ def build(i):
         return z
     MO=dict(mb=mor([('eye-left-closure',1),('eye-right-closure',1)]),mr=mor([('mouth-upward-retraction',1.3),('mouth-retraction',.7),('nose-left-elevation',1),('nose-right-elevation',1),('eyebrows-left-down',1),('eyebrows-right-down',1),('eye-left-closure',.12),('eye-right-closure',.12)]),mp=mor([('eye-left-closure',.72),('eye-right-closure',.72),('mouth-retraction',1.5),('eyebrows-left-inner-up',1.3),('eyebrows-right-inner-up',1.3),('neck-platysma',1),('nose-compression',.8)]),ms=mor([('mouth-corner-puller',1.),('eye-left-closure',.14),('eye-right-closure',.14)]))
     m8=lambda d:np.round(np.clip(d/.4,-1,1)*127).astype('i1')
-    for k,z in MO.items():put_('s'+k,m8(z[s['vi']]))
+    for k,z in MO.items():put_('s'+k,m8(s['lift'](z)))
     lb=np.zeros((len(m['v']),3))
     for n0,li in c.lash:lb[n0:n0+len(li)]=MO['mb'][li]
     put_('cmb',m8(lb))
