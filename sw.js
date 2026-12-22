@@ -3,7 +3,7 @@
 const C='clash-files';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.endsWith('.mp4'))return;
  const own=u.origin===location.origin,v=u.searchParams.get('v'),lib=u.host==='cdn.jsdelivr.net'||u.host==='fonts.googleapis.com'||u.host==='fonts.gstatic.com';
  if(own&&v||lib)e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok){c.put(e.request,r.clone());
    if(own)for(const k of await c.keys()){const q=new URL(k.url);if(q.pathname===u.pathname&&q.searchParams.get('v')!==v)c.delete(k)}}return r}));

@@ -93,18 +93,14 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <div id="fpage" hidden><header><button data-to="home">Home</button><h2>Choose your fighter</h2></header><nav id="wj" aria-label="Worlds"></nav><div id="cards"></div><div id="who" aria-live="polite"><div><h3 id="wn"></h3><p id="ww"></p><p id="wm"></p></div><button class="play-b" id="wp">Play</button></div></div>
 </div>
 <style>
-#intro{position:fixed;inset:0;z-index:60;background:var(--ink);overflow:hidden;cursor:pointer}
-#intro .sc{position:absolute;inset:0;opacity:0;transition:opacity .7s}#intro .sc.on{opacity:1}
-#intro .bg{position:absolute;inset:0;background-size:cover;background-position:50% 40%;filter:brightness(.62)}#intro .on .bg{animation:push 5.2s linear both}
-@keyframes push{from{transform:scale(1.02)}to{transform:scale(1.16)}}
-#intro .faces{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,17vw,200px),1fr));align-content:center;gap:6px;filter:brightness(.6)}#intro .faces img{display:block;width:100%;height:auto;aspect-ratio:1/1.04}
-#intro .on .faces img{animation:pop .5s both}@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
-#intro p{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);width:min(92%,900px);margin:0;text-align:center;font:900 clamp(27px,5.4vw,58px)/1.16 Cinzel,Georgia,serif;color:var(--w);text-shadow:0 3px 0 var(--ink),0 0 26px #000,0 0 60px #000;text-wrap:balance}
-#intro .on p{animation:rise 1s .25s both}@keyframes rise{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
-#intro .last{background:radial-gradient(circle at 50% 48%,#5a1422,var(--ink) 72%)}#intro .last img{position:absolute;left:50%;top:50%;width:min(88%,820px,118vh);height:auto;transform:translate(-50%,-50%)}#intro .last.on img{animation:slam .55s cubic-bezier(.2,1.5,.4,1) both}@keyframes slam{from{opacity:0;scale:2.1}to{opacity:1;scale:1}}
-#intro .last::after{content:"";position:absolute;inset:0;background:var(--w);opacity:0;pointer-events:none}#intro .last.on::after{animation:flash .7s .22s both}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
-#skip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:2}
-</style><div id="intro" hidden role="dialog" aria-label="Introduction"><button id="skip">Skip</button></div>
+@font-face{font-family:Spectral;font-weight:600;font-display:swap;src:url(img/caption.woff2) format("woff2")}
+#intro{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:center}#intro[hidden]{display:none}
+#film{display:block;flex:none;width:100%;height:75vw;object-fit:cover;background:#000}
+#fline{min-height:150px;padding:20px 18px 0;text-align:center;font-family:Spectral,Georgia,serif;font-weight:600;color:#ffe9b8;text-wrap:balance}
+#fline p{margin:0;font-size:clamp(26px,3.7vw,46px);line-height:1.22}#fline small{display:block;margin-top:8px;font-size:clamp(18px,1.9vw,24px);color:var(--w)}
+@media(orientation:landscape){#film{position:absolute;inset:0;height:100%}#fline{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:56px max(24px,8vw) max(16px,3.4vh);background:linear-gradient(#0000,#000b 55%);text-shadow:0 2px 3px #000,0 0 10px #000}#fline:empty{display:none}}
+#skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2}
+</style><div id="intro" hidden role="dialog" aria-label="Introduction"><video id="film" playsinline preload="none"></video><div id="fline" aria-live="polite"></div><button id="skip">Skip</button></div>
 <div id="app" hidden>
 
 <style>
@@ -130,7 +126,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:16px 16px 18px;text-align:center;background:linear-gradient(#1c0a1200 15%,#1c0a12e8 62%)}
 #over .big{font-size:clamp(26px,6vw,46px);color:var(--sun)}
 #over #oq{font-size:25px;font-weight:700;line-height:1.15}#over #os{font-size:16px;color:#ffe9a8;margin-top:-8px}#over p:empty{display:none}#over p{margin:0;max-width:52ch;font-size:19px}
-#cc{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:17px;font-style:italic;color:#fff6e6;text-shadow:0 1px 0 #000,0 0 6px #000,0 0 3px #000;pointer-events:none;padding:0 14px}
+#cc{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 19px/1.25 Spectral,Georgia,serif;color:#fff6e6;text-shadow:0 1px 0 #000,0 0 6px #000,0 0 3px #000;pointer-events:none;padding:0 14px}
 #toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 16px 6px 6px;font-size:16px;line-height:1.1;z-index:3;animation:drop .35s;white-space:nowrap;pointer-events:none}
 #toast img{width:52px;height:54px;border-radius:6px;display:block}#toast b{display:block;font-size:22px}@keyframes drop{from{transform:translate(-50%,40px);opacity:0}}
 #prac{position:absolute;left:12px;top:138px;width:min(300px,56%);background:#1c0a12d9;border-radius:10px;padding:10px 12px;font-size:17px;line-height:1.25}#prac>div:first-child{display:flex;justify-content:space-between;gap:10px;color:var(--sun);font-size:20px}#pc{font-size:15px;color:var(--w);white-space:nowrap}#prac p{margin:4px 0 8px}#prac .row{justify-content:flex-start}#prac button,#prac select{font-size:15px;padding:4px 8px;background:var(--deep)}
@@ -223,7 +219,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=40;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=41;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
@@ -257,10 +253,15 @@ const play=id=>{want=ROSTER.findIndex(d=>d.id===id);location.hash='play'};
 let game=null,want=null,room=0,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
 const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/styles.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
 /* the introduction: five pictures and one line each, then the title. plays once by itself, tap to move on */
-const TALE=[['temple','Outside of time, there is a room full of empty pedestals.','bell'],['arena','Thirty-nine figures from history have been called to fill it.','horn'],['','Queens and pirates. Painters and presidents. Thinkers and tyrants.','march'],['castle','Lose, and you turn to stone.','stone'],['ship','Win, and you make history.','superc']];
-let it=0,ik=0,idone=null;const beat=n=>{clearTimeout(it);const l=$('intro').querySelectorAll('.sc');if(n>=l.length){$('intro').hidden=true;l.forEach(x=>x.remove());const f=idone;idone=null;f?.();return}ik=n;l.forEach((x,k)=>x.classList.toggle('on',k===n));try{SND.play(TALE[n]?.[2]||'ko')}catch{}it=setTimeout(()=>beat(n+1),n===l.length-1?3000:still.matches?6500:4600)};
-const intro=f=>{idone=f;$('intro').querySelectorAll('.sc').forEach(x=>x.remove());$('skip').insertAdjacentHTML('beforebegin',TALE.map(q=>`<div class="sc">${q[0]?`<div class="bg" style="background-image:url(img/s_${q[0]}.jpg${V})"></div>`:`<div class="faces">${ROSTER.map((d,i)=>`<img src="a/p_${d.id}.jpg${V}" alt="" style="animation-delay:${i*45}ms">`).join('')}</div>`}<p>${q[1]}</p></div>`).join('')+`<div class="sc last"><img src="img/title-tall.webp${V}" alt="Battle of the Greats"></div>`);$('intro').hidden=false;$('skip').focus();try{localStorage.setItem('coc-intro','1')}catch{}requestAnimationFrame(()=>requestAnimationFrame(()=>beat(0)))};
-$('intro').onclick=e=>beat(e.target.id==='skip'?99:ik+1);addEventListener('keydown',e=>{if($('intro').hidden)return;e.stopImmediatePropagation();if(e.key==='Escape')beat(99);else if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();beat(ik+1)}},true);$('wi').onclick=()=>intro();
+/* the opening film: start second, line, sound caption. the film's own clock picks the line, so words and picture stay together */
+const TALE=[[0,'Outside of time, there is a room full of empty pedestals.','bell rings'],[4,'Thirty-nine figures from history have been called to fill it.','horn blows, crowd cheers'],[7.83,'Queens and pirates. Painters and presidents. Thinkers and tyrants.','marching feet'],[11.67,'Lose, and you turn to stone.','stone cracks'],[15.83,'Win, and you make history.','crowd cheers'],[19.33,'','']];
+let ob=-1;const OV=$('film'),opt=()=>{try{return JSON.parse(localStorage.getItem('coc-options'))||{}}catch{return{}}};
+const line=()=>{const n=TALE.findLastIndex(q=>OV.currentTime>=q[0]-.02);if(n===ob||n<0)return;ob=n;const q=TALE[n];$('fline').innerHTML=q[1]?`<p>${q[1]}</p>${opt().cap==='0'?'':`<small>[${q[2]}]</small>`}`:''};
+const shut=()=>{OV.pause();$('intro').hidden=true;$('wi').focus({preventScroll:true})};
+const intro=()=>{ob=-1;$('intro').hidden=false;$('skip').focus();if(!OV.src)OV.src='img/open.mp4'+V;OV.muted=opt().snd==='off';OV.currentTime=0;tick();OV.play().catch(()=>{OV.muted=true;OV.play().catch(()=>{})})};
+const on=()=>{const q=TALE[ob+1];if(!q)return shut();const k=OV.seekable;if(!k.length||k.end(0)<q[0]+.3)return;OV.currentTime=q[0]+.3;line();OV.play().catch(()=>{})};
+const tick=()=>{if($('intro').hidden)return;line();requestAnimationFrame(tick)};OV.onended=shut;OV.onerror=()=>{$('fline').innerHTML='<p>The opening didn’t load. Check your connection and try again.</p>';OV.removeAttribute('src')};
+$('intro').onclick=e=>e.target.id==='skip'?shut():on();addEventListener('keydown',e=>{if($('intro').hidden)return;e.stopImmediatePropagation();if(e.key==='Escape')shut();else if(e.key==='ArrowRight'){e.preventDefault();on()}else if(e.key===' '||e.key==='Enter'){e.preventDefault();shut()}else if(e.key==='Tab')e.preventDefault()},true);$('wi').onclick=()=>intro();
 let pg0='';const show=()=>{const h=location.hash,to=h==='#play'?'play':h==='#fighters'?'fighters':'home';if(to===pg0)return;if(pg0==='home')y=scrollY;const was=pg0==='play';pg0=to;const p=to==='play';if(p)$('lt').textContent='Bringing in the fighters';document.documentElement.classList.toggle('play',p);$('app').hidden=!p;$('homep').hidden=to!=='home';$('fpage').hidden=to!=='fighters';window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}if(room){room=0;window.gameRoom?.()}});else{if(was)window.gameLeave?.();marks();document.documentElement.style.scrollBehavior='auto';scrollTo(0,to==='home'?y:0);document.documentElement.style.scrollBehavior=''}};
 document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=b.dataset.to,g=()=>{location.hash=to};g()});
 document.querySelector('[data-room]').onclick=()=>{room=1;location.hash='play'};$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();
