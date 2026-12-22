@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Clash of Centuries</title>
-<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring sixteen historical figures. Visitors read fighter bios, moves and famous quotes, browse ten arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
+<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring twenty-four historical figures, including presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse twelve arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
 <style>
@@ -35,13 +35,13 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 .play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 </style>
 <header id="hero"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture>
-<div><h1>Clash of Centuries</h1><p>Sixteen legends. Ten arenas. One champion.</p><button class="play-b" data-play>Play</button></div></header>
+<div><h1>Clash of Centuries</h1><p>Twenty-four figures from history. One champion.</p><button class="play-b" data-play>Play</button></div></header>
 <style>
 #fighters{background:var(--red)}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+#cards h2{margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{margin-bottom:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 #cards article{background:var(--deep);border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 #cards img{display:block;width:100%;aspect-ratio:1/.92;object-fit:cover;object-position:50% 60%}
-#cards div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+#cards article>div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 #cards h3{margin:0;font-size:27px;line-height:1.05;color:var(--sun)}
 #cards p{font-size:17px;line-height:1.3}
 #cards q{font-weight:700;font-size:19px;line-height:1.25;margin:4px 0 0}
@@ -49,7 +49,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #cards button{margin-top:auto;width:100%;background:var(--ink)}
 @media(max-width:560px){#cards article{display:grid;grid-template-columns:128px minmax(0,1fr)}#cards img{height:100%;aspect-ratio:auto}}
 </style>
-<section class="band" id="fighters"><h2>Choose your legend</h2><div id="cards"></div></section>
+<section class="band" id="fighters"><h2>Choose your fighter</h2><div id="cards"></div></section>
 <style>
 #arenas{background:var(--ink)}
 #strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
@@ -58,7 +58,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #strip figcaption{font-weight:700;font-size:21px;margin-top:8px}
 .nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
 </style>
-<section class="band" id="arenas"><h2>Ten arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
+<section class="band" id="arenas"><h2>Twelve arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
 <style>
 #how{background:var(--sun);color:var(--ink)}
 #how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 44px}
@@ -120,7 +120,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 
 <style>
 #pick{flex:none;padding:10px max(12px,calc(50% - 560px)) 12px;display:grid;gap:8px}
-#roster{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}
+#roster{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
 #roster button{padding:0;min-height:44px;border-radius:6px;overflow:hidden;font-size:16px;position:relative;line-height:1.05;display:flex;flex-direction:column;align-items:center}
 #roster img{display:block;width:100%;height:auto}
 #roster .p1{outline:4px solid var(--sun)}#roster .p2{box-shadow:inset 0 0 0 4px var(--sky)}
@@ -161,8 +161,8 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <script>
 {
 const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-$('cards').innerHTML=ROSTER.map((d,i)=>`<article><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`).join('');
-const AR=[['ship','Pirate deck'],['arena','Roman arena'],['castle','Castle courtyard'],['bloom','Cherry blossom shrine'],['nile','Temple on the Nile'],['lab','Tesla’s laboratory'],['karst','Misty mountains'],['stage','Candlelit theater'],['plain','Autumn homestead'],['night','North Star forest']];
+$('cards').innerHTML=GROUPS.map(g=>`<h2>${g[0]}</h2><div class="grp">`+g[1].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
+const AR=[['ship','Pirate deck'],['arena','Roman arena'],['castle','Castle courtyard'],['bloom','Cherry blossom shrine'],['nile','Temple on the Nile'],['lab','Tesla’s laboratory'],['karst','Misty mountains'],['stage','Candlelit theater'],['plain','Autumn homestead'],['night','North Star forest'],['snow','Winter camp'],['hall','Great hall']];
 $('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
 const go=n=>$('strip').scrollBy({left:n*($('strip').firstChild.offsetWidth+14),behavior:'smooth'});$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('strip').onkeydown=e=>{const n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();go(n)}};
 /* the game itself loads only when someone presses Play */

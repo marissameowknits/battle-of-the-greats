@@ -34,9 +34,9 @@ def coatc(c,col,shirt,open_=.9,w0=.55,ybot=None):
 def lapels(c,col,w0,open_,w=.5,mat='wool',col2=None):
     yb=c.hip+open_;yt=c.sh+.72
     for s in(-1,1):c.strip([[s*.03,yb],[s*(w0*.5+.12),yb+(yt-yb)*.45],[s*(w0+.2),yb+(yt-yb)*.8],[s*(w0+.02),yt]],w,.07,col,mat,taper=([0,.35,.8,1],[.35,.9,1.1,.8]))
-def suit(c,coat,shirt,trous,open_=1.6,w0=.42,boots='#17141a',sh_hi=False,tail=True,mat='wool',tie=None,cuffs='#efe9dc',tl=-3.4,tcol=None):
-    c.cloth(lambda a,l,s,y,p:(l&(s<1.98))|(~a&(y<c.hip+.6)&~l),.09,trous,mat,.9,0,.07)
-    c.cloth(lambda a,l,s,y,p:l&(s>(1.25 if sh_hi else 1.86)),.13 if sh_hi else .12,boots,'leather',.32,0,.03)
+def suit(c,coat,shirt,trous,open_=1.6,w0=.42,boots='#17141a',sh_hi=False,tail=True,mat='wool',tie=None,cuffs='#efe9dc',tl=-3.4,tcol=None,tend=None):
+    c.cloth(lambda a,l,s,y,p:(l&(s<(tend or (1.4 if sh_hi else 1.93))))|(~a&(y<c.hip+.6)&~l),.09,trous,mat,.9,0,.07)
+    c.cloth(lambda a,l,s,y,p:l&(s>(1.25 if sh_hi else 1.86)),.2 if sh_hi else .19,boots,'leather',.32,0,.03)
     c.cloth(lambda a,l,s,y,p:(a&(s<1.93))|(~a&~l&(y>c.hip-.2)&(y<c.nk+.12)),.17,coat,mat,.88,0,.08,coatc(c,coat,shirt,open_,w0),torso=True)
     lapels(c,coat,w0,open_)
     c.ring(c.nk-.25,c.nk+.32,.06,shirt,'linen',.8,0,tilt=-.12,thick=.05)
@@ -44,7 +44,7 @@ def suit(c,coat,shirt,trous,open_=1.6,w0=.42,boots='#17141a',sh_hi=False,tail=Tr
     if cuffs:
         for s in 'LR':c.limb(s,'arm',1.84,2.02,.06,cuffs,'linen',.8)
     for s in 'LR':c.limb(s,'arm',1.6,1.9,.2,tcol or coat,mat,.88,0,thick=.05)
-def shoes(c,col,t=1.88,h=False):c.cloth(lambda a,l,s,y,p:l&(s>t),.12,col,'leather',.45,0,.03)
+def shoes(c,col,t=1.88,h=False):c.cloth(lambda a,l,s,y,p:l&(s>t),.19,col,'leather',.45,0,.03)
 def soles(c,col='#1a1210'):
     for sd in 'LR':
         a=c.J['foot.'+sd][0];x=c.tv[(c.isleg)&(c.S>1.9)&(c.L==(sd=='L'))];b=trimesh.path.polygons if 0 else None

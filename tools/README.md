@@ -17,5 +17,5 @@ New files land in `out/`. Copy them into `../a`, and update the file sizes in th
 | `human.py` | Loads the MakeHuman body and its shape controls |
 | `kit.py` | Mesh, noise and bone tools |
 | `person.py` | Clothing, hair, face paint and shading tools |
-| `chars.py`, `chars2.py` | One recipe per fighter |
+| `chars.py`, `chars2.py`, `chars3.py` | One recipe per fighter |
 | `make.py` | Builds and saves the files |

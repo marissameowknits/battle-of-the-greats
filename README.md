@@ -1,6 +1,6 @@
 # Clash of Centuries
 
-A 3D fighting game that runs in the browser. Sixteen people from history face off in ten arenas, each with their own moves, supers and famous quotes.
+A 3D fighting game that runs in the browser. Twenty-four people from history, from Cleopatra to Eisenhower, face off in twelve arenas, each with their own moves, supers and famous quotes.
 
 ![Blackbeard against Joan of Arc on a pirate ship](img/hero.jpg)
 
@@ -39,7 +39,7 @@ In solo matches the arrows also move player 1.
 | `index.html` | Home page and game screen |
 | `a/game.js` | Rules, controls, computer opponent, camera |
 | `a/engine.js` | Materials, fighter bones, final picture |
-| `a/stage.js` | The ten arenas |
+| `a/stage.js` | The twelve arenas |
 | `a/fx.js` | Projectiles, sparks and lightning |
 | `a/roster.js` | Fighters, moves, quotes and sources |
 | `tools/` | Python scripts that build the fighters |
@@ -50,4 +50,4 @@ In solo matches the arrows also move player 1.
 - [three.js](https://threejs.org), MIT license
 - Built with Claude
 
-Quotes list their source in the game. Lines marked "attributed" have no confirmed original source. The faces are artistic interpretations.
+Quotes list their source in the game. Lines marked "attributed" have no confirmed original source. The faces are artistic interpretations. The dictators are here as opponents to beat, and their win screens state what they did.

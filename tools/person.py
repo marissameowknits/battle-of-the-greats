@@ -236,7 +236,7 @@ class C:
         if freck:tint((vn(P*17)>.62)*g(.3,-.3,.5,.3),'#8a5030',freck)
         tint((vn(P*9+50)>.83)*hd,'#6a3a28',.25)
         if stub:
-            bm=(y<np.interp(x,[0,.28,.42,.62,.75],[my+.26,my+.2,my+.18,-.2,.05]))&(y>my-1.0)&(z>-1.0)&(lp<.3);tint(ss(0,1,bm*1.)*(.75+.5*np.random.default_rng(0).random(len(P))),stubc,stub)
+            bm=(y<np.interp(x,[0,.28,.42,.62,.75],[my+.26,my+.2,my+.18,-.2,.05]))&(y>my-1.0)&(z>-1.0)&(lp<.3);ed=np.interp(x,[0,.28,.42,.62,.75],[my+.26,my+.2,my+.18,-.2,.05]);bm=bm*ss(0,.2,ed-y+.06*vn(P*7))*ss(-1.0,-.8,z);tint(bm*(.75+.5*np.random.default_rng(0).random(len(P))),stubc,stub)
         if kohl:tint(np.exp(-((y+.0)/.085)**2)*np.exp(-((x-.30)/.24)**2)*hd*(z>-.35),'#120c12',.95);tint(np.exp(-((y-.015-.12*(x-.4))/.03)**2)*(x>.4)*(x<.72)*hd,'#120c12',.95);tint(np.exp(-((y-.13)/.06)**2)*np.exp(-((x-.30)/.2)**2)*hd*(z>-.3),'#1f7f86',.8)
         if hairc and scalpon:
             sc=ss(-.05,.16,s.scalp(P,front,0,temple)+.05*vn(P*9))*hd;tint(sc,hairc,.93)
