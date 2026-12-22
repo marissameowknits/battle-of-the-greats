@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Clash of Centuries</title>
+<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring sixteen historical figures. Visitors read fighter bios, moves and famous quotes, browse ten arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
+<style>
+:root{color-scheme:dark;--red:#b3172b;--deep:#6d0a1e;--ink:#1c0a12;--sun:#ffd02e;--sky:#36c5c0;--w:#fff6e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}html.play,.play body{height:100%}
+body{margin:0;background:var(--red);color:var(--w);font:500 18px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+.play body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.play #site{display:none}
+h1,.big{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select{font:700 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--w);background:var(--deep);border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button[aria-pressed=true]{background:var(--w);color:var(--ink)}
+button.go{background:var(--sun);color:var(--ink);font-size:22px}
+[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="site">
+<style>
+#site{font-size:20px;line-height:1.4}
+#site h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
+#site p{margin:0;max-width:62ch}
+.band{padding:clamp(36px,5vw,68px) max(18px,calc(50% - 600px))}
+#site a{color:inherit}
+#hero{position:relative;height:min(92vh,860px);min-height:520px;background:var(--ink);overflow:hidden}
+#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#1c0a1200 45%,#1c0a12e6 92%)}
+#hero>div{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 max(18px,calc(50% - 600px)) clamp(22px,4vw,44px)}
+#hero h1{font-size:clamp(40px,8vw,92px);line-height:.98;color:var(--sun);text-shadow:0 4px 0 var(--ink),0 0 34px #1c0a12b0}
+#hero p{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:12px 0 20px}
+.play-b{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 38px;font-size:28px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:0 6px 0 var(--ink)}
+.play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+</style>
+<header id="hero"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture>
+<div><h1>Clash of Centuries</h1><p>Sixteen legends. Ten arenas. One champion.</p><button class="play-b" data-play>Play</button></div></header>
+<style>
+#fighters{background:var(--red)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+#cards article{background:var(--deep);border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+#cards img{display:block;width:100%;aspect-ratio:1/.92;object-fit:cover;object-position:50% 60%}
+#cards div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+#cards h3{margin:0;font-size:27px;line-height:1.05;color:var(--sun)}
+#cards p{font-size:17px;line-height:1.3}
+#cards q{font-weight:700;font-size:19px;line-height:1.25;margin:4px 0 0}
+#cards small{font-size:15px;color:#ffe3b0}
+#cards button{margin-top:auto;width:100%;background:var(--ink)}
+@media(max-width:560px){#cards article{display:grid;grid-template-columns:128px minmax(0,1fr)}#cards img{height:100%;aspect-ratio:auto}}
+</style>
+<section class="band" id="fighters"><h2>Choose your legend</h2><div id="cards"></div></section>
+<style>
+#arenas{background:var(--ink)}
+#strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+#strip figure{flex:none;width:min(84%,620px);margin:0;scroll-snap-align:start}
+#strip img{display:block;width:100%;height:auto;border-radius:10px}
+#strip figcaption{font-weight:700;font-size:21px;margin-top:8px}
+.nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
+</style>
+<section class="band" id="arenas"><h2>Ten arenas across history</h2><div id="strip" tabindex="0" aria-label="Arena pictures"></div><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div></section>
+<style>
+#how{background:var(--sun);color:var(--ink)}
+#how .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 44px}
+#how h3{margin:0 0 8px;font-size:26px;line-height:1.1}
+#how dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;font-size:19px}
+#how dt{font-weight:700;white-space:nowrap}#how dd{margin:0}
+#end{background:var(--red)}#end .play-b{margin:4px 0 30px}#end p+p{margin-top:10px}#end p{font-size:18px}
+</style>
+<section class="band" id="how"><h2>How to fight</h2><div class="cols">
+<div><h3>Moves</h3><dl><dt>Combo</dt><dd>Punch, then Kick, then Special</dd><dt>Uppercut</dt><dd>Hold down and press Punch</dd><dt>Sweep</dt><dd>Hold down and press Kick. It beats a standing block.</dd><dt>Super</dt><dd>Ready when the lower bar turns pink</dd><dt>Finisher</dt><dd>When “Make history!” appears, land your Special to turn your rival into a statue</dd></dl></div>
+<div><h3>Phone or tablet</h3><dl><dt>Left pad</dt><dd>Move, jump and crouch</dd><dt>Right buttons</dt><dd>Punch, Kick, Block, Special, Super</dd></dl></div>
+<div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T</dt><dd>Special, Super</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O and P on the same keyboard.</p></div>
+</div></section>
+<footer class="band" id="end"><h2>Make history</h2><button class="play-b" data-play>Play</button>
+<p>The game needs a browser with 3D graphics (WebGL 2). Each fighter downloads the first time they appear, about 2 to 3 MB, so Wi-Fi works best.</p>
+<p>Lines marked “attributed” have no confirmed original source. The human models started from <a href="https://github.com/makehumancommunity/makehuman">MakeHuman</a>, which is public domain (CC0). The 3D engine runs on <a href="https://threejs.org">three.js</a>.</p></footer>
+</div>
+<div id="app" hidden>
+
+<style>
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ink);border-bottom:4px solid var(--ink)}
+#cv,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#title{margin:0;position:absolute;left:0;right:0;top:14px;text-align:center;padding:0 16px;font-size:clamp(32px,7vw,52px);color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#hud{position:absolute;inset:0 0 auto;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px;pointer-events:none}
+.side b{display:flex;justify-content:space-between;font-size:19px;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink);white-space:nowrap}
+.bar{height:20px;background:var(--ink);border:3px solid var(--ink);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;transform-origin:left;background:var(--w);transition:transform .5s .25s}
+.bar i+i{background:var(--sun);transition:none}
+.en{height:11px;margin-top:3px;width:70%}.en i{background:var(--sky);transition:none}.en.full i{background:#ff7ad0}
+.side.r .bar i{transform-origin:right}.side.r .en{margin-left:auto}.side.r b{flex-direction:row-reverse}
+.pips{color:var(--sun);letter-spacing:2px}
+#clock{font-size:26px;text-align:center;background:var(--ink);border-radius:8px;height:44px;line-height:44px}
+#msg{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(34px,9vw,72px);color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none;padding:0 12px}
+#sub{position:absolute;left:0;right:0;top:calc(34% + clamp(80px,19vw,150px));text-align:center;font-size:21px;font-weight:700;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none;padding:0 16px}
+.combo{position:absolute;top:96px;font-size:23px;color:var(--w);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none}
+#c0{left:14px}#c1{right:14px}
+#tools{position:absolute;left:50%;transform:translateX(-50%);top:84px;display:flex;gap:6px;white-space:nowrap}.sel #tools{display:none}#home{display:none}.sel #home{display:block;position:absolute;left:10px;bottom:10px;background:var(--ink);font-size:16px}
+#tools button{background:var(--ink);font-size:16px}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(260px,70%);text-align:center;font-weight:700;font-size:20px;text-shadow:0 2px 6px #000;pointer-events:none}#load div{height:12px;margin-top:8px;background:#0009;border:2px solid var(--w);border-radius:7px;overflow:hidden}#load i{display:block;height:100%;width:3%;background:var(--sun);transition:width .2s}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:16px 16px 18px;text-align:center;background:linear-gradient(#1c0a1200 15%,#1c0a12e8 62%)}
+#over .big{font-size:clamp(26px,6vw,46px);color:var(--sun)}
+#over #oq{font-size:25px;font-weight:700;line-height:1.15}#over #os{font-size:16px;color:#ffe9a8;margin-top:-8px}#over p:empty{display:none}#over p{margin:0;max-width:52ch;font-size:19px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<main id="stage">
+<canvas id="cv" aria-label="Fighting game stage"></canvas><canvas id="ov"></canvas>
+<h2 id="title" class="big">Clash of Centuries</h2><button id="home">Home</button>
+<div id="hud" hidden>
+<div class="side"><div class="bar"><i id="g0"></i><i id="h0"></i></div><b><span id="n0"></span><span class="pips" id="w0"></span></b><div class="bar en" id="E0"><i id="e0"></i></div></div>
+<div id="clock" class="big">60</div>
+<div class="side r"><div class="bar"><i id="g1"></i><i id="h1"></i></div><b><span id="n1"></span><span class="pips" id="w1"></span></b><div class="bar en" id="E1"><i id="e1"></i></div></div>
+</div>
+<div class="combo big" id="c0"></div><div class="combo big" id="c1"></div>
+<div id="msg" class="big" role="status"></div><div id="sub"></div>
+<div id="tools"><button id="snd" aria-pressed="false">Sound off</button><button id="pause" hidden>Pause</button></div>
+<div id="load"><span id="lt">Bringing in the fighters</span><div><i id="lb"></i></div></div>
+<div id="over" hidden><div class="big" id="ot"></div><p id="oq"></p><p id="os"></p><p id="of"></p><div class="row"><button class="go" id="next">Next</button><button id="back">Change fighter</button></div></div>
+</main>
+
+<style>
+#pick{flex:none;padding:10px max(12px,calc(50% - 560px)) 12px;display:grid;gap:8px}
+#roster{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}
+#roster button{padding:0;min-height:44px;border-radius:6px;overflow:hidden;font-size:16px;position:relative;line-height:1.05;display:flex;flex-direction:column;align-items:center}
+#roster img{display:block;width:100%;height:auto}
+#roster .p1{outline:4px solid var(--sun)}#roster .p2{box-shadow:inset 0 0 0 4px var(--sky)}
+#info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#info button{text-align:left;font-weight:500;font-size:16px;line-height:1.2}
+#info strong{display:block;font-size:19px}
+#info button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--sun)}
+#info #s1[aria-pressed=true]{border-color:var(--sky)}
+@media(max-width:900px){#roster{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}}@media(max-width:640px){#mode button,#mode select{font-size:16px;padding:6px 9px}}
+#pad{flex:none;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
+#dir{width:148px;height:148px;flex:none;border-radius:50%;background:var(--deep);border:4px solid var(--ink);position:relative;touch-action:none}
+#dir svg{position:absolute;inset:0;width:100%;height:100%}
+#nub{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--w);border:4px solid var(--ink)}
+#acts{display:grid;grid-template-columns:repeat(3,minmax(0,66px));gap:8px;touch-action:none}
+#acts button{height:66px;padding:0;border-radius:50%;border-width:4px;font-size:16px;touch-action:none;background:var(--w);color:var(--ink)}
+#acts button.on{transform:translateY(3px);filter:brightness(.8)}
+#acts [data-b=s]{background:var(--sky)}#acts [data-b=x]{background:var(--deep);color:#e9b5bd}#acts [data-b=x].rdy{background:#ff7ad0;color:var(--ink)}#acts [data-b=b]{background:var(--sun)}
+#keys{flex:none;padding:10px 16px;text-align:center;font-size:18px}
+#keys b{color:var(--sun)}
+@media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad{display:none}}
+@media(max-height:520px) and (orientation:landscape){
+#app.sel{flex-direction:row}#app.sel #pick{width:52%;overflow:auto;padding:10px;align-content:start}
+#roster{grid-template-columns:repeat(8,minmax(0,1fr))}
+#pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;opacity:.82}#pad>*{pointer-events:auto}#tools{top:62px}}
+</style>
+<section id="pick" aria-label="Choose your fight">
+<div id="roster"></div>
+<div id="info"><button id="s0"></button><button id="s1"></button></div>
+<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button class="go" id="go">Fight</button></div>
+</section>
+<section id="pad" hidden aria-label="Touch controls">
+<div id="dir"><svg viewBox="0 0 148 148" fill="#fff6e6"><path d="M74 8l12 16H62zM74 140l12-16H62zM8 74l16-12v24zM140 74l-16-12v24z"/></svg><div id="nub"></div></div>
+<div id="acts"><button data-b="p">Punch</button><button data-b="k">Kick</button><button data-b="b">Block</button><button data-b="s">Special</button><button data-b="x">Super</button></div>
+</section>
+<div id="keys" hidden></div>
+</div>
+<script src="a/roster.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('cards').innerHTML=ROSTER.map((d,i)=>`<article><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`).join('');
+const AR=[['ship','Pirate deck'],['arena','Roman arena'],['castle','Castle courtyard'],['bloom','Cherry blossom shrine'],['nile','Temple on the Nile'],['lab','Tesla’s laboratory'],['karst','Misty mountains'],['stage','Candlelit theater'],['plain','Autumn homestead'],['night','North Star forest']];
+$('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
+const go=n=>$('strip').scrollBy({left:n*($('strip').firstChild.offsetWidth+14),behavior:'smooth'});$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('strip').onkeydown=e=>{const n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();go(n)}};
+/* the game itself loads only when someone presses Play */
+let game=null,want=null,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
+const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/engine.js','a/stage.js','a/fx.js','a/game.js'])await add(s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
+const show=()=>{const p=location.hash==='#play',was=document.documentElement.classList.contains('play');if(p===was)return;if(p){y=scrollY;$('lt').textContent='Bringing in the fighters'}document.documentElement.classList.toggle('play',p);$('app').hidden=!p;window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}});else{window.gameLeave?.();document.documentElement.style.scrollBehavior='auto';scrollTo(0,y);document.documentElement.style.scrollBehavior=''}};
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{want=b.dataset.play===''?null:+b.dataset.play;location.hash='play'});
+$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();
+}
+</script></body></html>
