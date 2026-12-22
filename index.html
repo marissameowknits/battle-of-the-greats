@@ -55,7 +55,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </style>
 <section class="band" id="advs"><div class="in"><img src="img/adv1.jpg" alt="The Curator, half his face turned to marble with gold in the cracks, speaks in the museum" loading="lazy" width="1200" height="675"><div><h2>The adventure</h2><p class="q">“Nobody forgets a statue, and a statue never disappoints anyone.”</p><p>The Curator takes great people and turns them to stone. Fight through eighteen places across history. Smash his stone minions, beat each great to break the spell, and free them one at a time.</p><p>Everyone you free will come back to help when you call. Pick an upgrade after each place, chase three stars, and decide which tyrants stay stone. There are six endings.</p><button class="play-b" data-adv>Play the adventure</button></div></div>
 <div id="advr"><figure><img src="img/adv2.jpg" alt="Cleopatra fights two stone minions in front of Egyptian columns" loading="lazy" width="1200" height="675"><figcaption>Fight the Unfinished</figcaption></figure><figure><img src="img/adv3.jpg" alt="Caesar fights a bronze giant in the Roman arena in front of a full crowd" loading="lazy" width="1200" height="675"><figcaption>Bronze giants hit hard</figcaption></figure><figure><img src="img/adv4.jpg" alt="Nero turns to stone as gold cracks climb his body" loading="lazy" width="1200" height="675"><figcaption>Choose who goes free</figcaption></figure></div></section>
-<section class="band" id="vid"><h2>Gameplay</h2><video id="gv" muted loop playsinline controls preload="none" poster="img/fight.jpg" width="960" height="540" aria-label="Recorded gameplay with no sound. Three short fights end with a rival turned to stone."></video></section>
+<section class="band" id="vid"><h2>Gameplay</h2><video id="gv" muted loop playsinline controls preload="none" poster="img/fight.jpg" width="960" height="540" aria-label="Recorded gameplay. Eighteen stages, four fights, and the adventure: running, smashing crates, fighting bronze giants, picking an upgrade, turning Nero to stone and facing the Curator."></video></section>
 <style>
 #arenas{background:var(--ink)}
 #strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
@@ -250,7 +250,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=44;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=45;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
@@ -285,9 +285,9 @@ let game=null,want=null,room=0,adv=0,y=0;const add=s=>new Promise((ok,no)=>{cons
 const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/styles.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/adventure.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
 /* the introduction: five pictures and one line each, then the title. plays once by itself, tap to move on */
 /* the opening film: start second, line, sound caption. the film's own clock picks the line, so words and picture stay together */
-const TALE=[[0,'Outside of time, there is a room full of empty pedestals.','bell rings'],[4,'Thirty-nine figures from history have been called to fill it.','horn blows, crowd cheers'],[7.83,'Queens and pirates. Painters and presidents. Thinkers and tyrants.','marching feet'],[11.67,'Lose, and you turn to stone.','stone cracks'],[15.83,'Win, and you make history.','crowd cheers'],[19.33,'','']];
+const TALE=[[0.0,"Outside of time, there is a room full of empty pedestals.","bell rings"],[4.0,"Thirty-nine figures from history have been called to fill it.","horn blows, crowd cheers"],[7.83,"Eighteen stages, from a pirate deck to the pyramids.","brass and war drums"],[17.43,"Queens and pirates. Painters and presidents. Thinkers and tyrants.","marching feet"],[21.27,"Everyone fights in their own way.","swords clash, punches land"],[30.93,"Fill your energy, then let go of a super.","train roars past"],[34.93,"In the adventure, you run, smash and fight across history.","strings and a reed pipe, wood breaks"],[37.43,"Bring back the greats you freed to fight beside you.","heavy steps, metal rings"],[41.43,"Grow stronger after every place.",""],[42.7,"Decide who deserves to leave the stone.","stone cracks and hardens"],[45.53,"He is waiting for you in the museum.","glass bells, keys rattle"],[48.53,"Lose, and you turn to stone.","stone cracks"],[52.7,"Win, and you make history.","crowd cheers"],[56.2,"",""]];
 let ob=-1;const OV=$('film'),opt=()=>{try{return JSON.parse(localStorage.getItem('coc-options'))||{}}catch{return{}}};
-const line=()=>{const n=TALE.findLastIndex(q=>OV.currentTime>=q[0]-.02);if(n===ob||n<0)return;ob=n;const q=TALE[n];$('fline').innerHTML=q[1]?`<p>${q[1]}</p>${opt().cap==='0'?'':`<small>[${q[2]}]</small>`}`:''};
+const line=()=>{const n=TALE.findLastIndex(q=>OV.currentTime>=q[0]-.02);if(n===ob||n<0)return;ob=n;const q=TALE[n];$('fline').innerHTML=q[1]?`<p>${q[1]}</p>${opt().cap==='0'?'':`${q[2]?`<small>[${q[2]}]</small>`:''}`}`:''};
 const shut=()=>{OV.pause();$('intro').hidden=true;$('wi').focus({preventScroll:true})};
 const intro=()=>{ob=-1;$('intro').hidden=false;$('skip').focus();if(!OV.src)OV.src='img/open.mp4'+V;OV.muted=opt().snd==='off';OV.currentTime=0;tick();OV.play().catch(()=>{OV.muted=true;OV.play().catch(()=>{})})};
 const on=()=>{const q=TALE[ob+1];if(!q)return shut();const k=OV.seekable;if(!k.length||k.end(0)<q[0]+.3)return;OV.currentTime=q[0]+.3;line();OV.play().catch(()=>{})};

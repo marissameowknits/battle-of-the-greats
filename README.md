@@ -1,6 +1,6 @@
 # Battle of the Greats
 
-A 3D fighting game that runs in the browser. Thirty-nine people from history, from Ramesses II to Frida Kahlo, face off in seventeen arenas, each with their own moves, supers and famous quotes.
+A 3D fighting game that runs in the browser. Thirty-nine people from history, from Ramesses II to Frida Kahlo, face off in eighteen arenas, each with their own moves, supers and famous quotes.
 
 ![Blackbeard against Joan of Arc on a pirate ship](img/hero.jpg)
 
@@ -52,7 +52,7 @@ In solo matches the arrows also move player 1.
 - **Endings:** beating the ladder shows that fighter's ending, with real history under it
 - **Sound:** every hit, crowd and tune is made in the browser with Web Audio, with one theme per arena. Important sounds have captions
 - **Cloth:** skirts, coats and capes are simulated, so they swing, trail and drape over the legs
-- **Stage picker:** fight in the rival's home arena, a random one, or any of the seventeen
+- **Stage picker:** fight in the rival's home arena, a random one, or any of the eighteen
 - **Statue room:** finish a rival with your Special and their statue goes on show. 3 times turns it bronze, 5 turns it gold. Progress is saved in the browser
 - **Graphics menu:** auto, light, high or ultra. Ultra draws at the screen's full sharpness. High adds floor reflections, contact shadows, background blur and sharper skin, and is the default on computers
 - **Phones:** touch controls, and picture quality that drops by itself on slower devices
@@ -79,3 +79,7 @@ In solo matches the arrows also move player 1.
 Quotes list their source in the game. Lines marked "attributed" have no confirmed original source. The faces are artistic interpretations. The dictators are here as opponents to beat, and their win screens state what they did.
 
 Raise `RELEASE` in `index.html` with every update. Every file address carries that number, so a browser never mixes saved old files with new ones.
+
+## Movement
+
+Punches, kicks, falls and running come from recordings of real people in the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), which is free for all uses. It was created with funding from NSF EIA-0196217.
