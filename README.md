@@ -1,4 +1,4 @@
-# Clash of Centuries
+# Battle of the Greats
 
 A 3D fighting game that runs in the browser. Thirty-nine people from history, from Ramesses II to Frida Kahlo, face off in seventeen arenas, each with their own moves, supers and famous quotes.
 
