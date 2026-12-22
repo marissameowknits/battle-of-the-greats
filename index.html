@@ -194,25 +194,29 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <label>Locked fighters<button id="o4">Unlock everyone now</button></label>
 <button class="go" id="sx">Done</button></div></div>
 </div>
-<script src="a/roster.js"></script><script src="a/story.js"></script>
+<script>
+/* raise RELEASE with every update, so browsers never mix old saved files with new ones */
+const RELEASE=33;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pg={};const read=()=>{try{pg=JSON.parse(localStorage.getItem('coc-progress'))||{}}catch{}};read();const open=id=>STARTERS.includes(id)||pg.all||pg.un?.[id];
 $('wj').innerHTML=WORLDS.map((w,k)=>`<a href="#w${k}" data-k="${k}">${w[0]} <small></small></a>`).join('');$('wj').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$('w'+a.dataset.k).scrollIntoView({behavior:still.matches?'auto':'smooth'})}};
-$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="w${k}">${g[1]} <small></small></h2><div class="grp">`+g[2].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
+$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="w${k}">${g[1]} <small></small></h2><div class="grp">`+g[2].map(id=>{const i=ROSTER.findIndex(d=>d.id===id),d=ROSTER[i];return `<article data-id="${id}"><div class="mv" style="background:${d.bg}"><img src="img/b_${d.id}.jpg${V}" alt="${esc(d.name)}" loading="lazy" width="400" height="416"></div><div><h3>${esc(d.name)}</h3><p>${esc(d.who)}</p><p><b>${esc(d.sp)}</b> and <b>${esc(d.su)}</b></p><q>${esc(d.q[0][0])}</q><small>${esc(d.q[0][1])}</small><button data-play="${i}">Play as ${esc(d.name)}</button></div></article>`}).join('')+'</div>').join('');
 const marks=()=>{read();document.querySelectorAll('#cards article').forEach(a=>{const id=a.dataset.id,b=a.querySelector('button'),o=open(id);b.disabled=!o;b.textContent=o?'Play as '+ROSTER.find(d=>d.id===id).name:'To unlock: '+UNLOCK[id]});WORLDS.forEach((w,k)=>{const n=w[2].filter(open).length,t=n+' of '+w[2].length+' open';$('w'+k).querySelector('small').textContent=t;$('wj').children[k].querySelector('small').textContent=n+'/'+w[2].length})};marks();
 /* the fighters move: each loop loads when its card comes into view and rests when it leaves */
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const eye=new IntersectionObserver(es=>es.forEach(e=>{const m=e.target,src=m.dataset.mv;if(!e.isIntersecting||still.matches){m.on=0;m.querySelector('.lp')?.remove();return}if(m.on)return;m.on=1;const w=new Image;w.className='lp';w.alt='';w.src=src;w.decode().then(()=>{if(m.on)m.append(w)}).catch(()=>{})}),{rootMargin:'80px'});
-document.querySelectorAll('#cards .mv').forEach(m=>{m.dataset.mv='img/m_'+m.parentNode.dataset.id+'.webp';eye.observe(m)});
-{const h=$('heropic');h.dataset.mv=matchMedia('(max-aspect-ratio:1/1)').matches?'img/hero-tall.webp':'img/hero.webp';eye.observe(h)}
+document.querySelectorAll('#cards .mv').forEach(m=>{m.dataset.mv='img/m_'+m.parentNode.dataset.id+'.webp'+V;eye.observe(m)});
+{const h=$('heropic');h.dataset.mv=matchMedia('(max-aspect-ratio:1/1)').matches?'img/hero-tall.webp'+V:'img/hero.webp'+V;eye.observe(h)}
 const AR=ARENAS;
-$('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
+$('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg${V}" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
 const go=n=>$('strip').scrollBy({left:n*($('strip').firstChild.offsetWidth+14),behavior:'smooth'});$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('strip').onkeydown=e=>{const n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();go(n)}};
 /* the game itself loads only when someone presses Play */
 let game=null,want=null,room=0,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
-const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/game.js'])await add(s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
+const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/sound.js','a/engine.js','a/stage.js','a/fx.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
 const show=()=>{const p=location.hash==='#play',was=document.documentElement.classList.contains('play');if(p===was)return;if(p){y=scrollY;$('lt').textContent='Bringing in the fighters'}document.documentElement.classList.toggle('play',p);$('app').hidden=!p;window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}if(room){room=0;window.gameRoom?.()}});else{window.gameLeave?.();marks();document.documentElement.style.scrollBehavior='auto';scrollTo(0,y);document.documentElement.style.scrollBehavior=''}};
 document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{want=b.dataset.play===''?null:+b.dataset.play;location.hash='play'});
 document.querySelector('[data-room]').onclick=()=>{room=1;location.hash='play'};$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();

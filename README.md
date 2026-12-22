@@ -67,3 +67,5 @@ In solo matches the arrows also move player 1.
 - Built with Claude
 
 Quotes list their source in the game. Lines marked "attributed" have no confirmed original source. The faces are artistic interpretations. The dictators are here as opponents to beat, and their win screens state what they did.
+
+Raise `RELEASE` in `index.html` with every update. Every file address carries that number, so a browser never mixes saved old files with new ones.
