@@ -39,6 +39,9 @@ In solo matches the arrows also move player 1.
 - **Styles:** twelve fighting styles in `a/styles.js`, each with its own stance, attacks, speed and reach. `STYLE_OF` says who uses which
 - **Balance:** strength (`pow` in `a/roster.js`) was set by running more than 200,000 computer-against-computer fights, until every fighter won between 47% and 54%
 - **Crowds:** onlookers have faces and clothes that fit the time and place, and they cheer on big hits
+- **World titles:** up to three fights against one world, ending with its champion. `CHAMPIONS` in `a/roster.js` names them
+- **Daily challenge:** the date picks the rival, the arena and a special rule, so everyone gets the same one
+- **Install:** `manifest.webmanifest` and `sw.js` let phones install the game and open files they already have without a connection
 - **Practice mode:** teaches every move one at a time against a partner who stands, blocks or fights back
 - **Worlds:** Ancient Egypt, Kingdoms of Africa, Ancient Greece, Rome and its rebels, Asia, Rulers and raiders, Artists and thinkers, America, Dictators. `WORLDS` in `a/roster.js` sets who belongs where
 - **Unlocks:** 12 fighters are open at the start. Turn a rival to stone and the next locked fighter from that world opens. Each locked fighter also has an event of their own, listed in `a/story.js`. Settings can unlock everyone

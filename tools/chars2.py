@@ -143,7 +143,7 @@ def f(c):
 @ch('blac',sex='male',old=.3,muscle=.92,weight=.66,height=.25,det={'nose/nose-scale-horiz-incr':.4,'nose/nose-hump-incr':.4,'head/head-square':.4,'cheek/@cheek-bones-incr':.4,'eyebrows/eyebrows-trans-down':.3},scowl=1.)
 def f(c):
     c.eyes('#3a2a1c');r='#4f1219'
-    c.cloth(lambda a,l,s,y,p:(l&(s<1.5))|(~a&(y<c.hip+.7)),.2,'#262a36','linen',.9,0,.12);c.cloth(lambda a,l,s,y,p:l&(s>1.2),.17,'#2e1a10','leather',.45,0,.07)
+    c.cloth(lambda a,l,s,y,p:(l&(s<1.34))|(~a&~l&(y<c.hip+.7)),.2,'#262a36','linen',.9,0,.12);c.cloth(lambda a,l,s,y,p:l&(s>1.2),.17,'#2e1a10','leather',.45,0,.07)
     c.cloth(lambda a,l,s,y,p:(a&(s<1.9))|(~a&~l&(y>c.hip-.1)&(y<c.nk+.05)),.2,r,'leather',.6,0,.09,coatc(c,r,'#d8ccb0',.8,.85),torso=True);lapels(c,r,.85,.8,.55,'leather')
     c.skirt(-4.6,r,.6,'leather',.6,.1,.2,9,part=lambda th,y:np.abs(th)>.7+.15*np.clip(c.hip-y,0,6),W='tail')
     for s in(-1,1):buttonsrow(c,s*1.0,c.sh-.4,c.hip+1.2,6,r=.085)
@@ -172,7 +172,7 @@ def f(c):
 @ch('newt',sex='male',old=.4,muscle=.45,weight=.38,det={'nose/nose-scale-vert-incr':.5,'nose/nose-hump-incr':.5,'chin/chin-prominent-incr':.4,'cheek/@cheek-inner-decr':.4,'head/head-rectangular':.4,'chin/chin-cleft-incr':.4})
 def f(c):
     c.eyes('#6a7a7c');b='#5a2416'
-    c.cloth(lambda a,l,s,y,p:l&(s>1)&(s<2),.06,'#e4dcc8','silk',.6,0,.02);c.cloth(lambda a,l,s,y,p:(l&(s<1.12))|(~a&(y<c.hip+.6)),.15,'#2e2822','wool',.9,0,.08);shoes(c,'#17110f',1.9)
+    c.cloth(lambda a,l,s,y,p:l&(s>1)&(s<2),.06,'#e4dcc8','silk',.6,0,.02);c.cloth(lambda a,l,s,y,p:(l&(s<1.12))|(~a&~l&(y<c.hip+.6)),.15,'#2e2822','wool',.9,0,.08);shoes(c,'#17110f',1.9)
     c.cloth(lambda a,l,s,y,p:(a&(s<1.88))|(~a&~l&(y>c.hip-.1)&(y<c.nk+.05)),.19,b,'silk',.62,0,.08,coatc(c,b,'#38464e',.6,.8),torso=True)
     c.skirt(-3.3,b,.7,'silk',.62,.1,.2,9,part=lambda th,y:np.abs(th)>.62+.1*np.clip(c.hip-y,0,6),W='tail',cf=lambda v,k,t,th:np.where((np.abs(np.abs(th)-.72-.1*np.clip(c.hip-v[:,1],0,6))<.07)[:,None],hexc(G),k))
     c.skirt(-1.2,'#38464e',.2,'silk',.6,.03,.1,8,part=lambda th,y:np.abs(th)<.8)

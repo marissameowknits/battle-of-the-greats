@@ -44,6 +44,8 @@ const ROSTER=[
 const WORLDS=[['Egypt','Ancient Egypt',['cleo','rame']],['Africa','Kingdoms of Africa',['nzin','mans','aman']],['Greece','Ancient Greece',['aris','alex']],['Rome','Rome and its rebels',['caes','nero','spar','boud']],['Asia','Asia',['sunt','tomo','wuze']],['Rulers','Rulers and raiders',['joan','napo','blac','eliz','tous','cath','crom']],['Thinkers','Artists and thinkers',['shak','tesl','curi','adal','leon','newt','beet','frid']],['America','America',['wash','linc','tubm','doug','jeff','gran','tedd','ikee']],['Dictators','Dictators',['stal','muss']]];
 const worldOf=id=>WORLDS.findIndex(w=>w[2].includes(id));
 {const o=WORLDS.flatMap(w=>w[2]);ROSTER.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id))}
+/* who guards each world's title */
+const CHAMPIONS={Egypt:'rame',Africa:'aman',Greece:'alex',Rome:'caes',Asia:'wuze',Rulers:'cath',Thinkers:'newt',America:'wash',Dictators:'stal'};
 /* the last rival on the arcade ladder is one of these */
 const BOSSES=['stal','muss','nero','crom'];
 

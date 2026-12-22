@@ -47,7 +47,7 @@ def f(c):
 def f(c):
     c.eyes('#5f8a6a');gr='#2f5a3c';bl='#1f3f66'
     pl=plaid(gr,'#d0a03a',13,4.6)
-    c.cloth(lambda a,l,s,y,p:(l&(s<1.5))|(~a&(y<c.hip+.6)),.13,'#5a3a26','wool',.95,0,.1);c.cloth(lambda a,l,s,y,p:l&(s>1.25),.17,'#4a2c18','leather',.6,0,.07)
+    c.cloth(lambda a,l,s,y,p:(l&(s<1.5))|(~a&~l&(y<c.hip+.6)),.13,'#5a3a26','wool',.95,0,.1);c.cloth(lambda a,l,s,y,p:l&(s>1.25),.17,'#4a2c18','leather',.6,0,.07)
     c.cloth(lambda a,l,s,y,p:(a&(s<.5))|(~a&~l&(y>c.hip-.2)&(y<c.nk-.2)),.13,gr,'wool',.92,0,.09,lambda v,k:np.where(((np.abs(np.sin(v[:,0]*5.4))<.17)|(np.abs(np.sin(v[:,1]*4.6))<.16))[:,None],hexc('#d0a03a'),np.where(((np.sin(v[:,0]*2.7)>0)^(np.sin(v[:,1]*2.3)>0))[:,None],hexc(gr),hexc(gr)*.7)),torso=True)
     c.skirt(-4.6,gr,.6,'wool',.92,.12,.2,13,pl)
     # leather and bronze war belt

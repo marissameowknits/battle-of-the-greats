@@ -157,7 +157,7 @@ def f(c):
 @ch('crom',sex='male',old=.45,muscle=.76,weight=.62,height=.05,det={'nose/nose-width2-incr':.6,'nose/nose-width3-incr':.5,'nose/nose-scale-vert-incr':.4,'head/head-square':.5,'chin/chin-width-incr':.3,'eyes/@eye-bag-incr':.4})
 def f(c):
     c.eyes('#6a7a80');bf='#9a7440'
-    c.cloth(lambda a,l,s,y,p:(l&(s<1.2))|(~a&(y<c.hip+.6)),.2,'#2a2220','wool',.9,0,.1);c.cloth(lambda a,l,s,y,p:l&(s>1.0),.17,'#3a2214','leather',.42,0,.06)
+    c.cloth(lambda a,l,s,y,p:(l&(s<1.2))|(~a&~l&(y<c.hip+.6)),.2,'#2a2220','wool',.9,0,.1);c.cloth(lambda a,l,s,y,p:l&(s>1.0),.17,'#3a2214','leather',.42,0,.06)
     c.cloth(lambda a,l,s,y,p:(a&(s<1.9))|(~a&~l&(y>c.hip-.1)&(y<c.nk+.05)),.13,bf,'leather',.62,0,.06,torso=True);c.skirt(-2.4,bf,.4,'leather',.62,.05,.36,7,part=lambda th,y:np.abs(th)>.1)
     c.cloth(lambda a,l,s,y,p:~a&~l&(y>c.hip+.95)&(y<c.sh+.5),.27,'#2c3036','metal',.34,1,0,torso=True,joint=0);c.strip([[0,c.sh-.1],[0,c.hip+1.1]],.1,.08,'#4a5058','metal',.3,1)
     for s in(-1,1):

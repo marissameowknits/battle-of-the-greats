@@ -3,8 +3,11 @@ from chars import *
 import chars, importlib
 try: import chars2, chars3, chars4, chars5, chars6
 except ImportError: pass
+SOLE=dict(joan=dict(col='#7a828c',mat='metal',rough=.35,metal=1,h=.1,heel=.16,wd=.14),tomo=dict(col='#a8874e',mat='linen',rough=.95,h=.2,heel=.22),sunt=dict(col='#d8d0c0',mat='linen',rough=.9,h=.2,heel=.2),wuze=dict(col='#efe6d4',mat='linen',rough=.9,h=.3,heel=.32),eliz=dict(col='#7a4a2a'),cath=dict(col='#a8322a',heel=.5),mans=dict(col='#4a2a16',heel=.24),caes=dict(col='#3a2214',heel=.22),alex=dict(col='#3a2214',heel=.22),spar=dict(col='#2e1a10',heel=.22),boud=dict(col='#2a1810',heel=.22),nero=dict(col='#3a2214',heel=.2))
 def build(i):
-    d,f=CH[i];c=C(d);c.wo=Out();keep=f(c);c.skin(keep)
+    d,f=CH[i];c=C(d);c.wo=Out();keep=f(c)
+    if i not in('cleo','rame','aris','nzin','aman'):c.soles(**SOLE.get(i,{}))
+    c.skin(keep)
     m=c.o.get();aoS,aoC=ao([c.sk,m]);w=c.wo.get() if c.wo.p else None
     if w:
         n=len(m['v'])

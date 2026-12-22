@@ -3,6 +3,7 @@
 <title>Clash of Centuries</title>
 <meta name="claude:search" content="Home page and playable 3D arcade fighting game starring thirty-nine historical figures in nine worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse seventeen arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3172b"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap">
 <style>
 :root{color-scheme:dark;--red:#b3172b;--deep:#6d0a1e;--ink:#1c0a12;--sun:#ffd02e;--sky:#36c5c0;--w:#fff6e6}
@@ -36,7 +37,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 .play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 </style>
 <header id="hero"><div id="heropic"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture></div>
-<div><h1>Clash of Centuries</h1><p>Thirty-nine figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button></div></div></header>
+<div><h1>Clash of Centuries</h1><p>Thirty-nine figures from history. One champion.</p><div class="hb"><button class="play-b" data-play>Play</button><button class="play-b alt" data-room>Statue room</button><button class="play-b alt" id="inst" hidden>Install</button></div></div></header>
 <style>
 #fighters{background:var(--red)}
 #wj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}#wj a{background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small,#cards h2 small{font:500 17px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0}#cards h2 small{white-space:nowrap;margin-left:6px;font-size:20px}#cards h2{scroll-margin-top:14px;margin-top:8px;font-size:clamp(23px,3vw,32px)}.grp{--e:max(18px,calc(50vw - 600px));margin:0 calc(-1*var(--e)) 22px;padding:4px var(--e) 14px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--e);scrollbar-width:thin;scrollbar-color:var(--deep) transparent}.grp:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
@@ -69,7 +70,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </style>
 <section class="band" id="how"><h2>How to fight</h2><div class="cols">
 <div><h3>Moves</h3><dl><dt>Combo</dt><dd>Punch, then Kick, then Special</dd><dt>Uppercut</dt><dd>Hold down and press Punch</dd><dt>Sweep</dt><dd>Hold down and press Kick. It beats a standing block.</dd><dt>Super</dt><dd>Ready when the lower bar turns pink</dd><dt>Throw</dt><dd>Stand close and press Throw. It beats a block.</dd><dt>Dodge</dt><dd>Hold Block, then tap left or right to slide past anything</dd><dt>Air combo</dt><dd>Kick, then hold down and press Punch, then jump and press Kick</dd><dt>Styles</dt><dd>Each fighter has one of twelve fighting styles, with its own stance, attacks, speed and reach.</dd><dt>Finisher</dt><dd>When “Make history!” appears, land your Special to turn your rival into a statue. It goes on show in your statue room. Do it 3 times for bronze and 5 for gold.</dd></dl></div>
-<div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open, spread across the worlds.</dd><dt>Statues</dt><dd>Turn a rival to stone and the next fighter from that world opens.</dd><dt>Fights</dt><dd>Every locked fighter also has an event of their own, such as winning in the Roman arena.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
+<div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open, spread across the worlds.</dd><dt>Statues</dt><dd>Turn a rival to stone and the next fighter from that world opens.</dd><dt>Fights</dt><dd>Every locked fighter also has an event of their own, such as winning in the Roman arena.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>World title</dt><dd>Beat up to three fighters from one world. The last is its champion, who takes less damage. Win the trophy and open that world’s next fighter.</dd><dt>Daily challenge</dt><dd>One rival and one special rule a day, the same for everyone. Win 3 days in a row to open a fighter.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
 <div><h3>Phone or tablet</h3><dl><dt>Left pad</dt><dd>Move, jump and crouch</dd><dt>Right buttons</dt><dd>Punch, Kick, Throw, Block, Special, Super</dd></dl></div>
 <div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T, Y</dt><dd>Special, Super, Throw</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O, P and I on the same keyboard.</p></div>
 </div></section>
@@ -133,7 +134,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 
 <style>
 #pick{flex:none;padding:10px max(12px,calc(50% - 560px)) 12px;display:grid;gap:8px}
-#wd{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;justify-content:safe center}#wd button{flex:none;font-size:18px;padding:4px 12px;background:var(--deep)}#wd button[aria-pressed=true]{background:var(--sun);color:var(--ink)}#wd small{font-size:15px;font-weight:500;margin-left:3px}
+#wd{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;justify-content:safe center}#wd button{flex:none;font-size:18px;padding:4px 12px;background:var(--deep)}#wd button[aria-pressed=true]{background:var(--sun);color:var(--ink)}.cup{width:19px;height:19px;fill:var(--sun);vertical-align:-3px;margin-right:4px}#wd [aria-pressed=true] .cup{fill:var(--deep)}#wd small{font-size:15px;font-weight:500;margin-left:3px}
 #roster{display:flex;gap:6px;overflow-x:auto;padding:4px;scrollbar-width:none;justify-content:safe center}#roster button{flex:0 0 108px;height:136px;justify-content:flex-start;background:var(--ink)}#roster span{flex:1;display:grid;place-items:center;padding:1px 2px;font-size:15px;line-height:1}#roster svg{display:none}#roster .lock img{filter:grayscale(1) brightness(.3)}#roster .lock svg{display:block;position:absolute;left:50%;top:36%;width:42%;transform:translate(-50%,-50%);fill:var(--w)}#lk{margin:0;text-align:center;font-size:17px;background:var(--ink);border-radius:8px;padding:6px 10px}button:disabled{opacity:.55;cursor:default}
 #roster button{padding:0;min-height:44px;border-radius:6px;overflow:hidden;font-size:16px;position:relative;line-height:1.05;display:flex;flex-direction:column;align-items:center}
 #roster img{display:block;width:100%;height:102px;object-fit:cover;object-position:50% 60%}
@@ -143,7 +144,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #info strong{display:block;font-size:19px}
 #info button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--sun)}
 #info #s1[aria-pressed=true]{border-color:var(--sky)}
-@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:84px;height:106px}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode #stg,#mode #room,#mode #go{grid-column:span 6}#mode #go{font-size:22px}}
+@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:84px;height:106px}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode [data-m]{grid-column:span 4}#mode #stg,#mode #room,#mode #go{grid-column:span 6}#mode #go{font-size:22px}}
 #pad{flex:none;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
 #dir{width:148px;height:148px;flex:none;border-radius:50%;background:var(--deep);border:4px solid var(--ink);position:relative;touch-action:none}
 #dir svg{position:absolute;inset:0;width:100%;height:100%}
@@ -163,7 +164,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 <div id="wd" role="group" aria-label="Worlds"></div><div id="roster"></div>
 <p id="lk" role="status" hidden></p>
 <div id="info"><button id="s0"></button><button id="s1"></button></div>
-<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
+<div class="row" id="mode"><button data-m="arcade">Arcade ladder</button><button data-m="title">World title</button><button data-m="daily">Daily challenge</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
 </section>
 <style>
 #gal{flex:none;padding:12px max(14px,calc(50% - 560px)) 14px;display:grid;gap:8px}
@@ -195,7 +196,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=36;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=37;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
@@ -211,6 +212,9 @@ const eye=new IntersectionObserver(es=>es.forEach(e=>{const m=e.target,src=m.dat
 document.querySelectorAll('#cards .mv').forEach(m=>{m.dataset.mv='img/m_'+m.parentNode.dataset.id+'.webp'+V;eye.observe(m)});
 {const h=$('heropic');h.dataset.mv=matchMedia('(max-aspect-ratio:1/1)').matches?'img/hero-tall.webp'+V:'img/hero.webp'+V;eye.observe(h)}
 const AR=ARENAS;
+/* on your own site the game can be installed like an app, and files already loaded open without waiting */
+if(V&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true});$('inst').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
 $('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg${V}" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
 const go=n=>$('strip').scrollBy({left:n*($('strip').firstChild.offsetWidth+14),behavior:'smooth'});$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('strip').onkeydown=e=>{const n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();go(n)}};
 /* the game itself loads only when someone presses Play */

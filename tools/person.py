@@ -75,7 +75,7 @@ class C:
         q=s.tq[m];near=1+joint*(np.exp(-((s.S-1)/.22)**2)*1.3+np.exp(-((s.S-1.9)/.2)**2))*((s.isarm|s.isleg))
         o=off(s) if callable(off) else off
         o=np.where(s.isarm,np.minimum(o,.10+(np.asarray(o)-.10)*.55),o) if np.max(o)<.3 or callable(off) else o
-        v=s.tv+s.sm*(o+s.folds(s.tv,fold*near*np.where(s.isarm,.8,1)))[:,None] if np.ndim(o) or 1 else 0
+        v=s.tv+s.sm*(o+s.folds(s.tv,fold*near*np.where(s.isarm,.8,np.where(s.isleg,.42,1))))[:,None] if np.ndim(o) or 1 else 0
         c=np.broadcast_to(hexc(col),(len(v),3)).copy()
         if cf:c=cf(v,c)
         c=c*(1+.10*fbm(v*2.2)[:,None])
@@ -88,6 +88,23 @@ class C:
         s.o.add(v2,t,np.clip(c2,0,1),mat,rough,metal,w2,N)
         if torso:s.base(v)
         return v
+    def soles(s,col='#1a120c',mat='leather',rough=.5,metal=0,h=.17,heel=.42,wd=.215):
+        """a sole and a heel under each shoe, shaped from the outline of the foot"""
+        from scipy.spatial import ConvexHull
+        for sd,sg in(('L',1),('R',-1)):
+            p=s.tv[s.isleg&(s.S>1.9)&(s.tv[:,0]*sg>0)];y0=p[:,1].min()-.2;q=p[p[:,1]<p[:,1].min()+.5][:,[0,2]];o=q[ConvexHull(q).vertices];c=o.mean(0)
+            d=np.linalg.norm(np.roll(o,-1,0)-o,axis=1);u=np.concatenate([[0],np.cumsum(d)]);n=72;t=np.linspace(0,u[-1],n,endpoint=False);o2=np.concatenate([o,o[:1]]);O=np.stack([np.interp(t,u,o2[:,i]) for i in(0,1)],1)
+            for _ in range(6):O=.5*O+.25*(np.roll(O,1,0)+np.roll(O,-1,0))
+            T=np.roll(O,-1,0)-np.roll(O,1,0);Nn=np.stack([T[:,1],-T[:,0]],1);Nn/=np.linalg.norm(Nn,axis=1,keepdims=True)
+            if ((O-c)*Nn).sum()<0:Nn=-Nn
+            O=O+Nn*wd;z=(O[:,1]-O[:,1].min())/np.ptp(O[:,1]);top=y0+h+(heel-h)*np.clip((.335-z)/.03,0,1)+.05*np.clip((z-.8)/.2,0,1)
+            lay=[(O-Nn*.05,np.full(n,y0-.05)),(O,np.full(n,y0-.02)),(O+Nn*.012,(y0+top)/2),(O,top),(O-Nn*.03,top+.02),(O-Nn*.16,top+.0)]
+            V=np.concatenate([np.stack([a[:,0],y,a[:,1]],1) for a,y in lay]+[[[c[0],y0-.05,c[1]]]]);F=[]
+            for k in range(len(lay)-1):
+                a=np.arange(n);b=(a+1)%n;F+=[np.stack([k*n+a,k*n+b,(k+1)*n+a],1),np.stack([k*n+b,(k+1)*n+b,(k+1)*n+a],1)]
+            a=np.arange(n);F.append(np.stack([(a+1)%n,a,np.full(n,len(V)-1)],1));F=np.concatenate(F);N=nrm(V,F)
+            if (N[2*n:3*n,[0,2]]*Nn).sum()<0:F=F[:,::-1];N=-N
+            s.o.add(V,F,np.tile(hexc(col),(len(V),1)),mat,rough,metal,rigid('ft'+sd),N)
     def base(s,v):
         f=~(s.isarm[s.tq].mean(1)>.6)&(s.y[s.tq].mean(1)>s.hip-.8);s.torso=trimesh.Trimesh(v,tri(s.tq[f]),process=False);s.tkd=cKDTree(s.tv)
     def near(s,p):return s.tW[s.tkd.query(p)[1]]
