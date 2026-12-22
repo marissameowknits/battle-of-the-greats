@@ -3,6 +3,12 @@ class_name Fighter3 extends Node3D
 const BN := ["pelvis","spine","chest","neck","head","uaR","faR","haR","uaL","faL","haL","thR","shR","ftR","thL","shL","ftL","tail1","tail2","jaw","wep","off","ht","eL","eR"]
 enum {PELVIS,SPINE,CHEST,NECK,HEAD,UAR,FAR_,HAR,UAL,FAL,HAL,THR,SHR,FTR,THL,SHL,FTL,TAIL1,TAIL2,JAW,WEP,OFF,HT,EL,ER}
 const U := 12.4
+const SHAPES := ["blink", "effort", "pain", "smile", "anger", "lift", "oo", "frown"]
+# a mood is how much of each shape
+const MOOD := {
+	calm = [0, 0, 0, .1, .15, 0, 0, 0], glad = [0, 0, 0, 1.15, 0, .45, 0, 0], angry = [0, 0, 0, 0, 1.5, 0, 0, .7], fierce = [0, .32, 0, 0, 1.35, 0, 0, .75],
+	hurt = [.05, .1, 1, 0, 0, 0, 0, .35], dizzy = [.25, 0, .55, 0, 0, .3, .3, .2], shock = [0, 0, 0, 0, 0, 1.6, .5, 0], sad = [.18, 0, .3, 0, 0, 0, 0, 1],
+	sly = [.12, 0, 0, .8, .8, 0, 0, 0], proud = [.12, 0, 0, .45, .35, .2, 0, 0], grim = [.05, 0, 0, 0, .85, 0, 0, .45], brace = [.1, .2, .4, 0, .7, 0, 0, .3]}
 var id := ""
 var cape := false
 var J := {}
@@ -21,9 +27,13 @@ var fk := [2.0, -2.0]
 var sf := 0
 var sx := 0.0
 var gz := [0.0, 0.0]
-var f0 := [0.0, 0.0, 0.0]
+var f0 := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var bc := []
+var bw := []
 var blink := 60.0
 var T := Transform3D()
+var fs := 0.0
+var yaw := 0.0
 static var det: TextureLayered
 static var hair: Texture2D
 
@@ -78,22 +88,23 @@ static func unpack(id_: String) -> Array:
 		return a
 	const CF := (Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	var sm := ArrayMesh.new()
-	for q in ["blink", "effort", "pain"]: sm.add_blend_shape(q)
-	sm.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	for q in SHAPES: sm.add_blend_shape(q)
+	sm.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	var a: Array = surf.call("s")
 	var n: int = raw.sp[3]
 	a[Mesh.ARRAY_TANGENT] = s8f(raw.st, n)
-	var zn := PackedVector3Array()
-	zn.resize(n)
-	var zt := PackedFloat32Array()
-	zt.resize(n * 4)
+	# the skin pictures are drawn upside down compared with how the engine reads them
+	a[Mesh.ARRAY_TEX_UV] = Transform2D(Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)) * (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+	var base: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var bs := []
-	for m in ["smb", "smr", "smp"]:
+	for m in ["smb", "smr", "smp", "sm0", "sm1", "sm2", "sm3", "sm4"]:
 		var q := []
 		q.resize(Mesh.ARRAY_MAX)
-		q[Mesh.ARRAY_VERTEX] = s8v(raw[m][0], raw[m][1], raw[m][2], n, .4)
-		q[Mesh.ARRAY_NORMAL] = zn
-		q[Mesh.ARRAY_TANGENT] = zt
+		var mv: PackedVector3Array = s8v(raw[m][0], raw[m][1], raw[m][2], n, .4)
+		for i in n: mv[i] += base[i]
+		q[Mesh.ARRAY_VERTEX] = mv
+		q[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
+		q[Mesh.ARRAY_TANGENT] = a[Mesh.ARRAY_TANGENT]
 		bs.append(q)
 	sm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, bs, {}, CF)
 	var bm := ArrayMesh.new()
@@ -140,6 +151,8 @@ func setup(id_: String, cape_: bool, ms := []):
 	var inf: Dictionary = sm.get_meta("info")
 	for k in inf.j: J[k] = Vector3(inf.j[k][0], inf.j[k][1], inf.j[k][2])
 	floor_y = inf.floor
+	bc = inf.bc
+	bw = inf.bw
 	for n in BN:
 		R.append(J.get(n, Vector3.ZERO))
 		Q.append(Quaternion.IDENTITY)
@@ -148,7 +161,7 @@ func setup(id_: String, cape_: bool, ms := []):
 	R[TAIL2] = Vector3(0, J.uaR.y - 4.3, -1.3) if cape else Vector3(0, J.thR.y - 2.2, -1)
 	R[HT] = Vector3(0, J.head.y + .3, J.head.z - 1.1)
 	sk = RenderingServer.skeleton_create()
-	RenderingServer.skeleton_allocate_data(sk, 25)
+	RenderingServer.skeleton_allocate_data(sk, 27)
 	for p in ["skin", "cloth", "hair"]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/%s.gdshader" % p)
@@ -161,6 +174,7 @@ func setup(id_: String, cape_: bool, ms := []):
 	for i in 2:
 		mats[i].set_shader_parameter("ro", Vector3(inf.lo[0], inf.lo[1], inf.lo[2]))
 		mats[i].set_shader_parameter("rs", inf.sp)
+	look_param("yr", Vector2(floor_y, J.top.y + 1.2))
 	skin = MeshInstance3D.new()
 	skin.mesh = sm
 	skin.set_surface_override_material(0, mats[0])
@@ -177,19 +191,27 @@ func setup(id_: String, cape_: bool, ms := []):
 func _notification(w):
 	if w == NOTIFICATION_PREDELETE and sk.is_valid(): RenderingServer.free_rid(sk)
 
-func look_param(k: String, v: float):
+func look_param(k: String, v):
 	for m in mats: m.set_shader_parameter(k, v)
 
-func face(e: Array, look: Array):
+# mood: a name from MOOD. mouth: how open while talking, 0 when quiet
+func face(mood: String, look: Array, mouth := 0.0, quick := .22):
+	var e: Array = MOOD[mood]
 	blink -= 1
 	if blink < 0: blink = 70 + randf() * 190
 	var bl := sin((7 - blink) / 7 * PI) if blink < 7 else 0.0
-	for i in 3: f0[i] += (e[i] - f0[i]) * .22
-	skin.set_blend_shape_value(0, clampf(bl * (1 - f0[1] * .7), 0, 1))
-	skin.set_blend_shape_value(1, f0[0])
-	skin.set_blend_shape_value(2, f0[1])
+	for i in 8: f0[i] += (e[i] - f0[i]) * quick
+	var w: Array = f0.duplicate()
+	w[0] = clampf(f0[0] + bl * (1 - f0[2] * .7 - f0[0]), 0, 1)
+	if mouth > 0:
+		w[6] += .75 * maxf(0, sin(blink * .83)) * mouth
+		w[3] *= .75
+		w[5] += .35 * maxf(0, sin(blink * .19))
+	for i in 8: skin.set_blend_shape_value(i, w[i])
+	fw = w
 	gz[0] += (look[0] - gz[0]) * .2
 	gz[1] += (look[1] - gz[1]) * .2
+var fw := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 func spring(vx: float, t: float):
 	var w := [16 + minf(60, maxf(-14, vx * 7)) + 4 * sin(t / 13), minf(50, maxf(-10, vx * 6)) + 7 * sin(t / 9 + 1), 5 * sin(t / 17)]
@@ -308,7 +330,7 @@ func pose(p: Array, o: Dictionary):
 			var sh := th + 1
 			var fo := th + 2
 			var w := W[fo]
-			var tg := w.lerp(Vector3(w.x, (-lo + w.y) + F.lift - h, F.z), k)
+			var tg := w.lerp(Vector3(w.x, (-lo + w.y) + F.lift - h, F.z + fs), k)
 			var a := W[th]
 			var l1 := R[sh].distance_to(R[th])
 			var l2 := R[fo].distance_to(R[sh])
@@ -335,9 +357,18 @@ func pose(p: Array, o: Dictionary):
 		var m := T * Transform3D(Basis(Q[i]), W[i])
 		if i != WEP and i != OFF: m = m * Transform3D(Basis(), -R[i])
 		RenderingServer.skeleton_bone_set_transform(sk, i, m)
+	var hd := T * Transform3D(Basis(Q[HEAD]), W[HEAD] - Q[HEAD] * R[HEAD])
+	for i in 2:
+		if bc.is_empty():
+			RenderingServer.skeleton_bone_set_transform(sk, 25 + i, hd)
+			continue
+		var c := Vector3(bc[i][0], bc[i][1], bc[i][2])
+		var v := Vector3.ZERO
+		for q in 8: v += Vector3(bw[q][0], bw[q][1], bw[q][2]) * fw[q]
+		RenderingServer.skeleton_bone_set_transform(sk, 25 + i, hd * Transform3D(Basis(Vector3.BACK, atan(v.y) * (1 if i == 0 else -1)), c + Vector3(0, v.x, v.z)) * Transform3D(Basis(), -c))
 
 func place(x: float, y: float, f: int):
-	transform = Transform3D(Basis.from_scale(Vector3(f, 1, 1)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO)
+	transform = Transform3D(Basis.from_scale(Vector3(f, 1, 1)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2 - yaw), Vector3.ZERO)
 
 func at(i: int, off := Vector3.ZERO) -> Vector3:
 	return transform * (T * (Q[i] * off + W[i]))

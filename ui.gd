@@ -41,7 +41,7 @@ var stb: Button
 var roomb: Button
 var note := Label.new()
 var hint := Label.new()
-const MODES := [["arcade", "Arcade ladder"], ["title", "World title"], ["daily", "Daily challenge"], ["single", "Single fight"], ["two", "Two players"], ["practice", "Practice"]]
+const MODES := [["adv", "Adventure"], ["arcade", "Arcade ladder"], ["title", "World title"], ["daily", "Daily challenge"], ["single", "Single fight"], ["two", "Two players"], ["practice", "Practice"]]
 const LV := ["Easy", "Normal", "Hard"]
 
 func box(c: Color, r := 10, b := 0, bc := INK, m := 12) -> StyleBoxFlat:
@@ -232,7 +232,9 @@ func build_menu():
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD
 	b2.add_child(note)
 	var go := btn("Fight", func():
-		if not G.loading: G.begin_match(), true)
+		if not G.loading:
+			if G.mode == "adv": G.adv.show_camp()
+			else: G.begin_match(), true)
 	go.custom_minimum_size = Vector2(190, 58)
 	go.add_theme_font_size_override("font_size", 32)
 	b2.add_child(go)
@@ -277,11 +279,13 @@ func redraw():
 		b.text = ("P%d  " % (n + 1) if G.mode == "two" else "") + d.name
 		l.text = "%s\n%s: %s\n%s: %s" % [d.who, d.sp, G.D.desc[d.id][0], d.su, G.D.desc[d.id][1]]
 		if n and not two:
-			b.text = {arcade = "Seven rivals", title = "Three rivals", daily = "Today's rival"}[G.mode]
-			l.text = "Six random rivals, then a dictator." if G.mode == "arcade" else ("Beat %s, then its champion." % W[world][1] if G.mode == "title" else G.roster[G.today().i].name + ". " + G.today().r[1])
+			b.text = {adv = "The Curator", arcade = "Seven rivals", title = "Three rivals", daily = "Today's rival"}[G.mode]
+			l.text = "He turns great people into statues. Walk, fight, talk, and get them back." if G.mode == "adv" else "Six random rivals, then a dictator." if G.mode == "arcade" else ("Beat %s, then its champion." % W[world][1] if G.mode == "title" else G.roster[G.today().i].name + ". " + G.today().r[1])
 		paint(b, two and slot == n)
 	var s := G.streak()
-	note.text = {arcade = "Beat seven rivals to see your ending.", title = "Win the trophy for %s." % W[world][1], daily = ("Won today. " if G.sv.day == G.day_key() else "") + "Streak: %d. Every third day opens a fighter." % s, single = "Tap a name above, then pick a fighter.", two = "Share one keyboard, or use two controllers.", practice = "Your Super bar stays full."}[G.mode]
+	note.text = {adv = G.adv.progress() if G.adv else "", arcade = "Beat seven rivals to see your ending.", title = "Win the trophy for %s." % W[world][1], daily = ("Won today. " if G.sv.day == G.day_key() else "") + "Streak: %d. Every third day opens a fighter." % s, single = "Tap a name above, then pick a fighter.", two = "Share one keyboard, or use two controllers.", practice = "Your Super bar stays full."}[G.mode]
+	var go: Button = menu.find_child("Go", true, false)
+	if go: go.text = "Fight" if G.mode != "adv" else "Play"
 	pad.queue_redraw()
 func card(id: String) -> Control:
 	var d: Dictionary = G.roster[G.ix[id]]
@@ -459,7 +463,7 @@ func pause(on: bool):
 	if not g: pv.add_child(btn("Watch the intro", func():
 		pause(false)
 		intro()))
-	if g: pv.add_child(btn("Leave fight", func():
+	if g: pv.add_child(btn("Leave adventure" if G.mode == "adv" else "Leave fight", func():
 		pause(false)
 		G.menu()))
 	if not OS.has_feature("mobile"): pv.add_child(btn("Quit game", func(): get_tree().quit()))
@@ -485,7 +489,7 @@ func refit(c: Control):
 	if c.anchor_top == c.anchor_bottom and c != cap: c.offset_bottom = c.offset_top
 func show_phase():
 	var s := G.phase == "select"
-	var fight := not G.phase in ["select", "over", "ending", "load", "gallery"]
+	var fight := not G.phase in ["select", "over", "ending", "load", "gallery", "scene", "camp"]
 	if gal: gal.visible = G.phase == "gallery"
 	safe()
 	menu.visible = s
@@ -512,13 +516,13 @@ func say(a: String, b: String, n: int):
 func cc(a: String, n: int):
 	cap.text = "[" + a + "]"
 	refit(cap)
-	var up := 118 if G.phase == "gallery" else 0
+	var up := 118 if G.phase == "gallery" else (int(root.size.y) - 98 if G.adv and (G.adv.talkp.visible or G.adv.card.visible) else 0)
 	cap.offset_top = -62 - up
 	cap.offset_bottom = -18 - up
 	cap.visible = true
 	ct = n
-func toast(id: String, t := ""):
-	tq.append([id, t])
+func toast(id: String, t := "", h := "How to unlock"):
+	tq.append([id, t, h])
 	if tt <= 0: next_toast()
 func next_toast():
 	if tq.is_empty():
@@ -539,12 +543,13 @@ func next_toast():
 		r.custom_minimum_size = Vector2(66, 68)
 		h.add_child(r)
 	var l := lab(Label.new(), fb, 26, WHITE, 0)
-	l.text = "New fighter\n" + G.roster[G.ix[q[0]]].name if q[0] else "How to unlock\n" + q[1]
+	l.text = "New fighter\n" + G.roster[G.ix[q[0]]].name if q[0] else q[2] + "\n" + q[1]
 	h.add_child(l)
 	tst.visible = true
 	refit(tst)
 	tt = 180
 func tick():
+	if cap.visible and G.adv.talkp.visible and cap.offset_bottom > -120: ct = mini(ct, 1)
 	if mt > 0:
 		mt -= 1
 		if mt == 0:
@@ -694,7 +699,8 @@ class Hud extends Control:
 		if G.f.size() < 2: return
 		var m := size.x / 2
 		var L := minf(520, m - 80)
-		for n in 2:
+		var walk := G.phase == "walk"
+		for n in (1 if walk else 2):
 			var f := G.f[n]
 			var s := 1 if n else -1
 			var x0 := m + s * 52
@@ -709,11 +715,20 @@ class Hud extends Control:
 			draw_rect(Rect2(x0 if n else x0 - L * .7 * f.en / 100, 65, L * .7 * f.en / 100, 10), Color("#ff7ad0") if full and G.t % 20 < 14 else ui.SKY)
 			for q in [.25, .5, .75]: draw_rect(Rect2(x0 + s * L * .7 * q - 1, 65, 2, 10), ui.INK)
 			txt(Vector2(x0 + s * L, 106), f.d.name, 32, ui.WHITE, ui.fb, 2 if n else 0)
-			for w in 2:
+			for w in (0 if G.mode == "adv" else 2):
 				var c := Vector2(x0 + s * (L * .78 + w * 28), 70)
 				draw_circle(c, 10, ui.INK)
 				if f.wins > w: draw_circle(c, 7, ui.SUN)
 			if f.combo > 1: txt(Vector2(26 if n == 0 else size.x - 26, 210), "%d hits" % f.combo, 46, ui.SUN, ui.ft, 2 if n else 0)
+		if walk:
+			for k in range(2, 4):
+				var o := G.f[k]
+				if o.st == "gone" or o.y < -200: continue
+				var q := G.cam.unproject_position(G.F3[k].at(4, Vector3(0, 2.6, 0)))
+				draw_rect(Rect2(q.x - 45, q.y - 8, 90, 11), ui.INK)
+				draw_rect(Rect2(q.x - 43, q.y - 6, 86 * maxf(0, o.hp) / 100, 7), Color("#e8dcc0"))
+			if G.adv.go_t > 0 and not G.adv.gate and G.t % 40 < 28: txt(Vector2(size.x - 40, size.y * .45), "Go  >", 54, ui.SUN, ui.ft, 2)
+			return
 		txt(Vector2(m, 62), str(maxi(0, ceili(G.time / 60.0))) if G.mode != "practice" else "∞", 44, ui.WHITE, ui.ft, 1)
 		for n in 2: bubble(G, n)
 		if G.mode == "practice" and G.phase == "fight":

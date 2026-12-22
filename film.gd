@@ -32,6 +32,8 @@ func still_tick(ph: String):
 	# bodies move, rules stay out of it
 	g.t += 1
 	for o in g.f:
+		o.keep()
+		if o.st == "statue": o.turn = minf(1, o.turn + .0085)
 		o.t += 1
 		if o.y < 0 or o.vy < 0:
 			o.vy += .78
@@ -154,6 +156,7 @@ func _ready():
 				g.spark(g.f[1].x, -105, Color("#fff6e6"), 40)
 				g.f[1].flash = 5
 				g.F3[1].look_param("stone", 1)
+				g.f[1].turn = 0.0
 			if g.f[1].flash > 0 and i % 2 == 0: g.f[1].flash -= 1
 			g.render(1)
 			g.arena.tick(0.0)

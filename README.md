@@ -28,3 +28,10 @@ The PC and Android version of [Battle of the Greats](https://marissameowknits.gi
 Use Project, then Export. Windows and Android are already set up. Android also needs the Android SDK, Java and your own signing key, set in Editor Settings.
 
 The human models started from MakeHuman (CC0). The fonts use the SIL Open Font License, in `fonts/LICENSE.txt`.
+
+## Adventure
+
+Adventure mode walks through 18 places in six chapters. You fight the Unfinished, find memory pages, meet the greats, and face the Curator. The story and its dialogue are invented. The facts on the memory pages are real.
+
+- `adv.gd` runs the adventure.
+- `data/adventure.json` holds every place, line, question, choice and ending, so the story can be edited without touching the code. `tools/people/make.py` writes that file.

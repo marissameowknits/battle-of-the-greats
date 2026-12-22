@@ -2,13 +2,18 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2DArray det : filter_linear_mipmap, repeat_enable;
 uniform float stone=0.; uniform float flash=0.; uniform vec3 ro; uniform float rs=1.; varying vec3 rest; varying vec3 rn; varying float code;
+uniform float turn=1.; uniform float dmg=0.; uniform vec2 yr=vec2(-12.,14.);
+float nz3(vec3 q){q+=.9*sin(q.yzx*1.7+vec3(1.3,4.1,.7));q+=.45*sin(q.zxy*3.1+vec3(2.2,.4,5.1));return .5+.25*sin(q.x*1.3+q.y*.7)+.25*sin(q.z*1.9-q.y*1.1);}
+
 void vertex(){rest=ro+CUSTOM0.xyz*rs;rn=CUSTOM1.xyz;code=UV2.x*255./28.;}
 void fragment(){float ao=COLOR.a,L=floor(code+.5);float sc=L>6.5?.5:L>5.5?.62:L>4.5?.8:L>3.5?.3:L>2.5?1.1:2.9;
 	vec3 r=normalize(rn),w=pow(abs(r),vec3(5.));w/=w.x+w.y+w.z;vec3 p=rest*sc;vec3 a=texture(det,vec3(p.zy,L)).rgb,b=texture(det,vec3(p.xz,L)).rgb,c=texture(det,vec3(p.xy,L)).rgb;float d=a.b*w.x+b.b*w.y+c.b*w.z;
 	// weave bump from the height in the picture
-	vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);vec3 N=normalize(NORMAL);float hx=dFdx(d),hy=dFdy(d);vec3 R1=cross(dy,N),R2=cross(N,dx);float D=dot(dx,R1);vec3 g=sign(D)*(hx*R1+hy*R2);float bs=(L>7.5?0.:L>3.5&&L<4.5?.05:L<1.5?.07:.1)*(1.-smoothstep(.05,.25,length(dx)*sc));NORMAL=normalize(abs(D)*N-g*bs);
-	ALBEDO=pow(clamp(COLOR.rgb,0.,1.),vec3(2.2));ROUGHNESS=clamp(UV.x,.03,1.);SPECULAR=L<2.5?.12:.32;METALLIC=clamp(UV.y,0.,1.);bool mt=L>3.5&&L<4.5;
+	vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);vec3 N=normalize(NORMAL);if(dot(N,VIEW)<-.12)N=-N;float hx=dFdx(d),hy=dFdy(d);vec3 R1=cross(dy,N),R2=cross(N,dx);float D=dot(dx,R1);vec3 g=sign(D)*(hx*R1+hy*R2);float bs=(L>7.5?0.:L>3.5&&L<4.5?.05:L<1.5?.07:.1)*(1.-smoothstep(.05,.25,length(dx)*sc));NORMAL=normalize(abs(D)*N-g*bs);
+	ALBEDO=pow(clamp(COLOR.rgb,0.,1.),vec3(2.2))*.86;ROUGHNESS=clamp(UV.x,.03,1.);SPECULAR=L<2.5?.12:.32;METALLIC=clamp(UV.y,0.,1.);bool mt=L>3.5&&L<4.5;
 	if(L<7.5)ALBEDO*=mix(1.,.62+.76*d,mt?.35:.8);ROUGHNESS=clamp(ROUGHNESS+(d-.5)*(mt?.5:-.18),.04,1.);ALBEDO*=mix(.5,1.,smoothstep(.12,.8,ao));
 	if(L<7.5){vec3 q=rest*.55;q+=.7*sin(q.yzx*1.9+vec3(.4,2.,4.));q+=.35*sin(q.zxy*4.1);float wr=.5+.25*sin(q.x*1.7+q.y)+.25*sin(q.z*2.3-q.y*1.4),lu=dot(ALBEDO,vec3(.3,.59,.11));if(!mt){ALBEDO=mix(vec3(lu),ALBEDO,.8)*mix(.8,1.04,wr);ROUGHNESS=clamp(ROUGHNESS+.1*(wr-.4),.04,1.);}else{ALBEDO*=mix(.66,1.,wr);ROUGHNESS=clamp(ROUGHNESS+.22*(1.-wr),.04,1.);}}
+	if(dmg>.01&&L<7.5){float g=nz3(rest*.7+2.),g2=nz3(rest*2.3+5.);float m=smoothstep(1.-dmg*.6,1.12-dmg*.42,g*.7+g2*.38)+.5*dmg*smoothstep(yr.x+7.,yr.x,rest.y);m=clamp(m,0.,1.);ALBEDO=mix(ALBEDO,mix(ALBEDO*.45,vec3(.17,.135,.1),.45),m*.8);ROUGHNESS=mix(ROUGHNESS,.88,m*(mt?.6:.9));if(mt)METALLIC*=1.-.55*m;}
+	if(L<7.5&&!mt){RIM=L>4.5?.35:.22;RIM_TINT=.85;}
 #include "stone.gdshaderinc"
-	AO=clamp(ao,0.,1.);AO_LIGHT_AFFECT=.4;float nv=clamp(dot(NORMAL,VIEW),0.,1.);EMISSION=vec3(1.,.86,.66)*flash*(.25+1.6*pow(1.-nv,2.));}
+	AO=clamp(ao,0.,1.);AO_LIGHT_AFFECT=.4;float nv=clamp(dot(NORMAL,VIEW),0.,1.);EMISSION=ge+vec3(1.,.86,.66)*flash*(.03+1.5*pow(1.-nv,3.));}

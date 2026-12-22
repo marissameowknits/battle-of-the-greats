@@ -31,7 +31,7 @@ var smk := Dots.new("smoke", 400)
 var im := ImmediateMesh.new()
 var live := {}
 var pool := {}
-var tr := [[], []]
+var tr := [[], [], [], [], []]
 func _init():
 	add_child(hot)
 	add_child(smk)
@@ -80,7 +80,7 @@ func update(G, t: float, f3: Array, moved: bool):
 	for v in 3:
 		im.surface_set_color(Color.BLACK)
 		im.surface_add_vertex(Vector3.ZERO)
-	for e in G.ents:
+	for e in G.ents + G.adv.items:
 		if e.delay > 0: continue
 		var k: String = e.k
 		seen[e.id] = 1
@@ -138,7 +138,7 @@ func update(G, t: float, f3: Array, moved: bool):
 				quad(c + d * r * .4 + w, c + d * r * .4 - w, c + d * r, c + d * r, Color(3, 2.4, 1.4, a), Color(1, .6, .2, 0))
 		elif p.r > 12: smk.dot(Vector3(x, y, 1.2), p.r / 4.2 * (1.6 - p.l / 40.0), p.col, minf(.3, p.l / 60.0))
 		else: hot.dot(Vector3(x, y, 1.6), p.r / 5.5, Color(p.col.r * 2.4, p.col.g * 2.4, p.col.b * 2.4), minf(1, p.l / 10.0))
-	for i in 2:
+	for i in mini(G.f.size(), 5):
 		var f = G.f[i]
 		var b: Fighter3 = f3[i]
 		var T: Array = tr[i]

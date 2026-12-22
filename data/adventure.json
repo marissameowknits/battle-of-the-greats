@@ -1,0 +1,1655 @@
+{
+ "ch": [
+  {
+   "name": "The Empty Pedestal",
+   "sub": "A room outside of time wants its exhibits back.",
+   "areas": [
+    {
+     "st": "night",
+     "name": "North Star forest",
+     "who": "doug",
+     "waves": [
+      [
+       "a"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.55,
+     "intro": [
+      {
+       "w": "cura",
+       "t": "Exhibit fourteen. You are supposed to be standing on a pedestal.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "I was dreaming I was stone. Who are you?",
+       "m": "grim"
+      },
+      {
+       "w": "cura",
+       "t": "The Curator. I keep great people safe. Nobody forgets a statue, and a statue never disappoints anyone.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "People aren’t yours to keep.",
+       "m": "angry"
+      },
+      {
+       "w": "cura",
+       "t": "My assistants will put you back. They have no names, so they never complain.",
+       "m": "sly"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Stop there. Half the people in these woods have been made of stone.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "I’m flesh and blood. The Curator is after both of us.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Then show me you know who you’re talking to. Or show me you can fight.",
+       "m": "calm"
+      }
+     ],
+     "ask": [
+      "What did Frederick Douglass name the newspaper he printed in Rochester?",
+      [
+       "The North Star",
+       "The Lantern",
+       "The Free Press"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Enough. You fight like someone who has a place to get to.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "I do. So do you. Come on.",
+       "m": "glad"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "You read. Good. That was the first door I ever opened.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Walk with me. There are more of us.",
+       "m": "calm"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "plain",
+     "name": "Autumn homestead",
+     "who": "linc",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "His assistants are half finished. Look, he didn’t even carve their eyes.",
+       "m": "sad"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Evening. I’d shake your hand, but the last fellow who offered turned to gravel.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "We’re getting people out before he sets them in stone. We could use you.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "I like to know a person first. We can talk, or we can wrestle. I’m good at both.",
+       "m": "glad"
+      }
+     ],
+     "ask": [
+      "Which hall of fame honors Abraham Lincoln?",
+      [
+       "Baseball",
+       "Wrestling",
+       "Bowling"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Well, that’s one I’ll be telling differently later.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Tell it on the way.",
+       "m": "sly"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "That’s the one. Most folks only bring up the hat.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Bring the hat too.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "hall",
+     "name": "Great hall",
+     "who": "wash",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.35,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Every chair in here is empty. He took a whole room of people.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "I led an army and a country. I won’t be led through a door by a stranger.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "You also held people who wanted to walk out of a door. You know which side of it I’m on.",
+       "m": "angry"
+      },
+      {
+       "w": "them",
+       "t": "I do. I have had a long time in stone to think about it.",
+       "m": "sad"
+      }
+     ],
+     "ask": [
+      "What did George Washington do twice that few leaders ever do once?",
+      [
+       "He gave up power",
+       "He lost an election",
+       "He burned a city"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "I yield. You lead, and I’ll follow.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "Following is a start.",
+       "m": "calm"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "Yes. Let me give up this fight too, and follow for once.",
+       "m": "calm"
+      },
+      {
+       "w": "me",
+       "t": "Following is a start.",
+       "m": "calm"
+      }
+     ],
+     "choice": null,
+     "cameo": "late",
+     "end": [
+      {
+       "w": "cura",
+       "t": "Three pedestals empty in one evening. Do you know what happens to people nobody keeps?",
+       "m": "angry"
+      },
+      {
+       "w": "me",
+       "t": "They live.",
+       "m": "proud"
+      },
+      {
+       "w": "cura",
+       "t": "They are forgotten. I have seen it done. You will thank me.",
+       "m": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sand and Gold",
+   "sub": "The keys lead south, to queens and a king who gave too much away.",
+   "areas": [
+    {
+     "st": "nile",
+     "name": "Temple on the Nile",
+     "who": "cleo",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "b"
+      ]
+     ],
+     "page": 0.5,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The river is moving, but the birds over it are stone.",
+       "m": "shock"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "You are standing on my shadow. Move, or kneel.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "I don’t kneel. I’m here to get you out.",
+       "m": "calm"
+      },
+      {
+       "w": "me",
+       "t": "Cleopatra. You look well for someone I last saw rolled in a carpet.",
+       "m": "sly",
+       "by": "caes"
+      },
+      {
+       "w": "them",
+       "t": "Everyone says they came to save me. Prove you know me from the paintings.",
+       "m": "sly"
+      }
+     ],
+     "ask": [
+      "Which was closer in time to Cleopatra’s own life?",
+      [
+       "Building the Great Pyramid",
+       "The Moon landing",
+       "They were equally far"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "You will tell people it was close.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "It was close.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Then we understand each other.",
+       "m": "sly"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "So you can count. My last three advisers could not.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Can you fight as well as you insult?",
+       "m": "sly"
+      },
+      {
+       "w": "them",
+       "t": "Better.",
+       "m": "proud"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "mali",
+     "name": "Timbuktu market",
+     "who": "mans",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "a",
+       "a"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.45,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The market is full of goods and there’s nobody to sell them.",
+       "m": "sad"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Welcome. Please, take some gold. Everyone does.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "I don’t want your gold. I want you off his list.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Nobody has ever said no to me before. Sit. Or fight. I am curious now.",
+       "m": "shock"
+      }
+     ],
+     "ask": [
+      "What happened after Mansa Musa handed out gold in Cairo?",
+      [
+       "The city ran out of bread",
+       "The price of gold fell for years",
+       "He asked for it back"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Gold never hit me that hard.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Get up. You’re worth more standing.",
+       "m": "glad"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "It is true. I broke a whole city by being kind to it. I am more careful now.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "Be a little careless with the Curator.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "court",
+     "name": "Court of Ndongo",
+     "who": "nzin",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "One chair, and it’s only for guests they respect.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "There is no chair for you. I have been on the other side of that insult.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "Then we can both stand.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Good answer. Now a harder one, or a harder fight.",
+       "m": "sly"
+      }
+     ],
+     "ask": [
+      "How did Nzinga meet the governor eye to eye when he offered her only a mat?",
+      [
+       "She stood the whole time",
+       "She sat on an attendant who knelt for her",
+       "She took his chair"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "You did not look down at me when I fell. I noticed.",
+       "m": "calm"
+      },
+      {
+       "w": "me",
+       "t": "Up you get. We’re leaving.",
+       "m": "calm"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "He never offered me a mat again.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "Walk with us. No mats.",
+       "m": "glad"
+      }
+     ],
+     "choice": null,
+     "cameo": "end",
+     "end": [
+      {
+       "w": "cura",
+       "t": "Look at my hand. It started with one finger.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "You’re turning to stone too.",
+       "m": "shock"
+      },
+      {
+       "w": "cura",
+       "t": "A sculptor puts himself into his work. It’s a fair price, if somebody remembers it.",
+       "m": "proud"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rome Burns",
+   "sub": "Not everyone on a pedestal deserves to walk off it.",
+   "areas": [
+    {
+     "st": "temple",
+     "name": "Greek temple",
+     "who": "aris",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.5,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Somebody has been taking notes on the statues. Careful ones.",
+       "m": "calm"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Don’t move. You blink more often than the last visitor. Fascinating.",
+       "m": "shock"
+      },
+      {
+       "w": "me",
+       "t": "I’m alive. That’s why.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "You haven’t changed. You used to time how long I could sit still.",
+       "m": "glad",
+       "by": "alex"
+      },
+      {
+       "w": "them",
+       "t": "A claim needs evidence. Answer a question, or give me something to observe.",
+       "m": "calm"
+      }
+     ],
+     "ask": [
+      "Whom did Aristotle teach as a teenager?",
+      [
+       "Julius Caesar",
+       "Alexander the Great",
+       "Cleopatra"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Conclusion: you are stronger than you look. I would like to repeat the experiment. Not today.",
+       "m": "hurt"
+      },
+      {
+       "w": "me",
+       "t": "Write it down on the way.",
+       "m": "glad"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "Correct. He was a loud student. He did not keep quiet kingdoms either.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "Come and take notes on the Curator.",
+       "m": "calm"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "moor",
+     "name": "Standing stones",
+     "who": "boud",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "a"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.45,
+     "intro": [
+      {
+       "w": "me",
+       "t": "These stones were here before him. They almost look patient.",
+       "m": "calm"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Are you Roman?",
+       "m": "angry"
+      },
+      {
+       "w": "me",
+       "t": "No.",
+       "m": "calm"
+      },
+      {
+       "w": "me",
+       "t": "I am. I won’t pretend otherwise.",
+       "m": "grim",
+       "by": "caes"
+      },
+      {
+       "w": "them",
+       "t": "I have burned three towns that gave me the wrong answer. Try another question.",
+       "m": "sly"
+      }
+     ],
+     "ask": [
+      "Which city did Boudica’s army burn?",
+      [
+       "Rome",
+       "London",
+       "Paris"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Good arm. You would have done well on my chariot.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "You can drive. I know where we’re going.",
+       "m": "sly"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "And Colchester. And St Albans. I was having a bad year.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "There’s one more place I’d like you to see.",
+       "m": "glad"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "arena",
+     "name": "Roman arena",
+     "who": "nero",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The crowd is cheering. Are they real, or did he carve them too?",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "You’re late. I have been singing for an hour and only the statues clapped.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "Nero. I read what you did to your own mother.",
+       "m": "angry"
+      },
+      {
+       "w": "them",
+       "t": "Everyone’s a critic. Let’s give them a show.",
+       "m": "sly"
+      }
+     ],
+     "ask": null,
+     "win": [
+      {
+       "w": "them",
+       "t": "You can’t leave me here. I’m an artist. Artists get forgiven.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "That isn’t what they get forgiven for.",
+       "m": "grim"
+      }
+     ],
+     "right": [],
+     "choice": {
+      "q": "The gold is climbing Nero’s legs. You have a key that would stop it.",
+      "free": [
+       {
+        "w": "me",
+        "t": "Nobody belongs on his shelf. Not even you.",
+        "m": "grim"
+       },
+       {
+        "w": "them",
+        "t": "I shall write a song about this. You will hate it.",
+        "m": "glad"
+       }
+      ],
+      "leave": [
+       {
+        "w": "me",
+        "t": "No. Rome has heard enough from you.",
+        "m": "angry"
+       },
+       {
+        "w": "them",
+        "t": "Wait. Wait! I had one more verse.",
+        "m": "shock"
+       }
+      ]
+     },
+     "cameo": null
+    }
+   ]
+  },
+  {
+   "name": "Blades and Brushes",
+   "sub": "A general, a warrior and a painter who already knew about pain.",
+   "areas": [
+    {
+     "st": "karst",
+     "name": "Misty mountains",
+     "who": "sunt",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "b"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.5,
+     "intro": [
+      {
+       "w": "me",
+       "t": "They’re waiting on the bridge. They know the road we’re taking.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "You came by the road I expected, at the hour I expected.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "You could have warned us about the bridge.",
+       "m": "angry"
+      },
+      {
+       "w": "them",
+       "t": "You learned more this way. Now I will learn about you.",
+       "m": "calm"
+      }
+     ],
+     "ask": [
+      "What do historians still debate about Sun Tzu?",
+      [
+       "Whether he was one person at all",
+       "Whether he could ride",
+       "Whether he was a king"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "I have lost. Good. Now they will underestimate us.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "Did you plan that?",
+       "m": "shock"
+      },
+      {
+       "w": "them",
+       "t": "You will never know.",
+       "m": "proud"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "I read that too. I found it very restful. Nobody can defeat a man who may not exist.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "You exist enough to help.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "bloom",
+     "name": "Cherry blossom shrine",
+     "who": "tomo",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.45,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The petals stop in the air when they get near her.",
+       "m": "shock"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Draw, or leave. I have one good fight left and I am choosing who gets it.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "Give it to the Curator.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "First I see whether you are worth standing next to.",
+       "m": "calm"
+      }
+     ],
+     "ask": [
+      "What does The Tale of the Heike say Tomoe was worth?",
+      [
+       "A thousand warriors",
+       "A castle",
+       "Her weight in gold"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "You did not stop when you were tired. That is the whole secret.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "Then neither of us is stopping.",
+       "m": "glad"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "A poet wrote that. I only fought the ones in front of me.",
+       "m": "calm"
+      },
+      {
+       "w": "me",
+       "t": "There are plenty in front of us.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "patio",
+     "name": "Blue courtyard",
+     "who": "frid",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Color. I’d almost forgotten what he takes out of a place.",
+       "m": "glad"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "He offered me a body that would never hurt again. Marble. Can you imagine?",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "Did you think about it?",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "For one minute. Then I asked how I would hold a brush.",
+       "m": "sly"
+      }
+     ],
+     "ask": [
+      "How did Frida Kahlo get to her own show in 1953?",
+      [
+       "By ambulance",
+       "By train",
+       "She sent a painting instead"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Ay. You hit like a bus. I would know.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "Can you stand?",
+       "m": "sad"
+      },
+      {
+       "w": "them",
+       "t": "I always do.",
+       "m": "proud"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "And I had a better time than anyone there.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Come paint over his walls.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": "end",
+     "end": [
+      {
+       "w": "cura",
+       "t": "She said no to me. I offered her forever, and she said no.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "What was your name, before you were the Curator?",
+       "m": "calm"
+      },
+      {
+       "w": "cura",
+       "t": "I carved a hundred faces for other people’s tombs. Not one of them had room for my name.",
+       "m": "sad"
+      },
+      {
+       "w": "cura",
+       "t": "So stop asking.",
+       "m": "angry"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Storm and Iron",
+   "sub": "A pirate, an emperor and the coldest man in the collection.",
+   "areas": [
+    {
+     "st": "ship",
+     "name": "Pirate deck",
+     "who": "blac",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.5,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The sails are full and the ship isn’t moving.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Two rules on my ship. Don’t touch the rum, and don’t be a statue.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "I can keep both.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Then we’ll see if you scare easy.",
+       "m": "fierce"
+      }
+     ],
+     "ask": [
+      "What did Blackbeard tuck under his hat to look scarier?",
+      [
+       "Knives",
+       "Burning fuses",
+       "A live crab"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "I’ve been hit by cannons with better manners.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Point this thing at the castle.",
+       "m": "grim"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "Ha! Itched like the devil, too. Nobody writes that down.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "I’ll make sure somebody does.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "castle",
+     "name": "Castle courtyard",
+     "who": "napo",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Two rows of guards, all facing the same way. Someone here likes order.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "You have beaten sculptures. I had Europe.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "You had it. Then you had an island.",
+       "m": "sly"
+      },
+      {
+       "w": "them",
+       "t": "Two islands. Be accurate. En garde.",
+       "m": "angry"
+      }
+     ],
+     "ask": null,
+     "win": [
+      {
+       "w": "them",
+       "t": "The Curator promised me a taller statue.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "He promises everyone something.",
+       "m": "grim"
+      },
+      {
+       "w": "me",
+       "t": "You sent an army to put my people back in chains.",
+       "m": "angry",
+       "by": "tous"
+      }
+     ],
+     "right": [],
+     "choice": {
+      "q": "Napoleon’s boots are already marble. He won’t ask for help. He is waiting to see if you’ll offer it.",
+      "free": [
+       {
+        "w": "me",
+        "t": "Give me your hand before I change my mind.",
+        "m": "grim"
+       },
+       {
+        "w": "them",
+        "t": "I accept. Do not call it a rescue.",
+        "m": "proud"
+       }
+      ],
+      "leave": [
+       {
+        "w": "me",
+        "t": "You wanted to be a monument. Here you are.",
+        "m": "calm"
+       },
+       {
+        "w": "them",
+        "t": "Then face me toward the sea.",
+        "m": "sad"
+       }
+      ]
+     },
+     "cameo": null
+    },
+    {
+     "st": "snow",
+     "name": "Winter camp",
+     "who": "stal",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.35,
+     "intro": [
+      {
+       "w": "me",
+       "t": "There are names scratched into this fence. Hundreds of them.",
+       "m": "sad"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Everyone here is very quiet. I arranged it.",
+       "m": "proud"
+      },
+      {
+       "w": "me",
+       "t": "The fence remembers them, even if you don’t.",
+       "m": "angry"
+      },
+      {
+       "w": "them",
+       "t": "You will be quiet also.",
+       "m": "grim"
+      }
+     ],
+     "ask": null,
+     "win": [
+      {
+       "w": "them",
+       "t": "The stone is a promotion. Statues of me were always very large.",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "They pulled those down.",
+       "m": "grim"
+      }
+     ],
+     "right": [],
+     "choice": {
+      "q": "Stalin is half stone. Everyone you have freed is standing behind you. Nobody says a word.",
+      "free": [
+       {
+        "w": "me",
+        "t": "I’m not going to be the one who decides who gets to be a person.",
+        "m": "sad"
+       },
+       {
+        "w": "them",
+        "t": "That is a weakness.",
+        "m": "sly"
+       },
+       {
+        "w": "me",
+        "t": "No. It’s the difference between us.",
+        "m": "angry"
+       }
+      ],
+      "leave": [
+       {
+        "w": "me",
+        "t": "For every name on the fence.",
+        "m": "angry"
+       },
+       {
+        "w": "them",
+        "t": "You will do my work better than I did.",
+        "m": "sly"
+       }
+      ]
+     },
+     "cameo": "end",
+     "end": [
+      {
+       "w": "cura",
+       "t": "So you do choose. This one walks, that one stands. How does it feel, holding the keys?",
+       "m": "sly"
+      },
+      {
+       "w": "me",
+       "t": "Heavy.",
+       "m": "grim"
+      },
+      {
+       "w": "cura",
+       "t": "Yes. Come to the museum. I’ll show you where they hang.",
+       "m": "sad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The Last Exhibit",
+   "sub": "Thirty-nine pedestals, and one nobody ever carved.",
+   "areas": [
+    {
+     "st": "stage",
+     "name": "Candlelit theater",
+     "who": "shak",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.5,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Every seat is taken. Every face is blank.",
+       "m": "grim"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "At last, somebody who moves! Sit. No, stand. No, enter again, and louder.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "We’re about to finish this. We could use someone good with endings.",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "Endings I can do. Convince me yours is a comedy.",
+       "m": "sly"
+      }
+     ],
+     "ask": [
+      "What does Shakespeare’s gravestone carry?",
+      [
+       "A joke",
+       "A curse on anyone who moves his bones",
+       "A list of his plays"
+      ],
+      1
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Slain! Well, bruised. The critics will say I peaked in the second act.",
+       "m": "hurt"
+      },
+      {
+       "w": "me",
+       "t": "The third act is at the museum.",
+       "m": "sly"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "And it worked! Until this Curator fellow, who clearly doesn’t read.",
+       "m": "angry"
+      },
+      {
+       "w": "me",
+       "t": "Come tell him yourself.",
+       "m": "sly"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "lab",
+     "name": "Tesla’s laboratory",
+     "who": "tesl",
+     "waves": [
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ]
+     ],
+     "page": 0.4,
+     "intro": [
+      {
+       "w": "me",
+       "t": "The lights still work. He couldn’t turn those to stone.",
+       "m": "glad"
+      }
+     ],
+     "meet": [
+      {
+       "w": "them",
+       "t": "Do not touch that. Or that. That one you may touch once.",
+       "m": "shock"
+      },
+      {
+       "w": "me",
+       "t": "The museum door is locked. Can you open it?",
+       "m": "calm"
+      },
+      {
+       "w": "them",
+       "t": "With lightning, yes. But first I must know you will not sell it afterward.",
+       "m": "grim"
+      }
+     ],
+     "ask": [
+      "What did Tesla steer by radio in front of a crowd in 1898?",
+      [
+       "A small boat",
+       "A balloon",
+       "A carriage"
+      ],
+      0
+     ],
+     "win": [
+      {
+       "w": "them",
+       "t": "Interesting. You conduct pain very well.",
+       "m": "hurt"
+      },
+      {
+       "w": "me",
+       "t": "Open the door, Mr. Tesla.",
+       "m": "grim"
+      }
+     ],
+     "right": [
+      {
+       "w": "them",
+       "t": "They thought there was a trained monkey inside. There was not. I checked.",
+       "m": "glad"
+      },
+      {
+       "w": "me",
+       "t": "Open the door, Mr. Tesla.",
+       "m": "grim"
+      }
+     ],
+     "choice": null,
+     "cameo": null
+    },
+    {
+     "st": "museum",
+     "name": "The museum",
+     "who": "cura",
+     "waves": [
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ],
+      [
+       "a",
+       "b"
+      ],
+      [
+       "b",
+       "a"
+      ]
+     ],
+     "page": 0.3,
+     "intro": [
+      {
+       "w": "me",
+       "t": "Every pedestal has a name on it. All except the last one.",
+       "m": "calm"
+      }
+     ],
+     "meet": [
+      {
+       "w": "cura",
+       "t": "That one is mine. I never finished it. Who would come to look?",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "You could have asked us your name instead of taking ours.",
+       "m": "calm"
+      },
+      {
+       "w": "cura",
+       "t": "And when you die? When the books burn and the children stop learning you? Stone stays.",
+       "m": "angry"
+      },
+      {
+       "w": "me",
+       "t": "Then somebody tells it again. That’s how we got here.",
+       "m": "proud"
+      },
+      {
+       "w": "cura",
+       "t": "Then I will keep you by force.",
+       "m": "fierce"
+      }
+     ],
+     "ask": null,
+     "win": [
+      {
+       "w": "cura",
+       "t": "It’s in my chest now. The stone. It’s very quiet in there.",
+       "m": "sad"
+      },
+      {
+       "w": "me",
+       "t": "Tell me your name.",
+       "m": "calm"
+      }
+     ],
+     "right": [],
+     "choice": {
+      "q": "The keys are in your hand. The Curator is almost marble.",
+      "ask": [
+       "Free him",
+       "Let him turn to stone"
+      ],
+      "free": [
+       {
+        "w": "cura",
+        "t": "Anton. I was Anton. I carved hands better than anyone in my city.",
+        "m": "sad"
+       },
+       {
+        "w": "me",
+        "t": "Anton. Say it again on the way out, so all of us know it.",
+        "m": "glad"
+       }
+      ],
+      "leave": [
+       {
+        "w": "me",
+        "t": "You’ll have your statue. We’ll put a name on it if anyone ever finds one.",
+        "m": "grim"
+       },
+       {
+        "w": "cura",
+        "t": "It was... it was...",
+        "m": "sad"
+       }
+      ]
+     },
+     "cameo": null
+    }
+   ]
+  }
+ ],
+ "end": {
+  "free0": "You open every door in the museum and walk out with everyone who wanted to leave. Three pedestals stay full. You tell yourself that was different. Anton carries the keys to the river and drops them in, one at a time. He keeps one, for those three, and he asks you to be the one to hold it.",
+  "free1": "The doors open and nearly everyone walks out. You kept some in stone and let some go, and nobody agrees about which ones. They are still arguing about it when the sun comes up. Anton listens to all of it and carves nothing. He says it is the best thing he has ever heard.",
+  "free3": "Everyone walks out. All of them, even the ones you wish had stayed. The others keep a close eye on those three, and Boudica walks right behind them. Anton leaves the last pedestal empty. He signs his name on it, very small, and closes the door behind him.",
+  "leave0": "The museum is quiet. You lock the door behind you, with three tyrants and the Curator inside. The keys are heavy in your pocket. Halfway home you notice that one of your fingers has gone cold, and a little bit white.",
+  "leave1": "You leave the Curator on the last pedestal. Some of the worst people in history walk out past him, and some don’t, because you picked. Nobody ever learns his name. You look for it in every book for years, and you find a hundred beautiful faces with no signature.",
+  "leave3": "You let everyone go but him. The tyrants walk free and the sculptor stands in stone, and it bothers you more every day. One morning you go back with a chisel and a candle. You start with his hands, because he said those were his best work. Then you wait."
+ },
+ "tyr": [
+  "nero",
+  "napo",
+  "stal"
+ ],
+ "start": "tubm"
+}

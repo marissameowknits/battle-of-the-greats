@@ -8,14 +8,14 @@ func _ready():
 	while g.f.size() < 2 or g.loading: await get_tree().process_frame
 	g.set_process(false)
 	var st := 0
-	var n := 39
+	var n := 40
 	var specials := {}
 	for i in n:
 		g.mode = "single"
 		g.auto = "1"
 		g.lvl = 2
 		g.pick = [i, (i + 7) % n]
-		g.spot = g.D.arenas[i % 17][0]
+		g.spot = g.D.arenas[i % 18][0]
 		g.begin_match()
 		await get_tree().process_frame
 		while g.loading or g.phase == "load": await get_tree().process_frame

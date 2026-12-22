@@ -38,10 +38,10 @@ func _ready():
 	g.win = g.f[0]
 	g.finish()
 	await snap("over")
-	g.sv.own = {caes = 1, joan = 3, napo = 5, blac = 2, nzin = 1, wuze = 5}
+	g.sv.own = {caes = 1, joan = 3, napo = 5, blac = 2, nzin = 1, wuze = 5, cura = 1}
 	g.sv.by = {caes = "cleo"}
 	g.ui.over.visible = false
-	for q in ["wuze"]:
+	for q in ["wuze", "cura"]:
 		await g.enter_room(g.ix[q])
 		for i in 90:
 			await get_tree().process_frame

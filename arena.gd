@@ -21,20 +21,22 @@ func _init():
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
-	env.glow_intensity = .5
-	env.glow_bloom = .04
-	env.glow_hdr_threshold = 1.1
+	env.glow_intensity = .55
+	env.glow_bloom = .02
+	env.glow_hdr_threshold = 1.15
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.02
+	env.adjustment_saturation = 1.06
+	env.adjustment_contrast = 1.04
 	key.shadow_enabled = true
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 190
 	key.shadow_bias = .06
 	key.shadow_normal_bias = 1.2
-	key.shadow_blur = 1.2
+	key.shadow_blur = 1.5 if hq else 1.1
+	key.light_angular_distance = 1.2 if hq else 0.0
 	fxl.omni_range = 70
 	fxl.omni_attenuation = 1.0
 	fxl.light_energy = 0
@@ -58,7 +60,7 @@ func open(i: String):
 	m.set_shader_parameter("rc", lin.call(s.rim[0]))
 	var sky := Sky.new()
 	sky.sky_material = m
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.radiance_size = Sky.RADIANCE_SIZE_256 if hq else Sky.RADIANCE_SIZE_128
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	env.sky = sky
 	env.ambient_light_energy = .8
@@ -73,6 +75,9 @@ func open(i: String):
 	env.ssao_radius = 3.0
 	env.ssao_intensity = 2.2
 	env.ssao_light_affect = .15
+	env.ssil_enabled = env.ssao_enabled
+	env.ssil_radius = 6.0
+	env.ssil_intensity = .8
 	# lights arrive in three.js units, where a surface shows light divided by pi
 	key.light_color = Color(s.key[0])
 	key.light_energy = s.key[1] / PI

@@ -57,6 +57,15 @@ class FS:
 	var vd := 0.0
 	var pk := 1.0
 	var air := false
+	var turn := 1.0
+	var mood := ""
+	var df := 1.0
+	var dm := 0.0
+	var hs := {}
+	var wait := 0
+	var bnc := false
+	var P0 := []
+	func keep(): P0 = [x, y, pose.duplicate(), rot, lz, dip]
 var D: Dictionary
 var P: Dictionary
 var blade: Array
@@ -102,8 +111,12 @@ var acc := 0.0
 var packs := {}
 var inp := [{}, {}]
 var fresh := []
-var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}}
+var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}}
 var auto := ""
+var adv
+# how far left and right people can walk
+var B0 := 45.0
+var B1 := 1255.0
 const RULES := [["noblock", "No blocking"], ["nospecial", "No Specials and no Supers"], ["half", "You start every round with half your health"], ["sudden", "Sudden death. Both of you start with a quarter of your health"], ["super", "Your rival starts with a full Super bar"], ["quick", "Rounds last 20 seconds"], ["tough", "Your rival is a champion and takes less damage"]]
 
 func _ready():
@@ -112,6 +125,7 @@ func _ready():
 	blade = D.blade
 	roster = D.roster
 	for i in roster.size(): ix[roster[i].id] = i
+	for i in D.extra.size(): ix[D.extra[i].id] = roster.size() + i
 	load_save()
 	var phone := OS.has_feature("mobile")
 	Arena.hq = (sv.gfx == "high") or (sv.gfx == "auto" and not phone)
@@ -128,7 +142,11 @@ func _ready():
 	ui = load("res://ui.gd").new()
 	ui.G = self
 	add_child(ui)
+	adv = load("res://adv.gd").new()
+	adv.G = self
+	add_child(adv)
 	pick = [ix.cleo, ix.caes]
+	if int(sv.adv.get("runs", 0)) == 0: mode = "adv"
 	menu()
 	if not sv.intro: ui.intro()
 
@@ -156,7 +174,10 @@ func next_in(id: String):
 		if not is_open(x):
 			unlock([x])
 			return
-func human() -> bool: return mode in ["single", "arcade", "title", "daily"]
+func who(i: int) -> Dictionary: return roster[i] if i < roster.size() else D.extra[i - roster.size()]
+func live() -> bool: return phase == "fight" or phase == "walk"
+func foe_of(o: FS) -> FS: return (adv.tgt if o.n == 0 and phase == "walk" else f[1 if o.n == 0 else 0])
+func human() -> bool: return mode in ["single", "arcade", "title", "daily", "adv"]
 func climb() -> bool: return mode in ["arcade", "title"]
 func top_rung() -> bool: return rung >= ladder.size() - 1
 func day_key(o := 0) -> String:
@@ -176,7 +197,11 @@ func need(ids: Array, st: String) -> void:
 	l.append("res://stages/%s.scn" % st)
 	for p in l: ResourceLoader.load_threaded_request(p, "", true)
 	var jobs := []
-	for i in 2:
+	while F3.size() > ids.size():
+		var b = F3.pop_back()
+		if b: b.queue_free()
+	while F3.size() < ids.size(): F3.append(null)
+	for i in ids.size():
 		if F3[i] == null or F3[i].id != ids[i]:
 			if not packs.has(ids[i]):
 				packs[ids[i]] = null
@@ -203,7 +228,8 @@ func need(ids: Array, st: String) -> void:
 	var keep := []
 	for p in l: keep.append(ResourceLoader.load_threaded_get(p))
 	arena.open(st)
-	for i in 2:
+	if st == "museum": arena.scene.position = Vector3(-150, 0, -13)
+	for i in ids.size():
 		if F3[i] == null or F3[i].id != ids[i]:
 			if F3[i]: F3[i].queue_free()
 			var b := Fighter3.new()
@@ -211,15 +237,18 @@ func need(ids: Array, st: String) -> void:
 			b.setup(ids[i], D.cape.has(ids[i]), packs[ids[i]])
 			F3[i] = b
 		F3[i].look_param("stone", 0)
+		F3[i].look_param("turn", 1.0)
+		F3[i].look_param("dmg", 0.0)
+		F3[i].visible = true
 		F3[i].look_param("flash", 0)
-	for k in packs.keys(): if not k in ids and packs.size() > 4: packs.erase(k)
+	for k in packs.keys(): if not k in ids and packs.size() > 5: packs.erase(k)
 	ui.load_bar(-1.0)
 	loading = false
 	acc = 0
 
 func mk(i: int, n: int) -> FS:
 	var q := FS.new()
-	q.d = roster[i]
+	q.d = who(i)
 	q.kit = D.kits[q.d.id]
 	q.i = i
 	q.n = n
@@ -228,10 +257,14 @@ func mk(i: int, n: int) -> FS:
 	q.pose = q.kit.idle.duplicate()
 	q.pv.resize(13)
 	q.pv.fill(0.0)
+	q.keep()
 	return q
 
 func menu():
 	leave_room()
+	adv.close()
+	B0 = 45.0
+	B1 = 1255.0
 	phase = "select"
 	paused = false
 	dark = 0
@@ -327,7 +360,9 @@ func begin_round():
 		q.pose = o.pose
 		q.I = {} if n and mode != "two" else inp[n]
 		f[n] = q
-	for b in F3: b.look_param("stone", 0)
+	for b in F3:
+		b.look_param("stone", 0)
+		b.look_param("turn", 1.0)
 	ents = []
 	fx = []
 	phase = "intro"
@@ -379,6 +414,7 @@ func flow():
 				cc("bell rings, crowd cheers" if stage in Snd.HAS else "bell rings")
 			if pt > z + 85: phase = "fight"
 		"fight":
+			if mode == "adv": adv.duel_tick()
 			if mode == "practice":
 				a.en = 100
 				if b.st == "idle" and b.hp < 100: b.hp = minf(100, b.hp + 1)
@@ -401,6 +437,10 @@ func flow():
 				say("Time up", w.d.name + " takes the round", 90)
 				end_round(w)
 		"ko":
+			if mode == "adv":
+				if pt == 60 and win.st in FREE: set_(win, "win")
+				if pt > 120: adv.duel_over(win.n == 0)
+				return
 			var w := win
 			var l := f[1 - w.n]
 			if final == 1:
@@ -503,7 +543,7 @@ func set_(o: FS, s: String):
 	o.st = s
 	o.t = 0
 func body(o: FS):
-	if o.st in ["held", "down", "up", "statue"] or o.st == "dodge" and o.t < 17: return null
+	if o.st in ["held", "down", "up", "statue", "gone"] or o.st == "dodge" and o.t < 17: return null
 	var h := 106.0 if o.st == "crouch" or o.st == "block" and o.low or o.st == "atk" and o.mv.get("low") else 172.0
 	return [o.x - 25, o.y - h, o.x + 25, o.y]
 func hitbox(a, b) -> bool: return a != null and b != null and a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
@@ -525,7 +565,8 @@ func talk(o: FS, n := 95, must := true):
 	o.quote = q[k]
 	o.said = n
 	last_talk = t
-	f[1 - o.n].said = 0
+	var z2 := foe_of(o)
+	if z2: z2.said = 0
 func did(o: FS, k: String):
 	if o.n: return
 	if mode == "practice":
@@ -552,7 +593,7 @@ func start(o: FS, name_: String):
 	snd.play("whoosh", 1, 1.15 if name_ == "punch" else .85)
 func dust(x: float, n := 6, k := 1.0):
 	var c := Color(D.floor[stage][1])
-	for i in n: fx.append({x = x + randf_range(-26, 26) * k, y = randf_range(-10, 0), vx = randf_range(-3.4, 3.4) * k, vy = randf_range(-2, -.2), l = randf_range(18, 34), col = c, r = randf_range(12.1, 19) * k, star = false})
+	for i in n: fx.append({x = x + randf_range(-26, 26) * k, y = randf_range(-10, 0), vx = randf_range(-3.4, 3.4) * k, vy = randf_range(-2, -.2), l = randf_range(18, 34), col = c, r = maxf(12.1, randf_range(12.1, 19) * k), star = false})
 func chips(x: float, n := 8):
 	if D.floor[stage][0] == "stone":
 		for i in n: fx.append({x = x, y = -6.0, vx = randf_range(-8, 8), vy = randf_range(-9, -2), l = randf_range(12, 24), col = Color("#ffc060"), r = randf_range(2, 4), star = false})
@@ -569,6 +610,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 			o.f = int(signf(a.x - o.x)) if a.x != o.x else -a.f
 			spark(o.x, -100, Color("#fff6e6"), 34)
 			F3[o.n].look_param("stone", 1)
+			o.turn = 0.0
 			snd.play("stone")
 			snd.hush(2.4)
 			snd.crowd()
@@ -589,7 +631,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 		phase = "end"
 		pt = 0
 		return true
-	if phase != "fight": return false
+	if not live(): return false
 	var push: float = h.get("push", 6)
 	var facing: bool = signf(a.x - o.x) == o.f or h.get("sp", false)
 	if o.st == "block" and facing and not (h.get("low") and not o.low):
@@ -609,7 +651,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	a.combo = n
 	a.ct = 70
 	var dm: float = h.d * a.d.pow * maxf(.45, 1 - (n - 1) * .13)
-	o.hp = maxf(1 if mode == "practice" else 0, o.hp - dm * (.76 if o.champ else 1.0))
+	o.hp = maxf(1 if mode == "practice" else 0, o.hp - dm * (.76 if o.champ else 1.0) * o.df)
 	if n == 5: did(a, "combo5")
 	if n == 3: did(a, "combo3")
 	if air: did(a, "air")
@@ -655,7 +697,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	return true
 func shot(o: FS, e: Dictionary):
 	eid += 1
-	var q := {id = eid, age = 0, o = o, n = o.n, f = o.f, x = o.x + o.f * 60, y = -100.0, vx = 0.0, vy = 0.0, g = 0.0, w = 20.0, h = 20.0, d = 8.0, life = 150, delay = 0, sp = true, push = 7.0, st = 22, sup = false, big = false, done = false}
+	var q := {id = eid, age = 0, o = o, n = o.n, f = o.f, x = o.x + o.f * 60, y = -100.0, vx = 0.0, vy = 0.0, g = 0.0, w = 20.0, h = 20.0, d = 8.0, life = 150, delay = 0, sp = true, push = 7.0, st = 22, sup = false, big = false, hs = {}}
 	q.merge(e, true)
 	q.hv = {d = q.d, sp = true, push = q.push, st = q.st, sup = q.sup, kd = q.get("kd", 0), low = q.get("low", 0)}
 	if q.has("vy2"): q.hv.vy2 = q.vy2
@@ -665,11 +707,11 @@ func do_special(o: FS):
 	snd.play("cast")
 	if phase != "finish": o.en -= 25
 	var k: String = o.d.id
-	var r := f[1 - o.n]
+	var r := foe_of(o)
 	if k == "sunt":
 		for i in 16: fx.append({x = o.x + randf_range(-26, 26), y = randf_range(-150, 0), vx = randf_range(-2, 2), vy = randf_range(-3, 0), l = 26.0, col = Color("#d8e4dc"), r = 14.0, star = false})
 		var s := signf(r.x - o.x) if r.x != o.x else float(o.f)
-		o.x = clampf(r.x + s * 74, 45, 1255)
+		o.x = clampf(r.x + s * 74, B0, B1)
 		o.f = int(signf(r.x - o.x)) if r.x != o.x else 1
 		start(o, "chop")
 		o.mv = o.mv.duplicate()
@@ -788,6 +830,7 @@ func supers(k: String, d: int, x: float, far: float) -> Array:
 		"frid": for i in 6: r.append({k = "flora", x = x + d * (90.0 + i * 78), y = -60.0, w = 48.0, h = 70.0, d = 7.4, delay = i * 6, life = 26, push = 2.0, kd = 1 if i > 4 else 0})
 		"tomo": for i in 5: r.append({k = "slash", vx = d * 13.0, x = x + d * 40, y = -60.0 - i % 3 * 42, w = 44.0, h = 30.0, d = 7.0, delay = i * 7, life = 100, push = 4.0})
 		"linc": for i in 4: r.append({k = "crack", x = x + d * (90.0 + i * 120), y = -46.0, w = 62.0, h = 58.0, d = 12.0, delay = i * 7, life = 22, push = 5.0, kd = 1, vy2 = -12.0})
+		"cura": drop.call("plinth", [-70, 60, -30, 90, 0, 30], 10, .26, 30, 34, 7, 8, 9, {d = 12.0})
 		"curi": for i in 4: r.append({k = "glow", vx = d * 2.4, x = x + d * 170, y = -95.0, w = 120.0, h = 100.0, d = 9.0, delay = i * 13, life = 20, push = 2.0})
 	return r
 func take(b: Dictionary, k: String) -> bool:
@@ -807,7 +850,7 @@ func step(o: FS, r: FS):
 	var I := o.I
 	var b := o.buf
 	if o.n == 0 and rule == "noblock": I.b = 0
-	if o.n == 0 and rule == "nospecial" and phase == "fight":
+	if o.n == 0 and rule == "nospecial" and live():
 		b.s = 0
 		b.x = 0
 	if o.champ and t % 4 == 0 and o.st != "statue": fx.append({x = o.x + randf_range(-34, 34), y = o.y + randf_range(-150, -4), vx = randf_range(-.3, .3), vy = randf_range(-1.6, -.6), l = randf_range(18, 30), col = Color("#ffd76a"), r = randf_range(1.6, 3.2), star = false})
@@ -816,8 +859,8 @@ func step(o: FS, r: FS):
 	if o.ct > 0:
 		o.ct -= 1
 		if o.ct == 0: o.combo = 0
-	if phase == "fight": o.en = minf(100, o.en + .035)
-	var act := phase == "fight" or phase == "finish" and o.st != "daze"
+	if live(): o.en = minf(100, o.en + .035)
+	var act := live() or phase == "finish" and o.st != "daze"
 	var near := int(signf(r.x - o.x)) if r.x != o.x else o.f
 	var L: bool = I.get("l", 0)
 	var Rr: bool = I.get("r", 0)
@@ -830,7 +873,7 @@ func step(o: FS, r: FS):
 	o.ir = Rr
 	if o.dc > 0: o.dc -= 1
 	if o.y == 0 and not o.st in ["fly", "held"]: o.jg = 0
-	var fight := phase == "fight"
+	var fight := live()
 	if o.st in FREE and act:
 		o.f = near
 		o.low = Dn
@@ -977,7 +1020,7 @@ func step(o: FS, r: FS):
 					r.x = o.x + o.f * 50 * cos(a)
 					r.y = -16 - 150 * sin(a)
 				else:
-					r.x = clampf(o.x - o.f * 50, 45, 1255)
+					r.x = clampf(o.x - o.f * 50, B0, B1)
 					r.y = -14
 					r.hp = maxf(1 if mode == "practice" else 0, r.hp - o.d.pow * 12 * o.kit.toss)
 					o.en = minf(100, o.en + 16)
@@ -1022,9 +1065,19 @@ func step(o: FS, r: FS):
 	if o.y < 0 or o.vy < 0:
 		o.vy += .78
 		o.y += o.vy
-		if o.y >= 0:
+		if o.y >= 0 and o.st == "fly" and o.vy > 7 and not o.bnc:
+			# a hard fall bounces once before the body settles
+			o.bnc = true
+			o.y = -1
+			o.vy = -minf(4.6, o.vy * .34)
+			o.vx *= .7
+			shake = maxf(shake, 7)
+			dust(o.x, 7, 1.1)
+			snd.play("fall", .8, 1.1)
+		elif o.y >= 0:
 			o.y = 0
 			o.vy = 0
+			o.bnc = false
 			if o.st == "fly":
 				set_(o, "down")
 				shake = maxf(shake, 6)
@@ -1042,7 +1095,7 @@ func step(o: FS, r: FS):
 const LG := [1.0, .7, 1.0, 1.0, 1.0, 1.0, .85, .8, .9, .9, .75, 1.1, 1.0]
 func wob(o: FS, a: float, b: float) -> float: return sin(t * a + o.n * 2.3 + b)
 func target(o: FS):
-	if o.st == "statue": return
+	if o.st == "gone" or o.st == "statue" and o.turn > .5: return
 	var p: Array = o.kit.idle
 	var s := .13
 	var c := .72
@@ -1172,7 +1225,7 @@ func target(o: FS):
 			p[10] += 6 * wob(o, .1, 0)
 			s = .07
 			c = .8
-		"daze":
+		"daze", "statue":
 			p = P.daze.duplicate()
 			p[0] += wob(o, .08, 0) * 13
 			p[1] += wob(o, .08, 1) * 9
@@ -1292,6 +1345,17 @@ func tick():
 	shake *= .86
 	if dark > 0: dark -= 1
 	ui.tick()
+	for o in f: o.keep()
+	for o in f:
+		if o.st == "statue" and o.turn < 1: o.turn = minf(1, o.turn + .011)
+		o.dm += ((clampf(1.05 - o.hp / 100.0, 0, 1) if phase != "select" else 0.0) - o.dm) * .04
+	if phase in ["walk", "scene"]:
+		if freeze > 0:
+			freeze -= 1
+			return
+		adv.tick()
+		move_ents()
+		return
 	if phase in ["select", "over", "ending"]:
 		dark = 0
 		for o in f: target(o)
@@ -1319,7 +1383,16 @@ func tick():
 		var s := signf(a.x - b.x)
 		a.x = m + s * mx / 2
 		b.x = m - s * mx / 2
-	for o in f: o.x = clampf(o.x, 45, 1255)
+	for o in f: o.x = clampf(o.x, B0, B1)
+	move_ents()
+	for o in f: target(o)
+	flow()
+	for i in 2:
+		var o := f[i]
+		if o.st != "statue": F3[i].spring(o.vx * o.f * .6 + (2 if o.st == "jump" else 0), t + i * 40)
+		else: o.t += 1
+
+func move_ents():
 	for e in ents:
 		if e.delay > 0:
 			e.delay -= 1
@@ -1329,9 +1402,9 @@ func tick():
 		e.vy += e.g
 		e.x += e.vx
 		e.y += e.vy
-		var o := f[1 - e.n]
-		if not e.done and e.d > 0 and hitbox([e.x - e.w, e.y - e.h, e.x + e.w, e.y + e.h], body(o)) and hurt(o, e.o, e.hv, o.x, clampf(e.y, -150, -20)):
-			e.done = true
+		for o in (f.slice(1) if e.n == 0 else [f[0]]):
+			if e.hs.has(o.n) or e.d <= 0 or not hitbox([e.x - e.w, e.y - e.h, e.x + e.w, e.y + e.h], body(o)) or not hurt(o, e.o, e.hv, o.x, clampf(e.y, -150, -20)): continue
+			e.hs[o.n] = 1
 			if not e.k in ["flood", "legion", "column", "crack", "glow", "tornado", "ship", "moose", "train", "tank", "boat", "horse", "flame", "plane", "guard", "chariot", "bronze", "flora", "obelisk", "phalanx", "libtree", "camel", "elephant", "stallion", "fireship", "gear"]: e.life = 0
 		if e.y > -8 and e.vy > 0:
 			spark(e.x, -8, Color("#fff6e6"), 6)
@@ -1353,12 +1426,6 @@ func tick():
 				p.vy = p.vy * .93 - .03
 			else: p.vy += .4
 	fx = fx.filter(func(p): return p.l > 0)
-	for o in f: target(o)
-	flow()
-	for i in 2:
-		var o := f[i]
-		if o.st != "statue": F3[i].spring(o.vx * o.f * .6 + (2 if o.st == "jump" else 0), t + i * 40)
-		else: o.t += 1
 
 func jaw_of(o: FS) -> float:
 	if o.st in ["hit", "fly"]: return .7
@@ -1375,10 +1442,11 @@ func shot_for() -> Dictionary:
 	if phase == "ending": return {x = (a.x + 90) / U, w = 34.0, y = 9.0, k = .06}
 	var mid := (a.x + b.x) / 2
 	var far := maxf(0, -minf(a.y, b.y) - 60) * .5
-	var zw := clampf(absf(a.x - b.x) + 470 + far, vw * .82, vw * 1.06)
-	var cx := clampf(mid, zw / 2 - 60, 1360 - zw / 2)
+	var zw := clampf(absf(a.x - b.x) + 430 + far, vw * .76, vw * 1.06)
+	var cx := clampf(mid, B0 - 105 + zw / 2, B1 + 105 - zw / 2)
 	var wide := {x = cx / U, w = zw / U, y = 0.0, k = .05 if zw / U < CM.w else .16}
 	var near := func(o: FS, z: float, h: float, k: float): return {x = o.x / U + o.f * 1.6, w = vw / U / z, y = h, k = k}
+	if mode == "adv" and phase in ["walk", "scene"]: return adv.shot(vw, near)
 	if phase == "intro" and t0 and pt < t0 - 14:
 		if pt < 104: return near.call(a, 2.2, 17.2, .07)
 		if pt < 204: return near.call(b, 2.2, 17.2, .07)
@@ -1426,6 +1494,13 @@ func enter_room(i := -1):
 	ui.load_bar(.3)
 	while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
 	arena.open(stage)
+	arena.scene.position = Vector3.ZERO
+	if not arena.scene.has_node("More"):
+		# the hall goes on past the first thirty-nine pedestals
+		var more: Node3D = load(p).instantiate()
+		more.name = "More"
+		more.position = Vector3(39 * GAP, -.03, -.04)
+		arena.scene.add_child(more)
 	ui.load_bar(-1)
 	snd.theme("museum")
 	cc("music: " + D.music.museum, 160)
@@ -1459,6 +1534,11 @@ func visit(i: int):
 		m.look_param("stone", tier(sv.own[id]))
 		m.pose(P[SPOSE[k % SPOSE.size()]], {rot = 0.0, jaw = 0.0, breath = 0.0, look = -6.0, plant = 0.0, dip = 0.0, sz = 0.0})
 		stat[k] = m
+func items_off():
+	for b in F3: if b: b.visible = false
+	ents = []
+	fx = []
+	fxn.clear()
 func leave_room():
 	gtok += 1
 	for k in stat: stat[k].queue_free()
@@ -1505,6 +1585,9 @@ func _process(dt: float):
 	if phase == "gallery":
 		if not loading: room_frame(dt)
 		return
+	if phase == "camp":
+		ui.tick()
+		return
 	if f.size() < 2 or F3[0] == null or loading: return
 	var n := 0
 	if not paused:
@@ -1515,23 +1598,62 @@ func _process(dt: float):
 			acc -= 50.0 if slo > 0 else 16.667
 			if slo > 0: slo -= 1
 	render(n)
+func mood_of(o: FS) -> String:
+	if o.mood: return o.mood
+	match o.st:
+		"atk", "dash": return "fierce"
+		"cast", "grab", "toss": return "angry"
+		"hit", "fly", "down", "held": return "hurt"
+		"up", "block", "dodge": return "brace"
+		"daze": return "dizzy"
+		"statue": return "shock"
+		"win": return "proud" if o.i % 3 == 0 else "glad"
+	if phase in ["select", "ending"]: return "calm"
+	if o.said > 0: return "proud"
+	return "brace" if o.hp < 30 else "grim"
 func render(n: int):
 	var sel := phase == "select"
-	for i in 2:
+	# screens that draw faster than 60 pictures a second get true in-between positions
+	var al := clampf(acc / (50.0 if slo > 0 else 16.667), 0, 1) if is_processing() and not paused else 1.0
+	var dt := get_process_delta_time()
+	for i in f.size():
 		var o := f[i]
 		var m: Fighter3 = F3[i]
+		if m == null: continue
 		if m.id != o.d.id: return
+		if o.st == "gone" or i and phase in ["walk", "scene"] and absf(o.x / U - CM.x) > CM.w * .62 + 8:
+			m.visible = false
+			continue
 		m.look_param("flash", .32 * o.flash / 5.0 if o.flash > 0 else 0.0)
 		var st := o.st == "statue"
-		if n and not st:
-			var a := o.st
-			var E: Array = [1, 0, 0] if a in ["atk", "dash", "cast"] else ([.1, 1, 0] if a in ["hit", "fly", "down"] else ([0, .6, 0] if a == "daze" else ([.4, .35, 0] if a == "block" else ([.15, 0, .1] if sel else ([0, 0, 1] if a == "win" else [.4, 0, 0])))))
-			m.face(E, [4, 0] if o.said > 0 or a == "win" or sel else ([8 * sin(t / 9.0), 6] if a == "daze" else [27, 0]))
-		m.pose(o.pose, {rot = o.rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, plant = o.pk, dip = maxf(0, o.dip), sz = o.lz})
-		m.place(o.x, -o.y, o.f)
+		if o.st in ["statue"] or o.turn < 1: m.look_param("turn", o.turn)
+		m.look_param("dmg", o.dm)
+		if n and (not st or o.turn < .6):
+			var talks: bool = o.said > 8
+			m.face(mood_of(o), [4, 0] if o.said > 0 or o.st == "win" or sel or o.mood else ([8 * sin(t / 9.0), 6] if o.st == "daze" else [27, 0]), 1.0 if talks else 0.0, .3 if o.st in ["hit", "atk"] else .14)
+		var q: Array = o.P0
+		var p := o.pose
+		var x := o.x
+		var y := o.y
+		var rot := o.rot
+		var lz := o.lz
+		var dip := o.dip
+		if al < 1 and q.size() and absf(q[0] - o.x) < 60:
+			x = lerpf(q[0], x, al)
+			y = lerpf(q[1], y, al)
+			rot = lerpf(q[3], rot, al)
+			lz = lerpf(q[4], lz, al)
+			dip = lerpf(q[5], dip, al)
+			p = p.duplicate()
+			for k in 13: p[k] = lerpf(q[2][k], p[k], al)
+		if freeze > 0 and o.flash > 0 and o.st in ["hit", "fly"]: x += randf_range(-1, 1) * minf(7, freeze * 1.1)
+		m.yaw += ((.5 if phase == "scene" and o.st == "idle" else 0.0) - m.yaw) * (.06 if n else 0.0)
+		m.fs = (o.x - x) / U * o.f
+		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, plant = o.pk, dip = maxf(0, dip), sz = lz})
+		m.place(x, -y, o.f)
 		m.visible = not (o.inv > 0 and o.st == "up" and t % 4 < 2) and not (phase == "ending" and i)
 	var w := shot_for()
-	var k: float = 1.0 if not shown else 1 - pow(1 - w.k, maxi(1, n) if n else 0)
+	var k: float = 1.0 if not shown else 1 - pow(1 - w.k, (clampf(dt * 60, 0, 6) * (0.0 if paused else 1.0)) if is_processing() else float(maxi(1, n) if n else 0))
 	shown = true
 	CM.x += (w.x - CM.x) * k
 	CM.w += (w.w - CM.w) * k
