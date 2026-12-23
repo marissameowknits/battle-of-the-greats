@@ -45,7 +45,9 @@ static func between(a: Vector3, b: Vector3) -> Quaternion:
 	return Quaternion(a, b)
 
 static func files(id_: String) -> Array:
-	return ["res://skins/%s.jpg" % id_, "res://skins/%s_n.jpg" % id_]
+	var l := ["res://skins/%s.jpg" % id_, "res://skins/%s_n.jpg" % id_]
+	if ResourceLoader.exists("res://pats/%s.webp" % id_): l.append("res://pats/%s.webp" % id_)
+	return l
 
 # unpacks one fighter: pictures -> plain arrays -> two meshes. safe to run on a worker thread
 static func unpack(id_: String) -> Array:
@@ -171,6 +173,12 @@ func setup(id_: String, cape_: bool, ms := []):
 	mats[0].set_shader_parameter("det", det)
 	mats[1].set_shader_parameter("det", det)
 	mats[2].set_shader_parameter("map", hair)
+	if inf.get("pt", []).size():
+		mats[1].set_shader_parameter("pat", load("res://pats/%s.webp" % id_))
+		var pv := []
+		for q in inf.pt: pv.append(Vector4(q[0], q[1], q[2], q[3]))
+		while pv.size() < 3: pv.append(Vector4(0, 1, 0, 1))
+		mats[1].set_shader_parameter("pr", pv)
 	for i in 2:
 		mats[i].set_shader_parameter("ro", Vector3(inf.lo[0], inf.lo[1], inf.lo[2]))
 		mats[i].set_shader_parameter("rs", inf.sp)

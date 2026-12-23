@@ -21,6 +21,7 @@ The PC and Android version of [Battle of the Greats](https://marissameowknits.gi
 | `data/game.json` | Fighters, quotes, poses, moves and unlock rules |
 | `fighters/`, `skins/`, `faces/` | Fighter models, skin and portraits |
 | `stages/`, `fxm/`, `shaders/` | Stages, projectile models and materials |
+| `pats/` | Painted cloth for 14 fighters: tartan, lace, florals, gold thread |
 | `tools/` | Scripts that made these files from the web version. Their folder paths need changing before they run on another computer |
 
 ## Make the apps
@@ -28,6 +29,13 @@ The PC and Android version of [Battle of the Greats](https://marissameowknits.gi
 Use Project, then Export. Windows and Android are already set up. Android also needs the Android SDK, Java and your own signing key, set in Editor Settings.
 
 The human models started from MakeHuman (CC0). The fonts use the SIL Open Font License, in `fonts/LICENSE.txt`.
+
+## Cloth and light
+
+The clothing prints and the soft light on the stages were made with scripts and [Blender](https://www.blender.org).
+
+- `tools/blender/pats.py` and `parts.py` paint the cloth and rebuild parts of the armor.
+- `tools/blender/bake_all.py` works out shade, bounced sun and torch glow for each stage. The result is saved in the stage's corner colors, so it costs nothing while playing.
 
 ## Adventure
 

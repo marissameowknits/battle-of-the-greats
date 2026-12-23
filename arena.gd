@@ -63,13 +63,13 @@ func open(i: String):
 	sky.radiance_size = Sky.RADIANCE_SIZE_256 if hq else Sky.RADIANCE_SIZE_128
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	env.sky = sky
-	env.ambient_light_energy = .8
+	env.ambient_light_energy = {arena = .46, bloom = .58, karst = .56, court = .58, temple = .54, patio = .56, mali = .56, snow = .55, moor = .6, plain = .6, nile = .6}.get(id, .8)
 	env.fog_light_color = Color(s.fog[0])
 	env.fog_density = 1.0
 	env.fog_depth_begin = 0.0
 	env.fog_depth_end = 2.2 / s.fog[1]
 	env.fog_depth_curve = .75
-	ex = s.ex * {hall = .74, temple = .9, arena = .94}.get(id, 1.0)
+	ex = s.ex * {hall = .74, temple = .9, arena = .84}.get(id, 1.0)
 	env.tonemap_exposure = ex * .68
 	env.ssao_enabled = hq and RenderingServer.get_current_rendering_method() == "forward_plus"
 	env.ssao_radius = 3.0
@@ -80,10 +80,10 @@ func open(i: String):
 	env.ssil_intensity = .8
 	# lights arrive in three.js units, where a surface shows light divided by pi
 	key.light_color = Color(s.key[0])
-	key.light_energy = s.key[1] / PI
+	key.light_energy = s.key[1] / PI * {arena = 1.3, bloom = 1.18, karst = 1.22, court = 1.15, temple = 1.15, patio = 1.12, mali = 1.15, snow = .9, moor = 1.18, plain = 1.12, nile = 1.12}.get(id, 1.0)
 	key.look_at_from_position(v.call(s.key[2]), Vector3.ZERO)
 	rim.light_color = Color(s.rim[0])
-	rim.light_energy = s.rim[1] * .66 / PI
+	rim.light_energy = s.rim[1] * .66 / PI * {arena = .5}.get(id, 1.0)
 	rim.look_at_from_position(v.call(s.rim[2]), Vector3.ZERO)
 	pt.visible = s.get("pt") != null
 	if pt.visible:
