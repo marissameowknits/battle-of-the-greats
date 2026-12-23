@@ -61,7 +61,7 @@ In solo matches the arrows also move player 1.
 | --- | --- |
 | `index.html` | Home page and game screen |
 | `a/game.js` | Rules, controls, computer opponent, camera |
-| `a/engine.js` | Materials, fighter bones, final picture |
+| `a/engine.js` | Materials, fighter bones, moving hair and cloth, final picture |
 | `a/stage.js` | The arenas and the statue room |
 | `a/fx.js` | Projectiles, sparks and lightning |
 | `a/pats/` | Painted cloth for 14 fighters |
