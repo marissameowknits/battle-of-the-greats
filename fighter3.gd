@@ -113,7 +113,9 @@ static func unpack(id_: String) -> Array:
 	a = surf.call("c")
 	a[Mesh.ARRAY_TEX_UV2] = conv.call("c2", Image.FORMAT_RGBA8, Image.FORMAT_RGF, 1).slice(0, raw.cp[3] * 8).to_vector2_array()
 	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, CF)
-	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf.call("h"))
+	a = surf.call("h")
+	a[Mesh.ARRAY_TEX_UV2] = conv.call("h2", Image.FORMAT_RGBA8, Image.FORMAT_RGF, 1).slice(0, raw.hp[3] * 8).to_vector2_array()
+	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	sm.set_meta("info", h)
 	return [sm, bm]
 # signed bytes: flip the top bit so they read as 0..1, then stretch back to -1..1
@@ -173,6 +175,10 @@ func setup(id_: String, cape_: bool, ms := []):
 	mats[0].set_shader_parameter("det", det)
 	mats[1].set_shader_parameter("det", det)
 	mats[2].set_shader_parameter("map", hair)
+	hr = inf.hr
+	hc = Vector3(0, inf.e[1] - .6, inf.e[2] - 1.5)
+	mats[2].set_shader_parameter("el", Vector4(hr[1], hr[2], hr[3], hr[4]))
+	mats[2].set_shader_parameter("sg", hr[0] / 6)
 	if inf.get("pt", []).size():
 		mats[1].set_shader_parameter("pat", load("res://pats/%s.webp" % id_))
 		var pv := []
@@ -440,6 +446,7 @@ func pose(p: Array, o: Dictionary):
 		var m := T * Transform3D(Basis(Q[i]), W[i])
 		if i != WEP and i != OFF: m = m * Transform3D(Basis(), -R[i])
 		RenderingServer.skeleton_bone_set_transform(sk, i, m)
+	strands(o.get("dn", 1))
 	var hd := T * Transform3D(Basis(Q[HEAD]), W[HEAD] - Q[HEAD] * R[HEAD])
 	for i in 2:
 		if bc.is_empty():
@@ -450,8 +457,84 @@ func pose(p: Array, o: Dictionary):
 		for q in 8: v += Vector3(bw[q][0], bw[q][1], bw[q][2]) * fw[q]
 		RenderingServer.skeleton_bone_set_transform(sk, 25 + i, hd * Transform3D(Basis(Vector3.BACK, atan(v.y) * (1 if i == 0 else -1)), c + Vector3(0, v.x, v.z)) * Transform3D(Basis(), -c))
 
+# ---------- hair: one hanging chain per head, worked out every step. each strand follows it by how loose it is ----------
+var hr := [0.0]
+var hc := Vector3.ZERO
+var hp: PackedVector3Array = []
+var hq: PackedVector3Array = []
+var hl: PackedVector3Array = []
+var hm := Vector3.ZERO
+var ht := 0.0
+var lx := 0.0
+var ly := 0.0
+func strands(n: int):
+	if hr[0] < .1: return
+	var H := T * Transform3D(Basis(Q[HEAD]), W[HEAD])
+	var a := H * (hc - R[HEAD])
+	var rd := H.basis * Vector3.DOWN
+	var g: float = hr[0] / 6
+	var ch := (T * Transform3D(Basis(Q[CHEST]), W[CHEST] - Q[CHEST] * R[CHEST]))
+	var ci := ch.affine_inverse()
+	if hp.is_empty():
+		for i in 7: hp.append(a + rd * g * i)
+		hq = hp.duplicate()
+		hl.resize(7)
+		n = 70
+		hm = Vector3.ZERO
+	n = mini(n, 70)
+	var k := lerpf(.1, .01, smoothstep(.3, 2.6, hr[0]))
+	# long hair hangs by its own weight, short hair keeps its cut
+	var td := (rd + (Vector3.DOWN - rd) * lerpf(.3, .92, smoothstep(.3, 2.6, hr[0])))
+	td = td.normalized() if td.length() > .05 else rd
+	var mv := hm / maxi(n, 1)
+	if n: hm = Vector3.ZERO
+	for j in n:
+		ht += 1 / 60.0
+		var wd := Vector3(sin(ht * 1.3 + lx) * .0012, 0, sin(ht * .9 + sin(ht * .37)) * .0022)
+		hp[0] = a
+		for i in range(1, 7):
+			var p := hp[i] - mv
+			var v := (p - (hq[i] - mv)).limit_length(1.2)
+			hq[i] = p
+			p += v * .94 + Vector3(0, -.035, 0) + wd
+			p += (a + td * g * i - p) * k
+			hp[i] = p
+		# keep every piece its own length, pulling on both ends like a rope
+		for z in 5:
+			for i in range(1, 7):
+				var e := hp[i] - hp[i - 1]
+				var l := maxf(e.length(), .0001)
+				e *= (l - g) / l
+				if i > 1:
+					hp[i] -= e * .5
+					hp[i - 1] += e * .5
+				else: hp[i] -= e
+		for i in range(1, 7):
+			# the back and shoulders are in the way
+			var c := ci * hp[i]
+			var u := clampf(c.y - (hr[1] - 1), 0, 1)
+			var e := Vector2(c.x / hr[3], (c.z - hr[2]) / hr[4])
+			var r := sqrt(maxf(0, 1 - u * u)) * 1.05
+			if e.length() < r and c.y > hr[1] - 7 and rd.y < -.6:
+				e = e.normalized() * r if e.length() > .01 else Vector2(0, -r)
+				var w := (ch * Vector3(e.x * hr[3], c.y, e.y * hr[4] + hr[2]) - hp[i]) * .5
+				hp[i] += w
+				hq[i] += w * .9
+	var d := PackedVector3Array()
+	for i in 7:
+		d.append(hp[i] - a - rd * g * i)
+		hl[i] = hl[i].lerp(d[i], 1 - pow(.78, n))
+	mats[2].set_shader_parameter("hd", d)
+	mats[2].set_shader_parameter("hl", hl)
+	mats[2].set_shader_parameter("ht", ht)
+	mats[2].set_shader_parameter("ci", Projection(ci))
+	mats[2].set_shader_parameter("cf", Projection(ch))
 var sc := 1.0
 func place(x: float, y: float, f: int):
+	var m := Vector3(0, (y - ly) / U * .45, (x - lx) * f / U)
+	hm = hm + m if m.length() < 4 else Vector3.ZERO
+	lx = x
+	ly = y
 	transform = Transform3D(Basis.from_scale(Vector3(f * sc, sc, sc)), Vector3(x / U, y / U, 0)) * Transform3D(Basis(Vector3.UP, PI / 2 - yaw), Vector3.ZERO)
 
 func at(i: int, off := Vector3.ZERO) -> Vector3:

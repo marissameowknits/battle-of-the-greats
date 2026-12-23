@@ -37,6 +37,10 @@ The clothing prints and the soft light on the stages were made with scripts and 
 - `tools/blender/pats.py` and `parts.py` paint the cloth and rebuild parts of the armor.
 - `tools/blender/bake_all.py` works out shade, bounced sun and torch glow for each stage. The result is saved in the stage's corner colors, so it costs nothing while playing.
 
+## Hair
+
+Every head carries one hanging chain, worked out each step in `strands()` in `fighter3.gd`. `shaders/hair.gdshader` moves each strand by how loosely it hangs, so a ponytail swings and a short cut keeps its shape.
+
 ## Adventure
 
 Adventure mode walks through 18 places in six chapters. You fight the Unfinished, find memory pages, meet the greats, and face the Curator. The story and its dialogue are invented. The facts on the memory pages are real.

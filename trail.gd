@@ -124,9 +124,47 @@ func _ready():
 				await snap(9999, 0)
 		g.ui.root.visible = true
 	if "1" in only: await fight("f1", "joan", "napo", "castle", 100, -1, 3)
-	if "2" in only: await fight("f2", "tedd", "blac", "ship", 95, -1, 5)
+	if "2" in only: await fight("f2", "frid", "cath", "patio", 95, -1, 5)
 	if "3" in only: await fight("f3", "tomo", "sunt", "bloom", 95, -1, 8)
 	if "4" in only: await fight("f4", "tubm", "gran", "night", 120, 22, 4)
+	if "k" in only:
+		# close looks at the clothes
+		var w := [["boud", "joan", "moor"], ["cath", "napo", "hall"], ["frid", "leon", "patio"], ["shak", "beet", "stage"], ["nzin", "aman", "court"]]
+		g.ui.root.visible = false
+		for j in w.size():
+			await pair(w[j][0], w[j][1], w[j][2])
+			if j == 0: begin("k")
+			g.f[0].x = 640
+			g.f[1].x = 2600
+			g.f[0].f = 1
+			g.set_(g.f[0], "idle")
+			for i in 60:
+				g.tick()
+				g.f[0].y = 0
+				g.f[0].vy = 0
+				g.f[0].x = 640
+				g.f[1].x = 2600
+				g.f[0].f = 1
+				g.render(1)
+			var hy: float = g.F3[0].at(Fighter3.HEAD).y
+			var c := Vector3(640 / 12.4, 0, 0)
+			var sd := 1.0 if j % 2 == 0 else -.35
+			for i in 28:
+				for q in 2:
+					g.tick()
+					g.phase = "practice"
+					g.f[0].x = 640
+					g.f[1].x = 2600
+					g.f[0].f = 1
+					# a light wind
+					g.F3[0].hm.z += .13 + .1 * sin(g.t / 14.0)
+					g.render(1)
+				var k := i / 27.0
+				var e := k * k * (3 - 2 * k) * .6 + k * .4
+				g.cam.set_perspective(24, 1, 1800)
+				g.cam.look_at_from_position(c + Vector3((22 - 7 * e) * sd + 6, hy - 3.4 + 3.8 * e, 33 - 6 * e), c + Vector3(.6, hy - 3.8 + 3.7 * e, 0))
+				await snap(9999, 0)
+		g.ui.root.visible = true
 	if "a" in only:
 		await area(1, 0, "caes")
 		begin("a1")
