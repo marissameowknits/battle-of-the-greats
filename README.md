@@ -64,6 +64,8 @@ In solo matches the arrows also move player 1.
 | `a/engine.js` | Materials, fighter bones, final picture |
 | `a/stage.js` | The arenas and the statue room |
 | `a/fx.js` | Projectiles, sparks and lightning |
+| `a/pats/` | Painted cloth for 14 fighters |
+| `a/l_*.txt` | Soft light for each stage, worked out ahead of time in Blender |
 | `a/roster.js` | Fighters, moves, quotes and sources |
 | `a/story.js` | Move descriptions, unlock events, endings and sound captions |
 | `a/sound.js` | Sound effects, crowds and music |
