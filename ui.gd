@@ -240,6 +240,8 @@ func build_menu():
 		var w: Dictionary = G.adv.wdat(G.arm_of(slot))
 		say_note((w.name + ": " + w.up) if w else "Their own weapon. Markets in the adventure sell %d more." % (G.adv.A.weapons.size() - G.sv.wp.size())))
 	b2.add_child(armb)
+	storb = btn("", func(): G.adv.show_rivals())
+	b2.add_child(storb)
 	b2.add_child(btn("Settings", func(): pause(true)))
 	note.add_theme_font_override("font", fx_)
 	note.add_theme_font_size_override("font_size", 22)
@@ -284,6 +286,7 @@ func redraw():
 	for id in W[world][2]: row.add_child(card(id))
 	for k in modes: paint(modes[k], k == G.mode)
 	lvlb.text = LV[G.lvl]
+	storb.text = "Rivals %d/%d" % [G.rfound(), G.adv.A.rivals.size()] if G.adv else "Rivals"
 	roomb.text = "Statue room %d/%d" % [G.sv.own.size(), G.roster.size()]
 	var sn := "Rival's home"
 	if G.spot == "random": sn = "Random arena"
@@ -293,7 +296,7 @@ func redraw():
 	fitb.disabled = slot == 1 and G.mode != "two"
 	fitb.text = "Outfit: " + G.FITS[G.fit_of(slot)].to_lower()
 	armb.disabled = G.mode in ["adv", "daily"] or slot == 1 and G.mode != "two"
-	armb.text = "Weapon: " + str(G.adv.wdat(G.arm_of(slot)).get("name", "their own")).to_lower() if G.adv else "Weapon"
+	armb.text = "Weapon: " + str(G.adv.wname(G.arm_of(slot))).to_lower() if G.adv else "Weapon"
 	for n in 2:
 		var d: Dictionary = G.roster[G.pick[n]]
 		var b: Button = side[n][0]
@@ -482,7 +485,7 @@ func pause(on: bool):
 		G.sv.cine = not G.sv.cine
 		G.save()
 		again.call()))
-	if g and G.mode == "adv": pv.add_child(btn("Weapon: " + G.adv.wdat(G.adv.S.eq).get("name", "their own"), func():
+	if g and G.mode == "adv": pv.add_child(btn("Weapon: " + G.adv.wname(G.adv.S.eq), func():
 		G.adv.next_arm()
 		again.call()))
 	if g and G.mode == "practice": pv.add_child(btn("Rival: " + ("fights back" if dummy_fights else "stands still"), func():
@@ -503,6 +506,7 @@ func pause(on: bool):
 var gfxch := false
 var fitb: Button
 var armb: Button
+var storb: Button
 var noted := ""
 func say_note(t: String):
 	note.text = t
@@ -598,11 +602,12 @@ func tick():
 func frame():
 	if hud.visible: hud.queue_redraw()
 	# big words drop to the lower third while the camera is close
-	var dy: float = root.size.y * .33 * G.cw
+	var dy: float = root.size.y * .33 * (0.0 if G.adv.stops.on() else G.cw)
 	msg.position.y = root.size.y * .34 - 90 + dy
 	sub.position.y = root.size.y * .34 + 24 + dy
-	pausb.modulate.a = 1 - G.cw
-	pad.modulate.a = 1 - G.cw
+	var cl: float = 0.0 if G.adv.stops.on() else G.cw
+	pausb.modulate.a = 1 - cl
+	pad.modulate.a = 1 - cl
 
 # ---------- input ----------
 const K1 := {KEY_A: "l", KEY_D: "r", KEY_W: "u", KEY_S: "d", KEY_F: "p", KEY_G: "k", KEY_H: "b", KEY_R: "s", KEY_T: "x", KEY_Y: "t", KEY_E: "a"}
@@ -615,8 +620,61 @@ func act(n: int, k: String, on: bool):
 	elif k == "a":
 		if on: G.adv.ally()
 	elif on: G.press(n, k)
+# ---------- the picture of a scene: bars, a name, a line, one tap to go on ----------
+class Tale extends Control:
+	var ui
+	func skip_box() -> Rect2: return Rect2(size.x - 170, 18, 146, 58)
+	func _gui_input(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			if skip_box().grow(14).has_point(e.position): ui.G.tale_end()
+			else: ui.G.tale_next()
+			accept_event()
+	func _process(_d): if visible: queue_redraw()
+	func _draw():
+		var T: Dictionary = ui.G.tale
+		if T.is_empty() or not T.has("s"): return
+		var h := minf(size.y * .1, 84)
+		draw_rect(Rect2(0, 0, size.x, h), ui.INK)
+		var s: String = T.s
+		var z := 38
+		var W := minf(size.x - 120, 1080)
+		var n: float = ui.fc.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, W, z).y
+		var bh: float = maxf(h, n + 74 + (84 if T.small else 0))
+		for i in 12: draw_rect(Rect2(0, size.y - bh - 12 * (i + 1), size.x, 12), Color(ui.INK, .8 * (1 - (i + 1) / 13.0)))
+		draw_rect(Rect2(0, size.y - bh, size.x, bh), Color(ui.INK, .94))
+		draw_string(ui.ft, Vector2(28, h * .5 + 12), T.head, HORIZONTAL_ALIGNMENT_LEFT, size.x - 220, 32, ui.SUN)
+		var y := size.y - bh + 36
+		draw_string(ui.fb, Vector2(0, y), T.o.d.name, HORIZONTAL_ALIGNMENT_CENTER, size.x, 27, ui.SUN)
+		draw_multiline_string(ui.fc, Vector2((size.x - W) / 2, y + 40), s, HORIZONTAL_ALIGNMENT_CENTER, W, z, -1, ui.WHITE)
+		if T.small: draw_multiline_string(ui.fx_, Vector2((size.x - W) / 2, size.y - 62), "What really happened: " + T.small, HORIZONTAL_ALIGNMENT_CENTER, W, 25, -1, ui.SKY)
+		var b := skip_box()
+		draw_style_box(ui.box(ui.DEEP, 10, 2, ui.WHITE), b)
+		draw_string(ui.fb, b.position + Vector2(0, 38), "Skip", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 26, ui.WHITE)
+var talev: Tale
+func taleon(on: bool):
+	if talev == null:
+		talev = Tale.new()
+		talev.ui = self
+		root.add_child(talev)
+		talev.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	talev.visible = on
+	talev.move_to_front()
+	pad.reset()
+	if on:
+		cap.visible = false
+		tst.move_to_front()
+	G.adv.purse_l.visible = not on and G.mode == "adv" and G.phase != "camp"
+	pausb.visible = not on and hud.visible
+	pad.visible = not on and hud.visible and (pad.touch or not pad.run().is_empty())
 func _input(e: InputEvent):
 	if G == null: return
+	if G.tale:
+		var go: bool = e is InputEventKey and e.pressed and not e.echo or e is InputEventJoypadButton and e.pressed
+		if go:
+			if e is InputEventKey and e.physical_keycode == KEY_ESCAPE or e is InputEventJoypadButton and e.button_index == JOY_BUTTON_B: G.tale_end()
+			else: G.tale_next()
+			get_viewport().set_input_as_handled()
+		return
 	var playing := hud.visible and not G.paused
 	if e is InputEventKey and not e.echo:
 		var c: int = e.physical_keycode
@@ -631,9 +689,10 @@ func _input(e: InputEvent):
 			return
 		if e.pressed and c in [KEY_F11]: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		if c == KEY_SPACE and playing and pad.run():
-			act(0, "j", e.pressed)
-			if e.pressed: pad.held.j = true
-			else: pad.held.erase("j")
+			var j: String = pad.main_key()
+			act(0, j, e.pressed)
+			if e.pressed: pad.held[j] = true
+			else: pad.held.erase(j)
 			get_viewport().set_input_as_handled()
 		if K1.has(c) and (playing or not e.pressed): act(0, K1[c], e.pressed)
 		if K2.has(c) and (playing or not e.pressed):
@@ -683,14 +742,19 @@ class Pad extends Control:
 	const B := {p = [-250, -118, 62, "Punch"], k = [-112, -118, 62, "Kick"], b = [-385, -90, 54, "Block"], s = [-190, -248, 52, "Special"], x = [-68, -248, 52, "Super"], t = [-312, -222, 48, "Throw"], a = [-432, -214, 46, "Ally"]}
 	# rides need one big button, escapes need two
 	const R1 := {j = [176, -176, 112, "Jump"]}
+	const R3 := {u = [170, -270, 82, "Up"], d = [170, -96, 82, "Down"], p = [-160, -160, 108, "Faster"]}
+	const R4 := {p = [-160, -160, 112, "Fire"]}
+	const R5 := {b = [-160, -160, 112, "Freeze"]}
+	func main_key() -> String: return {c = "p", s = "p", h = "b"}.get(run().get("k", ""), "j")
+	func sticky() -> bool: return run().is_empty() or run().k in ["s", "h"]
 	const R2 := {j = [176, -176, 112, "Jump"], p = [-130, -130, 74, "Punch"]}
 	func run() -> Dictionary:
 		if not ui.G or ui.G.mode != "adv" or not ui.G.adv: return {}
 		var q: Dictionary = ui.G.adv.run
-		return q if q.get("k", "") in ["r", "e"] else {}
+		return q if q.get("k", "") in ["r", "e", "c", "s", "h"] else {}
 	func set_() -> Dictionary:
 		var q := run()
-		return B if q.is_empty() else (R1 if q.k == "r" else R2)
+		return B if q.is_empty() else {r = R1, e = R2, c = R3, s = R4, h = R5}[q.k]
 	func on_ally() -> bool: return ui.G and ui.G.mode == "adv" and ui.G.f.size() > 1 and ui.G.adv.helpers().size() > 0
 	func c0() -> Vector2: return Vector2(150, size.y - 150)
 	func pos(k: String) -> Vector2: return Vector2(wrapf(set_()[k][0], 0, size.x), size.y + set_()[k][1])
@@ -703,17 +767,18 @@ class Pad extends Control:
 		var p: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * e.position
 		if e is InputEventScreenTouch:
 			if e.pressed:
-				if run():
+				if run() and run().k in ["r", "e"]:
 					# a tap anywhere jumps, unless it is the punch button
 					if p.y > size.y * .22:
 						var k := "p" if run().k == "e" and p.distance_to(pos("p")) < R2.p[2] + 20 else "j"
 						own[e.index] = k
 						ui.act(0, k, true)
 						held[k] = true
-				elif p.x < size.x * .42 and p.y > size.y * .3: own[e.index] = "stick"
+				elif sticky() and p.x < size.x * .42 and p.y > size.y * .3: own[e.index] = "stick"
 				else:
 					var best := ""
 					var bd := 1e9
+					var B := set_()
 					for k in B:
 						if k == "a" and not on_ally(): continue
 						var d: float = p.distance_to(pos(k)) - B[k][2]
@@ -746,7 +811,7 @@ class Pad extends Control:
 	func _draw():
 		var c := c0()
 		var B := set_()
-		var free := run().is_empty()
+		var free := sticky()
 		if free:
 			draw_circle(c, 118, Color(ui.INK, .42))
 			draw_arc(c, 118, 0, TAU, 64, Color(ui.WHITE, .5), 3, true)
@@ -758,16 +823,18 @@ class Pad extends Control:
 			if k == "a" and not on_ally(): continue
 			var p := pos(k)
 			var r: float = B[k][2]
-			var full: bool = ui.G and ui.G.f.size() and ui.G.f[0].en >= (100 if k == "x" else (25 if k == "s" else 0))
+			var full: bool = run() or ui.G and ui.G.f.size() and ui.G.f[0].en >= (100 if k == "x" else (25 if k == "s" else 0))
+			if run() and run().k == "c" and k == "p": full = ui.G.f[0].en >= 18
+			if run() and run().k == "s": full = run().cd == 0
 			if k == "a": full = ui.G.adv.ally_t <= 0
-			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a"), a = Color("#2f7a4a"), j = Color("#1f6a80")}[k]
+			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a"), a = Color("#2f7a4a"), j = Color("#1f6a80"), u = Color("#1f6a80"), d = Color("#1f6a80")}[k]
 			draw_circle(p, r, Color(col.lightened(.3) if held.has(k) else col, .82 if full else .35))
 			if k == "j" and ui.G.adv.jump_now():
 				draw_circle(p, r, Color(ui.SUN, .95))
 				draw_arc(p, r + 10, 0, TAU, 64, ui.SUN, 8, true)
 			draw_arc(p, r, 0, TAU, 48, Color(ui.WHITE, .8 if full else .3), 3, true)
 			if k == "a" and not full: draw_arc(p, r - 5, -PI / 2, -PI / 2 + TAU * (1 - float(ui.G.adv.ally_t) / ui.G.adv.ally_max()), 40, ui.SUN, 6, true)
-			var z := 46 if k == "j" else 25
+			var z := 46 if k == "j" or r > 100 else (32 if r > 76 else 25)
 			var w: float = ui.fb.get_string_size(B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, z).x
 			draw_string(ui.fb, p + Vector2(-w / 2, z * .33), B[k][3], HORIZONTAL_ALIGNMENT_LEFT, -1, z, ui.INK if k == "j" and ui.G.adv.jump_now() else Color(ui.WHITE, 1.0 if full else .5))
 
@@ -782,12 +849,12 @@ class Hud extends Control:
 		draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c)
 	func _draw():
 		var G: Game = ui.G
-		if G.f.size() < 2: return
-		if G.cw > .02:
+		if G.f.size() < 2 or G.tale: return
+		if G.cw > .02 and not G.adv.stops.on():
 			var h: float = minf(size.y * .09, 76) * G.cw
 			draw_rect(Rect2(0, 0, size.x, h), ui.INK)
 			draw_rect(Rect2(0, size.y - h, size.x, h), ui.INK)
-		if G.cw > .5:
+		if G.cw > .5 and not G.adv.stops.on():
 			if G.phase == "intro": card(G)
 			# words go under the picture instead of over a face
 			for f in G.f.slice(0, 2):
@@ -817,13 +884,16 @@ class Hud extends Control:
 				if f.wins > w: draw_circle(c, 7, ui.SUN)
 			if f.combo > 1: txt(Vector2(26 if n == 0 else size.x - 26, 210), "%d hits" % f.combo, 46, ui.SUN, ui.ft, 2 if n else 0)
 		if walk:
-			for k in range(2, mini(4, G.f.size())):
+			for k in range(2, 0 if G.adv.stops.on() else mini(4, G.f.size())):
 				var o := G.f[k]
 				if o.st == "gone" or o.y < -200: continue
 				var q := G.cam.unproject_position(G.F3[k].at(4, Vector3(0, 2.6, 0)))
 				draw_rect(Rect2(q.x - 45, q.y - 8, 90, 11), ui.INK)
 				draw_rect(Rect2(q.x - 43, q.y - 6, 86 * maxf(0, o.hp) / 100, 7), Color("#e8dcc0"))
 			pad_tick()
+			if G.adv.stops.on():
+				G.adv.stops.hud(self)
+				return
 			if G.adv.go_t > 0 and not G.adv.gate and G.t % 40 < 28: txt(Vector2(size.x - 40, size.y * .45), "Go  >", 54, ui.SUN, ui.ft, 2)
 			return
 		txt(Vector2(m, 62), str(maxi(0, ceili(G.time / 60.0))) if G.mode != "practice" else "∞", 44, ui.WHITE, ui.ft, 1)

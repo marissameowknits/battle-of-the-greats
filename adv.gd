@@ -4,7 +4,8 @@ extends Node
 const U := 12.4
 const MOBS := ["unfa", "unfb"]
 const EDGE := {hall = [-130, 1430], lab = [-130, 1430], stage = [-90, 1390], patio = [-190, 1490], arena = [20, 1275], ship = [-430, 1730], museum = [-330, 1830]}
-const KINDS := {f = "Fight", r = "Ride", e = "Escape", v = "Vault", q = "Riddle", m = "Market"}
+const KINDS := {f = "Fight", r = "Ride", e = "Escape", v = "Vault", q = "Riddle", m = "Market", c = "Chariot race", s = "Sea battle", h = "Night watch"}
+var stops = load("res://stops.gd").new()
 var G: Game
 var A: Dictionary
 var S: Dictionary
@@ -36,6 +37,9 @@ var purse := 0
 
 func _ready():
 	A = JSON.parse_string(FileAccess.get_file_as_string("res://data/journey.json"))
+	stops.V = self
+	stops.G = G
+	add_child(stops)
 	build()
 func ui(): return G.ui
 func era() -> Dictionary: return A.eras[mini(int(S.era), A.eras.size() - 1)]
@@ -62,6 +66,9 @@ func progress() -> String:
 	var e: Dictionary = A.eras[mini(int(s.era), A.eras.size() - 1)]
 	return "%s, %s. %d greats with you." % [e.name, e.years, s.free.size()] if s.pro else "It starts in the museum."
 func close():
+	stops.reset()
+	G.tale = {}
+	if ui() and ui().talev: ui().talev.visible = false
 	tok += 1
 	items = []
 	gate = []
@@ -97,9 +104,12 @@ func wdat(id: String) -> Dictionary:
 	return {}
 func arm():
 	var w := wdat(S.get("eq", ""))
-	G.F3[0].hold(w.get("id", ""))
+	G.F3[0].hold(w.get("id", ""), wlv(w.get("id", "")))
 	for i in range(1, G.F3.size()): G.F3[i].hold("")
 	power()
+# how far a weapon has been improved, and what it adds
+func wlv(id: String) -> int: return clampi(int(G.sv.wx.get(id, 0)), 0, 3) if id else 0
+func wd(id: String) -> float: return wdat(id).get("d", 1.0) + A.up.d[wlv(id)]
 # what someone is fighting with, in the adventure or in an ordinary fight
 func arm_id(a: Game.FS) -> String:
 	if G.mode == "adv": return S.get("eq", "") if a.n == 0 else ""
@@ -108,6 +118,7 @@ func arm_id(a: Game.FS) -> String:
 func owned():
 	for w in G.sv.wp: if not S.wep.has(w): S.wep.append(w)
 	for w in S.wep: if not G.sv.wp.has(w): G.sv.wp.append(w)
+func wname(id: String) -> String: return (A.up.names[wlv(id)] + " " + wdat(id).name.to_lower()).strip_edges().capitalize() if wlv(id) else wdat(id).get("name", "their own")
 func next_arm():
 	owned()
 	var l := [""]
@@ -117,27 +128,28 @@ func next_arm():
 	G.save()
 func power():
 	var a := G.f[0]
-	a.pw = (1 + .15 * pk("fist")) * wdat(S.get("eq", "")).get("d", 1.0) * (1.0 + .35 * pk("rage") * float(a.hp < 40))
+	a.pw = (1 + .15 * pk("fist")) * wd(S.get("eq", "")) * (1.0 + .35 * pk("rage") * float(a.hp < 40))
 # a better weapon reaches further, and some of them do more than cut
 func reach(a: Game.FS):
 	var w := wdat(arm_id(a))
 	if w and a.st == "atk" and a.t <= 2 and not a.mv.has("lw") and not a.mv.get("p", "") in ["kick", "low"]:
 		a.mv = a.mv.duplicate()
-		a.mv.w += w.r
+		a.mv.w += w.r + A.up.r[wlv(w.id)]
 		a.mv.lw = 1
 func struck(o: Game.FS, a: Game.FS, h: Dictionary):
 	if arm_id(a) == "" or h.get("sp") or h.get("sup") or a.mv.get("p", "") in ["kick", "low"]: return
+	var top := 2.0 if wlv(arm_id(a)) == 3 else 1.0
 	match wdat(arm_id(a)).fx:
-		"zeal": a.en = minf(100, a.en + 4)
-		"heal": if h.d > 6: a.hp = minf(100, a.hp + 1.5)
+		"zeal": a.en = minf(100, a.en + 4 * top)
+		"heal": if h.d > 6: a.hp = minf(100, a.hp + 1.5 * top)
 		"burn":
-			o.burn = 150
+			o.burn = int(150 * top)
 			for i in 6: G.fxn.smoke(Vector3(o.x / U + randf_range(-1, 1), randf_range(4, 11), .5), Vector3(0, .2, 0), 2.4, 18, Color(.1, .09, .09, .8), 1.1)
-		"push": o.vx *= 1.7
+		"push": o.vx *= 1.4 + .3 * top
 		"bolt": if h.d > 8:
 			G.snd.play("bolt")
 			G.shot(a, {k = "column", x = o.x, y = -180.0, vx = 0.0, w = 1.0, h = 1.0, d = 0.0, life = 9})
-			o.hp = maxf(1, o.hp - 4)
+			o.hp = maxf(1, o.hp - 4 * top)
 func scorch():
 	for o in G.f:
 		if o.burn <= 0: continue
@@ -147,6 +159,7 @@ func scorch():
 		if G.t % 3 == 0: G.fxn.smoke(Vector3(o.x / U + randf_range(-1.2, 1.2), -o.y / U + randf_range(3, 12), randf_range(-.6, .9)), Vector3(0, .24, 0), randf_range(1.4, 2.4), 16, Color(.1, .09, .09, .75), 1.1)
 # a piece of someone's statue. three pieces, and they stand up
 func piece(ids := []) -> String:
+	G.sv.chip = int(G.sv.chip) + 1
 	var c := []
 	for n in era().nodes: if n.who and not n.get("boss") and not S.free.has(n.who) and not S.tyr.has(n.who) and not n.who in A.tyr: c.append(n.who)
 	if ids: c = ids
@@ -172,12 +185,15 @@ func recruit(id: String):
 func go(n: Dictionary):
 	node = n
 	run = {}
+	stops.reset()
+	G.look = str(n.who) if n.get("boss") else ""
 	match n.t:
 		"m":
 			finish(1)
 			show_market(true)
 		"f", "q", "v": open_area()
 		"r", "e": open_run()
+		"c", "s", "h": stops.open(n)
 func set_place(ids: Array, st: String) -> bool:
 	tok += 1
 	var me := tok
@@ -311,10 +327,11 @@ func thrown():
 # ---------- walking and fighting the Unfinished ----------
 func tick():
 	purse = maxi(0, purse - 1)
-	purse_l.text = str(int(S.get("coin", 0)) + (int(run.got) if run.get("k", "") in ["r", "e"] else 0))
+	purse_l.text = str(int(S.get("coin", 0)) + (int(run.got) if run.get("k", "") in ["r", "e", "c"] else 0))
 	purse_l.add_theme_color_override("font_color", Color.WHITE if purse % 10 > 4 else ui().SUN)
 	if G.phase == "scene": return scene_tick()
 	if run.get("k", "") in ["r", "e"]: return run_tick()
+	if stops.on(): return stops.tick()
 	if run.get("k", "") == "v": vault_tick()
 	scorch()
 	var f := G.f
@@ -869,7 +886,24 @@ func duel(who_i := 1):
 	G.final = 0
 	G.phase = "intro"
 	ui().show_phase()
+var told := {}
+# before a big fight: rivals first, then whoever holds the road
+func before(cb: Callable) -> bool:
+	if pro: return false
+	if G.rival_before(cb): return true
+	var b: Dictionary = stops.boss()
+	if b.is_empty() or told.has(node.id): return false
+	told[node.id] = 1
+	G.tell(b.s, 0, b.n, "", cb)
+	return true
+func after(cb: Callable):
+	if pro: return cb.call()
+	if G.rival_after(G.f[0], cb): return
+	var b: Dictionary = stops.boss()
+	if b.is_empty() or S.done.get(node.id, 0) == 1: return cb.call()
+	G.tell(b.w, 0, b.n, "", cb, false)
 func duel_tick():
+	stops.boss_tick()
 	var g := G.f[1]
 	ally_t = maxi(0, ally_t - 1)
 	reach(G.f[0])
@@ -908,10 +942,18 @@ func duel_over(won: bool):
 	if not won: return lost()
 	won_him = true
 	spill(G.f[1].x, -80, 10 + 4 * lv() + (20 if node.get("boss") else 0))
+	var rv := G.rival(S.hero, area.who)
+	if rv: spill(G.f[1].x, -80, 10 + 4 * lv())
+	if node.get("boss") and S.done.get(node.id, 0) != 1: G.sv.chip = int(G.sv.chip) + 2
+	stops.marks = []
 	G.f[0].hp = maxf(G.f[0].hp, 40)
 	var g := G.f[1]
 	g.hp = maxf(g.hp, 12)
 	face_off()
+	ui().show_phase()
+	after(settle)
+func settle():
+	var g := G.f[1]
 	if area.choice == null: return joined()
 	G.F3[1].look_param("stone", 1)
 	g.turn = maxf(.3, g.turn if g.turn < 1 else 0.0)
@@ -979,6 +1021,7 @@ func leave():
 		finish(2)
 		return show_camp()
 	var n := 1 + int(deaths == 0) + int(hp >= 50)
+	G.sv.chip = int(G.sv.chip) + maxi(0, n - int(S.stars.get(node.id, 0)))
 	S.stars[node.id] = maxi(n, int(S.stars.get(node.id, 0)))
 	deaths = 0
 	finish(1)
@@ -1214,6 +1257,11 @@ class Coin extends Control:
 		draw_circle(Vector2.ZERO, 15, Color("#6b430c"))
 		draw_circle(Vector2.ZERO, 13, Color("#e7a92c"))
 		draw_arc(Vector2.ZERO, 9, 0, TAU, 24, Color("#fbdc7a"), 2.5, true)
+class Chip extends Control:
+	func _draw():
+		draw_colored_polygon([Vector2(-14, 4), Vector2(-6, -13), Vector2(9, -11), Vector2(15, 5), Vector2(3, 14)], Color("#8d8577"))
+		draw_colored_polygon([Vector2(-10, 3), Vector2(-4, -9), Vector2(7, -8), Vector2(1, 5)], Color("#f4eee2"))
+		draw_colored_polygon([Vector2(1, 5), Vector2(7, -8), Vector2(12, 4), Vector2(3, 11)], Color("#cfc7b8"))
 class MapView extends Control:
 	var V
 	var e: Dictionary
@@ -1269,6 +1317,20 @@ class MapView extends Control:
 				draw_line(c - Vector2(s, s) * .42, c + Vector2(s, s) * .42, col, s * .12, true)
 				draw_line(c + Vector2(-s, s) * .42, c + Vector2(s, -s) * .42, col, s * .12, true)
 			"q": draw_string(V.ui().ft, c + Vector2(-s * .5, s * .42), "?", HORIZONTAL_ALIGNMENT_CENTER, s, int(s * 1.25), col)
+			"c":
+				for d in [-1, 1]:
+					draw_arc(c + Vector2(d * s * .34, s * .14), s * .27, 0, TAU, 20, col, s * .1, true)
+					for i in 3: draw_line(c + Vector2(d * s * .34, s * .14) - Vector2.from_angle(i * PI / 3) * s * .25, c + Vector2(d * s * .34, s * .14) + Vector2.from_angle(i * PI / 3) * s * .25, col, s * .045, true)
+				draw_colored_polygon([c + Vector2(-s * .6, -s * .1), c + Vector2(-s * .45, -s * .5), c + Vector2(s * .1, -s * .42), c + Vector2(s * .5, -s * .1)], col)
+			"s":
+				draw_colored_polygon([c + Vector2(-s * .62, s * .16), c + Vector2(s * .62, s * .16), c + Vector2(s * .4, s * .5), c + Vector2(-s * .42, s * .5)], col)
+				draw_line(c + Vector2(0, s * .16), c + Vector2(0, -s * .62), col, s * .09, true)
+				draw_colored_polygon([c + Vector2(s * .08, -s * .56), c + Vector2(s * .52, s * .04), c + Vector2(s * .08, s * .04)], col)
+				draw_colored_polygon([c + Vector2(-s * .08, -s * .4), c + Vector2(-s * .44, s * .04), c + Vector2(-s * .08, s * .04)], col)
+			"h":
+				draw_arc(c + Vector2(0, s * .3), s * .62, PI * 1.17, PI * 1.83, 24, col, s * .1, true)
+				draw_arc(c + Vector2(0, -s * .3), s * .62, PI * .17, PI * .83, 24, col, s * .1, true)
+				draw_circle(c, s * .19, col)
 			"m":
 				for i in 3:
 					var o := c + Vector2(0, s * (.3 - i * .27))
@@ -1506,6 +1568,17 @@ func pick_n(n: Dictionary):
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD if q[1] == u.fc else TextServer.AUTOWRAP_OFF
 		l.clip_text = q[1] != u.fc
 		v.add_child(l)
+	if op and n.who and not n.who in ["cura"]:
+		# somebody you already have may know this person
+		var mine: Array = [A.start] + S.free
+		var q := G.rival(S.hero, n.who)
+		if q and G.rseen(q.r) < 2: v.add_child(txt_("Rivals: %s. Double coins." % q.r.t, u.fb, 20, u.SUN))
+		elif q.is_empty():
+			for id in mine:
+				var z := G.rival(id, n.who)
+				if z and G.rseen(z.r) < 2:
+					v.add_child(txt_("%s knows them. Change to see their story." % G.who(G.ix[id]).name, u.fb, 20, u.SUN))
+					break
 	if n.who and S.mp.get(n.who, 0) and not S.free.has(n.who): v.add_child(txt_("Marble: %d of %d" % [int(S.mp[n.who]), A.pieces], u.fb, 20, u.SUN))
 	var g: Button = u.btn("Go again" if dn else "Go", func():
 		G.save()
@@ -1542,6 +1615,13 @@ func grid_page(title: String, sub: String) -> HFlowContainer:
 	cw.add_child(ci)
 	ci.position = Vector2(18, 24)
 	h.add_child(cw)
+	var mw := txt_("      %d" % int(G.sv.chip), u.fb, 32, u.WHITE)
+	mw.custom_minimum_size.x = 100
+	mw.tooltip_text = "Marble chips"
+	var mi := Chip.new()
+	mw.add_child(mi)
+	mi.position = Vector2(18, 24)
+	h.add_child(mw)
 	var s := txt_(sub, u.fc, 25, u.WHITE)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD
 	v.add_child(s)
@@ -1603,6 +1683,7 @@ func show_market(buy: bool):
 	var u = ui()
 	var f := grid_page(node.name if buy else "Weapons", "Coins buy weapons. Each era’s market sells more of them." if buy else "Tap one to fight with it. Markets on the map sell the rest, and they stay yours in every mode.")
 	owned()
+	smith(f, buy)
 	var none := {id = "", name = "Their own", cost = 0, t = "What they always carry.", up = "Nothing extra.", era = 0}
 	for w in [none] + A.weapons:
 		var own: bool = w.id == "" or S.wep.has(w.id)
@@ -1635,6 +1716,10 @@ func show_market(buy: bool):
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(l)
+		if own and w.id and wlv(w.id):
+			var st := txt_("◆".repeat(wlv(w.id)), u.fx_, 26, [u.WHITE, Color("#cfe0f2"), u.SUN, Color("#7fe6ff")][wlv(w.id)], 6)
+			b.add_child(st)
+			u.place(st, [0, 0, 1, 0], [12, 4, -8, 40])
 		b.pressed.connect(func():
 			if not own and not buy: return G.snd.play("block")
 			if not own:
@@ -1660,6 +1745,116 @@ func show_market(buy: bool):
 		b.custom_minimum_size = Vector2(236, 296)
 		b.disabled = S.coin < 50
 		f.add_child(b)
+
+# the smith: coins and marble chips make the weapon in your hand better, three times
+func smith(f: HFlowContainer, buy: bool):
+	var u = ui()
+	if S.eq == "": return
+	var id: String = S.eq
+	var w := wdat(id)
+	var n := wlv(id)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(484, 296)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	var co: int = int(A.up.coin[mini(n, 2)]) + int(w.cost) / 4
+	var ch := int(A.up.chip[mini(n, 2)])
+	var can: bool = n < 3 and S.coin >= co and G.sv.chip >= ch
+	for k in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(k, u.box(Color("#4a2f12") if n < 3 else Color("#12323a"), 12, 4, u.SUN if can or n == 3 else Color("#6b5133")))
+	b.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 12, 4, u.WHITE))
+	var t: TextureRect = u.pic("res://sup/i/%s.png" % id, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.modulate = [Color.WHITE, Color(1.05, 1.15, 1.3), Color(1.5, 1.15, .5), Color(.7, 1.5, 1.8)][mini(3, n + 1)]
+	b.add_child(t)
+	u.place(t, [0, 0, 0, 1], [12, 14, 176, -60])
+	for i in 3:
+		var d := txt_("◆", u.fx_, 30, u.SUN if i < n else Color("#6b5a45"), 0)
+		b.add_child(d)
+		u.place(d, [0, 1, 0, 1], [48 + i * 34, -56, 82 + i * 34, -14])
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 6)
+	b.add_child(v)
+	u.place(v, [0, 0, 1, 1], [184, 10, -14, -10])
+	var L := [["The smith", u.ft, 28, u.SUN], [wname(id) if n == 3 else "%s %s" % [A.up.names[n + 1], w.name.to_lower()], u.fb, 27, u.WHITE], ["As good as it gets. " + A.up.t[3] if n == 3 else A.up.t[n + 1], u.fx_, 20, u.WHITE]]
+	if n < 3: L.append(["%d coins and %d marble chip%s" % [co, ch, "" if ch == 1 else "s"], u.fb, 23, u.SUN if can else Color("#e0a090")])
+	if n < 3 and not can: L.append(["Chips come from stars, bosses, rival stories and every piece of marble.", u.fx_, 17, u.SKY])
+	for q in L:
+		var l := txt_(q[0], q[1], q[2], q[3])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	b.pressed.connect(func():
+		if not can: return G.snd.play("block")
+		S.coin = int(S.coin) - co
+		G.sv.chip = int(G.sv.chip) - ch
+		G.sv.wx[id] = n + 1
+		G.snd.play("clang", 1.0, .8)
+		G.snd.play("unlock", .6)
+		G.cc("hammer rings on metal")
+		G.buzz(40)
+		G.save()
+		show_market(buy))
+	f.add_child(b)
+# every pair with a past. the ones you have seen can be played again
+func show_rivals():
+	load_run()
+	var u = ui()
+	var f := grid_page("Rival stories", "Thirty pairs with a past. Fight as one against the other to hear it. Each new story is worth 2 marble chips.")
+	var bk: Button = f.get_parent().get_parent().get_child(0).get_child(0)
+	bk.text = "Back"
+	for c in bk.pressed.get_connections(): bk.pressed.disconnect(c.callable)
+	bk.pressed.connect(func():
+		camp.visible = false
+		G.menu())
+	for r in A.rivals:
+		var k: int = G.rseen(r)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(372, 190)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		for z in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(z, u.box(Color("#3b2a1c") if k > 1 else Color("#251b13"), 12, 3, u.SUN if k > 1 else Color("#6b5133")))
+		b.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 12, 4, u.WHITE))
+		var i := 0
+		for id in [r.a, r.b]:
+			var t: TextureRect = u.pic("res://faces/%s.jpg" % id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if not G.is_open(id): t.modulate = Color(.3, .27, .27)
+			b.add_child(t)
+			u.place(t, [0, 0, 0, 0], [10 + i * 78, 10, 84 + i * 78, 88])
+			i += 1
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 0)
+		b.add_child(v)
+		u.place(v, [0, 0, 1, 0], [174, 8, -8, 90])
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		var nm: String = G.who(G.ix[r.a]).name + "\nand " + G.who(G.ix[r.b]).name
+		for q in [[r.t if k > 1 else "?", u.ft, 22, u.SUN], [nm, u.fb, 18, u.WHITE]]:
+			var l := txt_(q[0], q[1], q[2], q[3])
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(l)
+		var both: bool = G.is_open(r.a) and G.is_open(r.b)
+		var s := txt_(r.f if k > 1 else ("Tap to fight" if both else "Unlock both fighters first"), u.fx_, 17, u.SKY)
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(s)
+		u.place(s, [0, 0, 1, 1], [12, 92, -12, -8])
+		b.pressed.connect(func():
+			if not both: return G.snd.play("block")
+			G.snd.play("click")
+			# from the start, even if you have seen it
+			replay = true
+			camp.visible = false
+			G.mode = "single"
+			G.ladder = []
+			G.pick = [G.ix[r.a], G.ix[r.b]]
+			G.phase = "select"
+			G.begin_match())
+		f.add_child(b)
+var replay := false
 
 # ---------- fact banner: shows while you keep playing ----------
 var ban: PanelContainer

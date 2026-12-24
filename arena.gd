@@ -46,8 +46,20 @@ func _init():
 	fxl.omni_attenuation = 1.0
 	fxl.light_energy = 0
 static func col(h: String) -> Color: return Color(h)
-func open(i: String):
-	if id == i: return
+# how a stage looks when a boss has made it his own: sky from, light, colors, dark and bright tint, fog, figures far behind
+const LOOK := {
+	watch = {ex = .5, sat = .82, a = Color(.03, .04, .09), b = Color(.86, .92, 1.0), fog = "#1a2030"},
+	alex = {sky = "nile", ex = .82, sat = 1.1, a = Color(.1, .03, .02), b = Color(1.0, .86, .66), fog = "#c98a52", far = [["elephant", -4, -46, 1, 0, 3], ["elephant", 112, -44, 1, 180, 9], ["phalanx", 18, -34, 1, 0, 2], ["phalanx", 28, -34, 1, 0, 9], ["phalanx", 76, -34, 1, 180, 5], ["phalanx", 86, -34, 1, 180, 12]]},
+	nero = {sky = "night", ex = .62, sat = 1.16, a = Color(.09, .01, .02), b = Color(1.0, .74, .5), fog = "#5a1c0c", fire = [2, 24, 80, 104]},
+	wuze = {sky = "night", ex = .74, sat = 1.12, a = Color(.05, .03, .07), b = Color(1.0, .9, .72), fog = "#5c4a50", far = [["watch", 10, -30, 1, 0, 3], ["watch", 95, -30, 1, 180, 7]]},
+	blac = {sky = "night", ex = .86, sat = .86, a = Color(.02, .04, .09), b = Color(.82, .92, 1.0), fog = "#1c2836", far = [["france", -28, -86, 1.5, 0, 2], ["fireship", 128, -110, 1.6, 180, 5]]},
+	napo = {sky = "moor", ex = .7, sat = .74, a = Color(.07, .05, .04), b = Color(1.0, .93, .82), fog = "#77706a", far = [["horse", 4, -34, 1, 0, 3], ["horse", 24, -37, 1, 0, 9], ["horse", 100, -34, 1, 180, 6], ["horse", 82, -37, 1, 180, 12]]},
+	stal = {sky = "night", ex = .5, sat = .62, a = Color(.03, .05, .1), b = Color(.86, .94, 1.0), fog = "#5d6c80", far = [["tankm", 6, -34, 1, 20, 0], ["tankm", 98, -34, 1, 160, 0]]},
+	ceau = {sky = "moor", ex = .62, sat = .55, a = Color(.05, .05, .05), b = Color(.95, .97, .9), fog = "#6a6d6a", far = [["agent", 14, -24, 1, 0, 3], ["agent", 24, -25, 1, 0, 10], ["agent", 80, -24, 1, 180, 6], ["agent", 90, -25, 1, 180, 13]]},
+	cura = {ex = .6, sat = .8, a = Color(.05, .02, .08), b = Color(.88, 1.0, .94), fog = "#20303a"}}
+var fires := []
+func open(i: String, look := ""):
+	if id == i + look: return
 	id = i
 	if scene: scene.queue_free()
 	scene = load("res://stages/%s.scn" % i).instantiate()
@@ -57,7 +69,8 @@ func open(i: String):
 	m.shader = load("res://shaders/sky.gdshader")
 	var v := func(a): return Vector3(a[0], a[1], a[2])
 	var lin := func(h): var c := Color(h).srgb_to_linear(); return Vector3(c.r, c.g, c.b)
-	m.set_shader_parameter("pan", load("res://stages/sky_%s.jpg" % i))
+	var K: Dictionary = LOOK.get(look, {})
+	m.set_shader_parameter("pan", load("res://stages/sky_%s.jpg" % K.get("sky", i)))
 	m.set_shader_parameter("gnd", lin.call(s.gnd) * .55)
 	m.set_shader_parameter("kd", v.call(s.key[2]).normalized())
 	m.set_shader_parameter("kc", lin.call(s.key[0]))
@@ -96,6 +109,30 @@ func open(i: String):
 		pt.light_energy = s.pt[1] * .05
 		pt.omni_range = 60
 		pt.position = v.call(s.pt[2])
+	fires = K.get("fire", [])
+	env.adjustment_saturation = K.get("sat", 1.06)
+	env.adjustment_color_correction = null
+	if K:
+		ex *= K.ex
+		env.fog_light_color = Color(K.fog)
+		var gr := Gradient.new()
+		gr.set_color(0, K.a * .5)
+		gr.set_color(1, K.b)
+		var gt := GradientTexture1D.new()
+		gt.gradient = gr
+		env.adjustment_color_correction = gt
+		env.tonemap_exposure = ex * .68
+		for q in K.get("far", []):
+			var o: Node3D = load("res://fxm/%s.scn" % q[0]).instantiate()
+			var mt: ShaderMaterial = o.material_override.duplicate()
+			o.material_override = mt
+			mt.set_shader_parameter("fr", float(q[5]))
+			mt.set_shader_parameter("rim", Vector3.ZERO)
+			mt.set_shader_parameter("ghost", 0.0)
+			mt.set_shader_parameter("born", 1.0)
+			scene.add_child(o)
+			o.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])).scaled(Vector3.ONE * q[3]), Vector3(q[1], 0, q[2]) - scene.position)
+	id = i + look
 	crowd = scene.find_children("*", "MultiMeshInstance3D", true, false).filter(func(q): return q.is_in_group("crowd"))
 	for c in crowd:
 		# the stage files hold simple stand-ins. swap in pictures of real people

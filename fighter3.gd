@@ -623,14 +623,19 @@ var sc := 1.0
 # something bought at a market takes the place of their own weapon
 var held: Node3D
 var held_id := ""
-func hold(id: String):
-	if id == held_id: return
-	held_id = id
+var held_lv := 0
+func hold(id: String, lv := 0):
+	if id + str(lv) == held_id: return
+	held_id = id + str(lv)
+	held_lv = lv if id else 0
 	if held: held.queue_free()
 	held = null
 	if id == "": return
 	held = load("res://fxm/w_%s.scn" % id).instantiate()
-	held.material_override.set_shader_parameter("rim", Vector3.ZERO)
+	held.material_override = held.material_override.duplicate()
+	held.material_override.set_shader_parameter("rim", [Vector3.ZERO, Vector3(.25, .3, .36), Vector3(.5, .34, .1), Vector3(.4, .9, 1.1)][lv])
+	held.material_override.set_shader_parameter("gild", [0.0, .35, 1.0, 1.0][lv])
+	held.material_override.set_shader_parameter("fine", [0.0, 0.0, 0.0, 1.0][lv])
 	add_child(held)
 func place(x: float, y: float, f: int):
 	var m := Vector3(0, (y - ly) / U * .45, (x - lx) * f / U)

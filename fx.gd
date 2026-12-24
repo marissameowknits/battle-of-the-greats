@@ -121,6 +121,7 @@ func prop(k: String) -> Node3D:
 # g: stands on the ground. z: how far back, one number per rank. cy: ticks for one stride or turn. t: dust, water, steam...
 const KD := {
 	saturn = {z = [-2.0]}, lander = {z = [-2.5]}, chair = {z = [0.0], spin = .09}, bag = {z = [0.0], spin = .05}, wall = {z = [0.0], spin = .03}, missile = {z = [0.0]}, medl = {z = [0.0], spin = .08},
+	galley = {g = 1, z = [0.0], cy = 100}, spain = {g = 1, z = [0.0], cy = 90}, france = {g = 1, z = [0.0], cy = 90}, racer0 = {g = 1, z = [0.0], cy = 30, hoof = 2}, racer1 = {g = 1, z = [0.0], cy = 30, hoof = 2}, racer2 = {g = 1, z = [0.0], cy = 30, hoof = 2}, watch = {g = 1, z = [0.0], cy = 54}, key = {z = [0.0]}, ped = {g = 1, z = [0.0]},
 	reel = {g = 1, z = [-1.5], cy = 44}, sat = {z = [-10.0]}, tankm = {g = 1, z = [-8.5], cy = 30}, corgi = {g = 1, z = [-1.5, -5.5], cy = 20, hoof = 1}, bull = {g = 1, z = [-5.0, -13.0], cy = 31, hoof = 1}, agent = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30},
 	foot = {z = [0.0], spin = .2}, mrock = {z = [0.0], spin = .04}, hamm = {z = [0.0], spin = .24}, hat = {z = [0.0]}, jelly = {z = [0.0], spin = .1}, bball = {z = [0.0], spin = .3}, gbook = {z = [0.0], spin = .16},
 	legion = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30}, guard = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30}, phalanx = {g = 1, z = [-3.6, -7.6, -11.8], cy = 26},
@@ -336,6 +337,7 @@ func stash(o: Node3D, k: String):
 func clear():
 	for id in live.keys():
 		for o in live[id][0]: stash(o, live[id][1])
+		if live[id][5]: stash(live[id][5], "sea")
 	for q in fade:
 		for o in q[0]: stash(o, q[1])
 	live.clear()
@@ -666,7 +668,8 @@ func update(G, t: float, f3: Array, moved: bool):
 					if e.has("lift"): bs = bs * Basis(Vector3(0, 0, 1), clampf(-G.f[0].vy * .02, -.28, .28))
 					if k != "roller" and not k in ["train", "late"]: z = -.4
 				q.transform = Transform3D(bs.scaled(Vector3(s, s, s)), Vector3(px, (8.0 if D.has("roll") else e.get("lift", 0.0) / U) if D.has("g") else y, z + (sin(e.id * 7.7) * 1.1 if D.has("g") and not D.has("sea") and not e.has("what") else 0.0)))
-				var F: int = q.get_meta("F")
+				if e.has("at3"): q.transform = Transform3D(Basis(Vector3.UP, e.yaw) * Basis(Vector3(0, 0, 1), e.get("roll", 0.0)).scaled(Vector3.ONE * float(e.get("sc", s))), e.at3)
+				var F: int = 1 if e.get("still") else int(q.get_meta("F"))
 				if F > 1: m.set_shader_parameter("fr", fmod((e.age / float(D.get("cy", 30)) + i * .37 + e.id * .21) * F, F))
 				m.set_shader_parameter("tm", t)
 				m.set_shader_parameter("born", born)
@@ -700,6 +703,7 @@ func update(G, t: float, f3: Array, moved: bool):
 					o.material_override.set_shader_parameter("pw", w)
 				_:
 					o.transform = Transform3D(Basis.from_scale(Vector3(f * s, s, s)), Vector3(x, y, -4.2 if k in ["wbox", "wkeg"] else 0.0))
+					if e.has("at3"): o.transform = Transform3D(Basis(Vector3.UP, e.yaw).scaled(Vector3.ONE * s), e.at3)
 					var F: int = o.get_meta("F", 0)
 					if F >= 1:
 						var fr: PackedFloat32Array = o.get_meta("fr")
@@ -726,12 +730,12 @@ func update(G, t: float, f3: Array, moved: bool):
 			hot.dot(Vector3(x, .6, 0), 24, Color(1, 1.6, 3.4), .8)
 			hot.dot(Vector3(x, 14, -1), 44, Color(.5, .8, 2), .5)
 		if k == "flame": hot.dot(Vector3(x, 6, -.5), 26, Color(1.6, .6, .15), .7)
-		if moved: trail(e, k, x, y, D.z[0] if D.has("z") else 0.0, G)
+		if moved and not e.has("at3"): trail(e, k, x, y, D.z[0] if D.has("z") else 0.0, G)
 	for id in live.keys():
 		if not seen.has(id):
 			var L: Array = live[id]
 			drop(id)
-			if moved: ended(L[1], L[3], L[4], G)
+			if moved and not L[4].has("at3"): ended(L[1], L[3], L[4], G)
 	ghosts(moved, t)
 	specks(moved)
 	for p in G.fx:
@@ -786,6 +790,7 @@ func update(G, t: float, f3: Array, moved: bool):
 				if f.mv.p in ["kick", "low"]:
 					var q := Fighter3.FTR
 					T.push_front([b.at(q, Vector3(0, -.3, 0)), b.at(q, Vector3(0, .3, .5)), Color(1, .75, .4)])
+				elif b.held_lv > 1: T.push_front([b.at(Fighter3.WEP, Vector3(0, 2.4, 0)), b.at(Fighter3.WEP, Vector3(0, 7.4, 0)), Color(2.6, 1.7, .4) if b.held_lv == 2 else Color(.7, 2.4, 3.2)])
 				elif G.blade.has(f.d.id): T.push_front([b.at(Fighter3.WEP, Vector3(0, 2.4, 0)), b.at(Fighter3.WEP, Vector3(0, 7, 0)), Color(.8, .95, 1.3)])
 				else: T.push_front([b.at(Fighter3.HAR, Vector3(0, -.5, 0)), b.at(Fighter3.HAR, Vector3(0, .3, 0)), Color(1, .75, .4)])
 			elif T.size(): T.pop_back()
@@ -796,6 +801,10 @@ func update(G, t: float, f3: Array, moved: bool):
 			c0.a = .2 * (1 - n / 7.0)
 			c1.a = .2 * (1 - (n + 1) / 7.0)
 			quad(T[n][0], T[n][1], T[n + 1][0], T[n + 1][1], c0, c1)
+	if G.phase == "walk" and G.adv.stops.on(): G.adv.stops.draw(self, t)
+	for x in G.arena.fires:
+		for i in 3: hot.dot(Vector3(x + rv(-1, 1), 5 + i * 5, -26), 16 - i * 4, Color(2.2, .8, .2), .5)
+		if moved: smoke(Vector3(x + rv(-2, 2), rv(1, 5), -26), Vector3(rv(-.05, .05), rv(.3, .6), 0), rv(4, 7), rv(26, 46), Color(.1, .07, .06, .8), rv(.9, 1.5))
 	im.surface_end()
 	hot.done()
 	smk.done()

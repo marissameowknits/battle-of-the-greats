@@ -14,6 +14,7 @@ The PC and Android version of [Battle of the Greats](https://marissameowknits.gi
 | File | What it does |
 | --- | --- |
 | `game.gd` | Rules, moves, computer opponent, unlocks and camera |
+| `adv.gd`, `stops.gd` | The adventure: map, rides, races, sea battles, night watch, bosses, smith and rivals |
 | `ui.gd` | Menus, health bars, captions, touch pad, keyboard and controller |
 | `fighter3.gd` | Fighter bodies and movement |
 | `arena.gd` | Sky, light and haze for each stage |

@@ -126,9 +126,10 @@ var acc := 0.0
 var packs := {}
 var inp := [{}, {}]
 var fresh := []
-var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}, wp = ["khop", "spear"], we = ["", ""]}
+var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}, wp = ["khop", "spear"], we = ["", ""], wx = {}, chip = 0, rv = {}}
 var auto := ""
 var adv
+var look := ""
 # how far left and right people can walk
 var B0 := 45.0
 var B1 := 1255.0
@@ -275,7 +276,7 @@ func need(ids: Array, st: String) -> void:
 	for j in jobs: WorkerThreadPool.wait_for_task_completion(j)
 	var keep := []
 	for p in l: keep.append(ResourceLoader.load_threaded_get(p))
-	arena.open(st)
+	arena.open(st, look)
 	if st == "museum": arena.scene.position = Vector3(-150, 0, -13)
 	for i in ids.size():
 		if F3[i] == null or F3[i].id != ids[i]:
@@ -311,6 +312,9 @@ func mk(i: int, n: int) -> FS:
 
 func menu():
 	leave_room()
+	if adv: adv.replay = false
+	tale = {}
+	look = ""
 	adv.close()
 	B0 = 45.0
 	B1 = 1255.0
@@ -349,6 +353,7 @@ func place(start := false) -> String:
 
 # ---------- match ----------
 func begin_match():
+	look = ""
 	var a: int = pick[0]
 	rule = ""
 	if mode == "title":
@@ -408,8 +413,8 @@ func begin_round():
 		q.champ = o.champ
 		q.x = 780 if n else 520
 		q.pose = o.pose
-		q.pw = adv.wdat(arm_of(n)).get("d", 1.0)
-		if n < F3.size(): F3[n].hold(arm_of(n))
+		q.pw = adv.wd(arm_of(n))
+		if n < F3.size(): F3[n].hold(arm_of(n), adv.wlv(arm_of(n)))
 		q.I = {} if n and mode != "two" else inp[n]
 		f[n] = q
 	for b in F3:
@@ -441,10 +446,83 @@ func end_round(w: FS):
 	pt = 0
 	phase = "ko"
 	final = 1 if w.wins > 1 and l.hp <= 0 else (2 if w.wins > 1 else 0)
+# ---------- short scenes: rivals from history, and whoever holds a road ----------
+var tale := {}
+# l: lines [speaker, text]. sw: 1 when the two stand the other way round
+func tell(l: Array, sw: int, head: String, small: String, cb: Callable, wide := true):
+	tale = {l = l, sw = sw, head = head, small = small, cb = cb, i = -1, t = 99, o = f[0], wide = wide}
+	for o in f:
+		o.said = 0
+		if o.st in FREE: o.vx = 0
+	say("")
+	ui.taleon(true)
+	tale_next()
+func tale_next(force := false):
+	if tale.is_empty() or tale.t < 10 and not force: return
+	tale.i += 1
+	tale.t = 0
+	for o in f: o.said = 0
+	if tale.i >= tale.l.size(): return tale_end()
+	var o: FS = f[int(tale.l[tale.i][0]) ^ int(tale.sw)]
+	tale.o = o
+	tale.s = tale.l[tale.i][1]
+	o.said = 9999
+	o.quote = [tale.s, ""]
+	ui.taleon(true)
+func tale_end():
+	if tale.is_empty(): return
+	var c: Callable = tale.cb
+	tale = {}
+	ui.taleon(false)
+	for o in f:
+		o.said = 0
+		o.buf.clear()
+	c.call()
+func tale_tick():
+	tale.t += 1
+	if tale.t > 95 + 3.4 * String(tale.s).length(): tale_next()
+func rival(a: String, b: String) -> Dictionary:
+	for r in adv.A.rivals:
+		if r.a == a and r.b == b: return {r = r, sw = 0}
+		if r.a == b and r.b == a: return {r = r, sw = 1}
+	return {}
+# what you have seen of a story: 1 before the fight, 2 the first one won, 4 the second one won
+func rkey(r: Dictionary) -> String: return r.a + "_" + r.b
+func rseen(r: Dictionary) -> int: return int(sv.rv.get(rkey(r), 0))
+func rfound() -> int: return adv.A.rivals.filter(func(r): return rseen(r) > 1).size()
+func rival_before(cb: Callable) -> bool:
+	var q := rival(f[0].d.id, f[1].d.id)
+	if q.is_empty() or rseen(q.r) & 1 and not adv.replay: return false
+	sv.rv[rkey(q.r)] = rseen(q.r) | 1
+	save()
+	tell(q.r.s, q.sw, q.r.t, "", cb)
+	return true
+func rival_after(w: FS, cb: Callable) -> bool:
+	var q := rival(f[0].d.id, f[1].d.id)
+	if q.is_empty(): return false
+	var first: bool = w.d.id == q.r.a
+	var bit := 2 if first else 4
+	var old := rseen(q.r)
+	if old & bit and not adv.replay: return false
+	sv.rv[rkey(q.r)] = old | bit | 1
+	var again: bool = adv.replay
+	adv.replay = false
+	var extra := ""
+	if old < 2 and not again:
+		sv.chip = int(sv.chip) + 2
+		extra = " New story: %d of %d. +2 marble chips." % [rfound(), adv.A.rivals.size()]
+	save()
+	tell(q.r.wa if first else q.r.wb, q.sw, q.r.t, q.r.f + extra, cb, false)
+	return true
 func flow():
 	var a := f[0]
 	var b := f[1]
 	pt += 1
+	if phase == "intro" and pt == 2 and rnd == 1 and mode != "practice" and t0:
+		var go := func():
+			t0 = 0
+			pt = 0
+		if adv.before(go) if mode == "adv" else rival_before(go): return
 	match phase:
 		"intro":
 			var z := t0
@@ -541,6 +619,9 @@ func flow():
 				talk(w, 110, false)
 			if pt == 150: finish()
 func finish():
+	if rival_after(win, done_): return
+	done_()
+func done_():
 	phase = "over"
 	reward()
 	say("")
@@ -1327,7 +1408,7 @@ func target(o: FS):
 			p[11] += 3.5 * q + (6 * sin(T / 5.0) if w else 0.0)
 			lz = .45 * z + (d * .5 if w else 0.0)
 			dip = .12 + .12 * b
-			var free_ := o.go > 0
+			var free_ := not tale.is_empty() or o.go > 0
 			if w:
 				lead = false
 				stride(o, p, clampf((absf(o.vx) - 4.6) / 2.6, 0, 1), free_)
@@ -1340,6 +1421,14 @@ func target(o: FS):
 				lead = false
 				p = [1.5 * b, 1.0 * q, -8.0, -13.0, 10.0, -3.0, 4 + 2 * q, 18 + 3 * b, 6 + 2 * q, 22 + 3 * b, 40 + 4 * z, 3.0 * q, 0.0]
 				dip = 0.0
+		"drive":
+			# standing in a racing cart, leaning into the reins
+			var w := sin(T * .8)
+			p = [13 + 3 * w, -2.0 - 2 * w, 8.0, -20.0, -10.0, -30.0, 50 + 3 * w, 86 + 4 * w, 56 - 3 * w, 92 - 4 * w, 150.0, 0.0, 0.0]
+			s = .4
+			plant = false
+			lead = false
+			dip = 0.0
 		"ride":
 			# up in the saddle, moving with the animal
 			var w := sin(T * .21)
@@ -1587,6 +1676,16 @@ func tick():
 	for o in f:
 		if o.st == "statue" and o.turn < 1: o.turn = minf(1, o.turn + .011)
 		o.dm += ((clampf(1.05 - o.hp / 100.0, 0, 1) if phase != "select" else 0.0) - o.dm) * .04
+	if tale:
+		tale_tick()
+		for i in mini(2, f.size()):
+			var o := f[i]
+			if o.st in ["gone", "statue"]: continue
+			o.t += 1
+			if o.st in ["down", "fly", "hit"]: o.t = mini(o.t, 60)
+			target(o)
+			F3[i].spring(0, t + i * 40)
+		return
 	if phase in ["walk", "scene"]:
 		if freeze > 0:
 			freeze -= 1
@@ -1640,7 +1739,7 @@ func move_ents():
 		e.vy += e.g
 		e.x += e.vx
 		e.y += e.vy
-		for o in (([f[0]] if e.n else f.slice(1)) if phase != "walk" else ([f[0]] if e.n else f.slice(2, 4))):
+		for o in (f.slice(0, 2) if e.get("all") else ([f[0]] if e.n else f.slice(1)) if phase != "walk" else ([f[0]] if e.n else f.slice(2, 4))):
 			if e.hs.has(o.n) or e.d <= 0 or not hitbox([e.x - e.w, e.y - e.h, e.x + e.w, e.y + e.h], body(o)) or not hurt(o, e.o, e.hv, o.x, clampf(e.y, -150, -20)): continue
 			e.hs[o.n] = 1
 			if not e.k in ["flood", "legion", "column", "crack", "glow", "tornado", "ship", "moose", "train", "tank", "boat", "horse", "flame", "plane", "guard", "chariot", "bronze", "flora", "obelisk", "phalanx", "libtree", "camel", "elephant", "stallion", "fireship", "gear"]: e.life = 0
@@ -1894,6 +1993,7 @@ func render(n: int):
 		m.fs = (o.x - x) / U * o.f
 		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, sit = .3 if o.st == "ride" else 0.0, plant = o.pk * (1 - mw), dip = maxf(0, dip), sz = lz, cl = [o.mc, mf, mw, o.mu, o.mz] if o.mc else null, seq = o.seq, dn = n})
 		m.place(x, -y + (adv.MOUNT.get(adv.run.get("m", ""), [0.0])[0] * U if o.st == "ride" else 0.0), o.f)
+		if phase == "walk" and adv.stops.on(): adv.stops.seat(i, m)
 		m.visible = not (phase == "ending" and i)
 	var w := shot_for()
 	var k: float = 1.0 if not shown else 1 - pow(1 - w.k, (clampf(dt * 60, 0, 6) * (0.0 if paused else 1.0)) if is_processing() else float(maxi(1, n) if n else 0))
@@ -1930,6 +2030,20 @@ var fz := 1
 var koa := 0
 var att := CameraAttributesPractical.new()
 func shot3() -> Dictionary:
+	if f.size() and phase in ["walk", "scene"] and adv.stops.on(): return adv.stops.cam()
+	if tale and f.size() > 1:
+		# whoever speaks gets the picture. the first line shows them both
+		var o: FS = tale.o
+		if o.st in ["statue", "down", "fly", "daze"]: o = f[1 - o.n]
+		var hd: Vector3 = F3[o.n].at(Fighter3.HEAD)
+		var s := float(o.f)
+		var e := 1 - pow(1 - clampf(tale.t / 200.0, 0, 1), 2)
+		if tale.i == 0 and tale.wide:
+			var m := (a_x() + b_x()) / 2 / U
+			var w := absf(a_x() - b_x()) / U
+			return {k = "tale0", p = Vector3(m + (4 - 8 * e), 10.5, 30 + w * .75), l = Vector3(m, maxf(9.0, maxf(F3[0].at(Fighter3.HEAD).y, F3[1].at(Fighter3.HEAD).y) * .56), 0), v = 34.0, cut = true}
+		var side := 13.0 if tale.i % 2 else 8.0
+		return {k = "tale%d" % tale.i, p = Vector3(hd.x + s * (side - 2 * e), hd.y - 1.2, 19 - 2.5 * e), l = Vector3(hd.x + s * 1.5, hd.y - 2.2, 0), v = 32.0, cut = true}
 	if not sv.cine or f.size() < 2 or phase in ["select", "walk", "scene", "ending", "load"]: return {}
 	var a := f[0]
 	var b := f[1]
@@ -1984,7 +2098,7 @@ func film(p0: Vector3, size0: float, off0: float, dt: float, n: int):
 	# a soft lamp near the camera, so a face never gets lost in the dark
 	arena.face.light_energy = 1.5 * cw * (3.4 if dark > 0 else 1.0) * (0.0 if cn == "ko" else 1.0)
 	if cs: arena.face.position = cs.l + (cs.p - cs.l) * .55 + Vector3(0, 5, 0)
-	att.dof_blur_far_enabled = cw > .5 and Arena.hq
+	att.dof_blur_far_enabled = cw > .5 and Arena.hq and not adv.stops.on()
 	if cw <= 0 or cs.is_empty():
 		cam.rotation = Vector3.ZERO
 		cam.position = p0
@@ -2004,4 +2118,6 @@ func film(p0: Vector3, size0: float, off0: float, dt: float, n: int):
 	att.dof_blur_far_distance = p.distance_to(cs.l) + 14
 	att.dof_blur_far_transition = 22
 	att.dof_blur_amount = .055
+func a_x() -> float: return f[0].x
+func b_x() -> float: return f[1].x
 func a_win(o: FS) -> bool: return o.st == "win"
