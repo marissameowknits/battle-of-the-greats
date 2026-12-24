@@ -97,6 +97,38 @@ func ride():
 	var a := g.f[0]
 	for k in ["l", "r", "u", "d", "b"]: a.I[k] = 0
 	for e in g.adv.items: if e.what == "gate" and e.age >= 0 and e.x - a.x > 95 and e.x - a.x < 150: a.I.u = 1
+func race_drive(_i: int):
+	var a := g.f[0]
+	for k in ["l", "r", "u", "d", "b"]: a.I[k] = 0
+	var r: Dictionary = g.adv.run
+	if r.get("k", "") == "c":
+		var me: Dictionary = r.cars[0]
+		if r.t in [200, 360, 470]: a.buf.p = 5
+		if r.t % 16 == 0:
+			for o in r.obs:
+				var d: float = o.P - me.P
+				if o.n == 0 and o.lane == me.lane and d > 30 and d < 300:
+					a.I["u" if me.lane < 1 or r.t % 32 == 0 and me.lane == 1 else "d"] = 1
+					break
+	g.tick()
+	g.render(1)
+func sail():
+	var a := g.f[0]
+	for k in ["l", "r", "u", "d", "b"]: a.I[k] = 0
+	var r: Dictionary = g.adv.run
+	if r.get("k", "") == "s":
+		var t = null
+		for q in r.ships: if not q.down and (t == null or absf(q.x - 52.4) < absf(t.x - 52.4)): t = q
+		var run := 0
+		for b in r.balls: if not b.me and absf(b.b.x * 12.4 - a.x) < 80: run = 1 if a.x >= b.b.x * 12.4 else -1
+		if run: a.I["r" if run > 0 else "l"] = 1
+		elif t:
+			var x: float = t.x + t.v * t.d * 40
+			var w: float = (52.4 + (x - 52.4) * 40 / (40 - t.z)) * 12.4
+			if absf(w - a.x) > 14: a.I["r" if w > a.x else "l"] = 1
+			elif r.cd == 0: a.buf.p = 4
+	g.tick()
+	g.render(1)
 func hush():
 	clean()
 	if g.adv.ban: g.adv.ban.visible = false
@@ -474,5 +506,152 @@ func _ready():
 				g.render(1)
 			clean()
 			await snap(84)
+	if "C" in only:
+		seed(5)
+		await area("b4", "caes", "", ["linc"], 60)
+		begin("c1")
+		for i in 330: race_drive(i)
+		for i in 104:
+			for q in 2: race_drive(330 + i * 2 + q)
+			hush()
+			await snap(104)
+		g.adv.close()
+	if "S" in only:
+		seed(4)
+		await area("d12", "eliz", "", ["linc"], 60)
+		begin("n1")
+		for i in 60: sail()
+		for i in 118:
+			for q in 2: sail()
+			hush()
+			await snap(118)
+		g.adv.close()
+	if "H" in only:
+		seed(9)
+		await area("g0", "tubm", "", ["linc"], 60)
+		begin("h1")
+		var a := g.f[0]
+		var r: Dictionary = g.adv.run
+		a.x = r.peds[1] - 150
+		var PX: float = r.peds[1]
+		for q in r.men.slice(1): g.adv.items.erase(q.e)
+		r.men = r.men.slice(0, 1)
+		for e in g.adv.items: if e.what == "key":
+			e.at3.x = (PX + 215) / 12.4
+			e.x = PX + 215
+		var m: Dictionary = r.men[0]
+		m.x = PX + 430
+		m.v = 3.5
+		m.d = -1
+		m.x0 = PX - 1400
+		m.x1 = r.peds[1] + 560
+		for i in 116:
+			for q in 2:
+				for z in ["l", "r", "u", "d", "b"]: a.I[z] = 0
+				m.stop = 0
+				if m.x > PX - 90:
+					if a.x < r.peds[1] - 6 and r.st == 0: a.I.r = 1
+					else: a.I.b = 1
+				else: a.I.r = 1
+				g.tick()
+				g.render(1)
+			hush()
+			await snap(116)
+		g.adv.close()
+	if "G" in only:
+		var w := [["b10", "spar", 3], ["d11", "eliz", 7], ["c9", "tomo", 2]]
+		for j in w.size():
+			seed(w[j][2])
+			await area(w[j][0], w[j][1], "", ["linc"], 60)
+			g.adv.told[w[j][0]] = 1
+			g.adv.items = []
+			g.adv.groups = []
+			g.f[0].x = 900
+			g.adv.enter(1)
+			for i in 420:
+				if g.phase == "fight": break
+				if g.tale: g.tale_end()
+				g.tick()
+				g.render(1)
+			if j == 0: begin("g1")
+			g.f[1].hp = 60
+			g.time = 60 * 49
+			g.adv.stops.hz = 2
+			var X: float = (g.f[0].x + g.f[1].x) / 2
+			for i in 44:
+				if i == 1: g.adv.stops.marks.append({x = g.f[1].x + 40, t = 14})
+				if i == 3: g.adv.stops.marks.append({x = X - 190, t = 4})
+				if i == 9: g.adv.stops.marks.append({x = X + 250, t = 4})
+				for q in 2:
+					g.cpu(g.f[0], g.f[1])
+					for o in g.f: o.hp = clampf(o.hp, 40, 66)
+					g.tick()
+					g.render(1)
+				hush()
+				await snap(9999, 0)
+			g.adv.close()
+	if "J" in only:
+		g.sv.rv = {}
+		await area("b3", "caes", "", ["linc"], 60)
+		g.adv.items = []
+		g.adv.groups = []
+		g.f[0].x = 700
+		g.adv.enter(1)
+		for i in 600:
+			if g.tale: break
+			g.tick()
+			g.render(1)
+		begin("j1")
+		for i in 126:
+			if i in [40, 84]: g.tale_next(true)
+			for q in 2:
+				g.tick()
+				g.render(1)
+			if g.ui.talev: g.ui.talev.visible = false
+			clean()
+			await snap(126)
+		g.adv.close()
+	if "W" in only:
+		await area("b10", "spar", "glad", ["linc"], 900)
+		g.adv.S.wep = ["glad", "axe"]
+		g.adv.S.eq = "glad"
+		g.sv.chip = 20
+		g.sv.wx = {}
+		g.adv.node = g.adv.find("b7")
+		g.phase = "camp"
+		begin("k1")
+		for i in 64:
+			if i % 16 == 0:
+				g.sv.wx = {glad = i / 16}
+				g.adv.S.coin = 900 - [0, 102, 284, 616][i / 16]
+				g.sv.chip = 20 - [0, 2, 7, 16][i / 16]
+				if i and dry: g.snd.play("clang", 1.0, .8)
+				g.adv.show_market(true)
+				if not dry:
+					RenderingServer.render_loop_enabled = true
+					await get_tree().process_frame
+					await get_tree().process_frame
+			await snap(64)
+		await area("b10", "spar", "glad", ["linc"], 60)
+		g.sv.wx = {glad = 3}
+		g.adv.told["b10"] = 1
+		g.adv.enter(1)
+		for i in 420:
+			if g.phase == "fight": break
+			if g.tale: g.tale_end()
+			g.tick()
+			g.render(1)
+		begin("k2")
+		g.f[1].hp = 100
+		g.f[1].x = g.f[0].x + 105
+		for i in 46:
+			for q in 2:
+				for o in g.f: o.I = {l = 0, r = 0, u = 0, d = 0, b = 0}
+				if i * 2 + q in [6, 40, 66]: g.press(0, "p" if i > 5 else "k")
+				g.tick()
+				g.render(1)
+			hush()
+			await snap(46)
+		g.adv.close()
 	print("done")
 	get_tree().quit()
