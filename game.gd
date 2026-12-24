@@ -232,10 +232,18 @@ func top_rung() -> bool: return rung >= ladder.size() - 1
 func day_key(o := 0) -> String:
 	var d := Time.get_datetime_dict_from_unix_time(int(Time.get_unix_time_from_system()) + Time.get_time_zone_from_system().bias * 60 + o * 86400)
 	return "%d-%02d-%02d" % [d.year, d.month, d.day]
+var dh := 0
+func dn(k: int) -> int:
+	dh = ((dh ^ (dh >> 15)) * 2246822507) & 0xffffffff
+	dh = dh ^ (dh >> 13)
+	return dh % k
+# the same sum as on the website, so everyone gets the same rival
 func today() -> Dictionary:
-	var r := RandomNumberGenerator.new()
-	r.seed = day_key().hash()
-	return {i = r.randi() % roster.size(), st = D.arenas[r.randi() % D.arenas.size()][0], r = RULES[r.randi() % RULES.size()]}
+	dh = 2166136261
+	for c in day_key().to_ascii_buffer(): dh = ((dh ^ c) * 16777619) & 0xffffffff
+	var i := dn(roster.size())
+	var st: String = D.arenas[dn(D.arenas.size())][0]
+	return {i = i, st = st, r = RULES[dn(RULES.size())]}
 func streak() -> int: return int(sv.ds) if sv.day == day_key() or sv.day == day_key(-1) else 0
 
 # ---------- loading ----------
