@@ -37,6 +37,7 @@ const S={
  fire:()=>{for(let i=0;i<10;i++)nz({f:600+Math.random()*1600,q:1,v:.13,d:.05,t:i*.05});nz({f:320,q:.5,v:.34,a:.1,d:.6})},
  wave:()=>{nz({f:260,f2:1300,q:.5,v:.5,a:.3,d:.9});nz({f:4200,q:.6,v:.12,a:.4,d:.9})},
  wind:()=>{nz({f:380,f2:1100,q:3,v:.5,a:.4,d:1.1});nz({f:900,f2:300,q:4,v:.24,a:.2,d:1.2})},
+ bark:()=>{for(let i=0;i<9;i++){const t=i*.13+Math.random()*.06,f=430+Math.random()*260;tn({f,f2:f*.55,d:.09,v:.3,t,w:'sawtooth'});nz({f:f*3,q:1.4,v:.3,d:.07,t})}},
  hooves:()=>{for(let i=0;i<14;i++){const t=(i*.42/3+(i%3===2?.05:0));nz({f:420+(i%2)*160,q:2.6,v:.42,d:.05,t});tn({f:120,f2:60,d:.07,v:.26,t})}},
  march:()=>{for(let i=0;i<8;i++){nz({f:260,q:1,v:.5,d:.08,t:i*.19});ring(1500,.015,.1,i*.19)}},
  train:()=>{[523,622,740].forEach(f=>tn({f,f2:f*.97,d:1.1,v:.09,a:.06,w:'square'}));for(let i=0;i<12;i++)nz({f:520,q:.7,v:.34,d:.07,t:.2+i*.1})},
@@ -50,7 +51,7 @@ const S={
  sour:()=>[370,392.5,523].forEach(f=>tn({f,f2:f*.93,d:.7,v:.1,w:'sawtooth'})),bird:()=>{for(let i=0;i<5;i++)tn({f:2100+i*160,f2:3000,d:.07,v:.07,t:i*.08})},
  shout:()=>crowd(1.3,.5),blast:()=>{S.boom();S.fire()}};
 const KIND={asp:'hiss',ball:'boom',bolt:'bolt',orb:'geiger',arrow:'bow',ink:'splat',wave:'horn',keg:'fire',apple:'whoosh',star:'ice',scroll:'paper',crate:'whoosh',curtain:'clang',note:'sour',glider:'whoosh',axe:'whoosh',spear:'bow',medal:'bell',paint:'splat',obelisk:'quake',swallow:'bird',slash:'clang',cleaver:'clang',paper:'paper',root:'quake',nugget:'bell',goldarrow:'bow',mace:'whoosh',rose:'whoosh',card:'paper'};
-const SUP={cura:'quake',cleo:'wave',caes:'march',joan:'bow',tomo:'wind',napo:'boom',tesl:'bolt',linc:'boom',curi:'geiger',shak:'wind',beet:'fate',blac:'wave',newt:'whoosh',tedd:'hooves',tubm:'train',sunt:'bow',leon:'boom',wash:'wave',jeff:'paper',gran:'boom',ikee:'boom',stal:'wind',muss:'train',nero:'fire',crom:'hooves',nzin:'march',boud:'hooves',cath:'hooves',frid:'bird',rame:'hooves',aris:'bird',alex:'march',spar:'fire',doug:'horn',tous:'quake',mans:'march',aman:'quake',wuze:'hooves',eliz:'fire',adal:'clang'};
+const SUP={fdro:'wave',lbjo:'hooves',nixo:'march',reag:'bolt',kenn:'boom',arms:'boom',chis:'clang',that:'clang',gorb:'quake',qeii:'bark',cast:'boom',amin:'bell',gadd:'quake',ceau:'march',cura:'quake',cleo:'wave',caes:'march',joan:'bow',tomo:'wind',napo:'boom',tesl:'bolt',linc:'boom',curi:'geiger',shak:'wind',beet:'fate',blac:'wave',newt:'whoosh',tedd:'hooves',tubm:'train',sunt:'bow',leon:'boom',wash:'wave',jeff:'paper',gran:'boom',ikee:'boom',stal:'wind',muss:'train',nero:'fire',crom:'hooves',nzin:'march',boud:'hooves',cath:'hooves',frid:'bird',rame:'hooves',aris:'bird',alex:'march',spar:'fire',doug:'horn',tous:'quake',mans:'march',aman:'quake',wuze:'hooves',eliz:'fire',adal:'clang'};
 /* ---------- crowds and places ---------- */
 let bed=[];const HAS={arena:1,stage:1,hall:1};
 function crowd(v=1,d=1.4){for(const[f,q,k]of[[620,1.6,1],[1150,2,.8],[2100,1.6,.35]])nz({f:f*(.94+Math.random()*.1),f2:f*1.12,q,v:.34*v*k,a:.18,d});for(let i=0;i<9;i++){const f=260+Math.random()*420;tn({f,f2:f*(1.1+Math.random()*.3),sl:.4,d:.35+Math.random()*d*.6,v:.022*v,a:.08,w:'sawtooth',t:Math.random()*.5})}for(let i=0;i<26*v;i++)nz({f:1500+Math.random()*1500,q:1.4,v:.06*v,d:.018,t:.2+Math.random()*d})}
@@ -72,6 +73,8 @@ function dn(t,f,q,d,v){const s=A.createBufferSource(),b=A.createBiquadFilter(),g
 /* ---------- themes: every tune is original. Letters are scale steps, - holds, . rests; 8 steps to a bar ---------- */
 const maj=[0,2,4,5,7,9,11],min=[0,2,3,5,7,8,10],har=[0,2,3,5,7,8,11],dor=[0,2,3,5,7,9,10],hij=[0,1,4,5,7,8,10],mix=[0,2,4,5,7,9,10],pen=[0,2,4,7,9],ins=[0,1,5,7,8],mip=[0,3,5,7,10],phr=[0,1,3,5,7,8,10];
 const TH={
+ moon:{b:66,r:48,s:mix,c:'0530 0640',l:['glass','e-------g---....|d-------c---....|h-------g---e---|d-----------....'],a:['harp','0..4 ..2.'],p:'pad',d:{}},
+ berl:{b:124,r:45,s:min,c:'0052 0036',l:['fiddle','a-a-c-e-|d-c-a---|a-a-c-e-|g-e-d---|h-h-g-e-|d-e-c---|a-c-d-e-|d---a---'.split('|').reduce((p,c,i)=>p+(i%2?c+'|':c),'').slice(0,-1)],a:['reed','0202 0424'],p:'pad',d:{B:'x...x...',S:'..x...x.',H:'x.xxx.xx'}},
  menu:{b:112,r:50,s:har,c:'0053 0344',l:['brass','a--ce-d-c--ba---|a--cf-e-d--bc---|e--gh-g-f--ed---|c-b-a-b-g---....'],a:['harp','0246 4202'],p:'pad',d:{B:'x..x..x.',S:'....x..x',T:'..x...x.'}},
  nile:{b:104,r:50,s:hij,c:'0010 0610',l:['reed','a--b-c-ba---....|c-d-c-b-c-b-a-..|e---dcd-c-b-a---|b-c-b-a-a---....'],a:['oud','0.42 0.24'],p:'pad',d:{B:'x.....x.',T:'..x.x..x',H:'x.xxx.xx'}},
  arena:{b:126,r:45,s:min,c:'0065 0364',l:['brass','a-a-e---d-c-d---|c-c-g---f-e-d---|h---g-f-e---c---|d-d-c-b-a---....'],a:['str','0.0. 0.00'],p:'choir',d:{B:'x..xx...',T:'....x.xx',S:'x...x...',A:'x.......'}},

@@ -63,7 +63,8 @@ dict(id='revolt',name='Revolutions',years='1760 to 1865',sub='Everyone wants to 
  n('e13','f','The first program',(-3,52),'lab',('e14',),'adal','1843',w=2),
  n('e14','f','Napoleon’s guns',(3,47.5),'castle',(),'napo','1812',w=3,boss=1)]),
 dict(id='modern',name='The 1900s',years='1901 to 1953',sub='Electric light, loud radios, and the last door.',nodes=[
- n('f1','f','The badlands',(-97,46),'plain',('f2','f3'),'tedd','1901',w=1),
+ n('f1','f','The badlands',(-97,46),'plain',('f2','f3','f12'),'tedd','1901',w=1),
+ n('f12','f','The great dam',(-114,36),'plain',('f4','f5'),'fdro','1935',w=2),
  n('f2','r','Bull moose run',(-88,50),'snow',('f4',),sub='Yes, a moose.',m='moose'),
  n('f3','f','The blue house',(-97,21),'patio',('f4','f5'),'frid','1940',w=2),
  n('f4','f','The coil room',(-74,41),'lab',('f6','f7'),'tesl','1901',w=2),
@@ -74,11 +75,30 @@ dict(id='modern',name='The 1900s',years='1901 to 1953',sub='Electric light, loud
  n('f9','f','The balcony',(13,42),'arena',('f10','f11'),'muss','1936',w=2),
  n('f10','e','The night express',(25,50),'snow',('f11',),sub='It is not going to stop',m='late'),
  n('f11','f','The winter that wouldn’t end',(39,56),'snow',(),'stal','1942',w=4,boss=1)]),
+dict(id='cold',name='The Cold War',years='1957 to 1989',sub='Two giants, one wall, and a very long phone call.',nodes=[
+ n('h1','f','The president’s desk',(-77,39),'hall',('h2','h3'),'kenn','1961',w=1),
+ n('h2','f','Havana',(-82,20),'patio',('h5','h6'),'cast','1962',w=2),
+ n('h3','f','The ranch',(-104,30),'plain',('h4','h7'),'lbjo','1965',w=2),
+ n('h4','r','Round up',(-112,44),'plain',('h8',),sub='The longhorns got out',m='stallion'),
+ n('h5','m','Duty free',(-58,32),'mali',('h9','h10'),sub='Spend your coins'),
+ n('h6','f','Tranquility Base',(-52,6),'moon',('h9','h10'),'arms','1969',w=1),
+ n('h7','f','The campaign office',(-74,49),'hall',('h11',),'chis','1972',w=2),
+ n('h8','f','The tape room',(-90,54),'hall',('h11',),'nixo','1974',w=2),
+ n('h9','f','Kampala',(32.6,0.3),'court',('h14',),'amin','1976',w=2),
+ n('h10','f','Tripoli',(13,31),'mali',('h14','h15'),'gadd','1986',w=2),
+ n('h11','q','The garden party',(-28,58),'castle',('h12','h13'),sub='Everyone is being very polite',ask=['What did Neil Armstrong say had landed?',['The Eagle','The Falcon','The Raven'],0]),
+ n('h12','f','The palace garden',(-10,60),'castle',('h15',),'qeii','1977',w=2),
+ n('h13','f','Number Ten',(-9,48),'hall',('h15',),'that','1982',w=2),
+ n('h14','e','The border run',(24,36),'snow',('h17',),sub='That is a tank',m='tankm'),
+ n('h15','f','The speech',(8,52),'berl',('h16',),'reag','1987',w=2),
+ n('h16','f','The night it opened',(37,56),'berl',('h17',),'gorb','1989',w=2),
+ n('h17','f','The last balcony',(28,46),'snow',(),'ceau','1989',w=4,boss=1)]),
 dict(id='home',name='The Museum',years='Outside of time',sub='You came back stronger. He didn’t expect that.',nodes=[
  n('g1','f','The last pedestal',(-30,40),'museum',(),'cura','Finish it',w=3,boss=1)])]
 QZ={'a5':'sunt','a7':'aris','b3':'cleo','b8':'boud','c1':'mans','c8':'tomo','d5':'shak','d10':'nzin','d11':'blac','e1':'wash','e12':'linc','e11':'doug','f4':'tesl','f3':'frid'}
 CH={w:AR[w]['choice'] for w in('nero','napo','stal','cura')}
 CH['muss']=dict(q='Mussolini is still talking. The stone has reached his chest, and he hasn’t noticed.',ask=['Free him','Leave him in stone'])
+CH['ceau']=dict(q='Ceaușescu is still waving at a crowd that left hours ago. The stone is up to his collar.',ask=['Free him','Leave him in stone'])
 for w in CH:CH[w]={k:v for k,v in CH[w].items() if k in('q','ask')}
 # the first thing each one says when you walk up
 SAY={}
@@ -87,17 +107,25 @@ for w in R:
         m=[x['t'] for x in AR[w]['meet'] if x['w']!='me'];SAY[w]=m[0]
     else:SAY[w]=R[w]['q'][0][0]
 SAY['cura']='You walked all the way back. Nobody has ever wanted to come back.'
-END=old['end'];END['free0']=END['free0'].replace('Three pedestals','Four pedestals').replace('for those three','for those four');END['free3']=END['free3'].replace('those three','those four');END['leave0']=END['leave0'].replace('three tyrants','four tyrants')
-WP=[dict(id='khop',name='Khopesh',era=0,cost=60,d=1.10,r=8,fx='',t='Egypt’s curved bronze sword.',up='Hits 10% harder.'),
+END=old['end'];END['free0']=END['free0'].replace('Three pedestals','Five pedestals').replace('for those three','for those five');END['free3']=END['free3'].replace('those three','those five');END['leave0']=END['leave0'].replace('three tyrants','five tyrants')
+WP=[dict(id='khop',name='Khopesh',era=0,cost=0,d=1.10,r=8,fx='',t='Egypt’s curved bronze sword.',up='Hits 10% harder.'),
  dict(id='spear',name='Bronze spear',era=0,cost=90,d=1.05,r=34,fx='',t='The weapon most ancient armies actually carried.',up='Much longer reach.'),
  dict(id='glad',name='Gladius',era=1,cost=130,d=1.18,r=8,fx='',t='A Roman soldier’s short sword.',up='Hits 18% harder.'),
+ dict(id='trid',name='Trident',era=1,cost=150,d=1.12,r=32,fx='',t='The net fighter’s weapon in the Roman arena.',up='Long reach, harder hits.'),
  dict(id='torch',name='Torch',era=1,cost=170,d=1.08,r=10,fx='burn',t='Lit from the great fire of Rome.',up='Sets people on fire.'),
  dict(id='axe',name='Dane axe',era=2,cost=210,d=1.32,r=18,fx='',t='A two-handed axe from the Viking age.',up='Hits 32% harder.'),
  dict(id='tachi',name='Tachi',era=2,cost=250,d=1.2,r=24,fx='',t='The long curved sword samurai wore on horseback.',up='Hits harder and reaches further.'),
+ dict(id='nagi',name='Naginata',era=2,cost=280,d=1.16,r=40,fx='',t='A blade on a pole. Tomoe Gozen’s time knew it well.',up='The longest reach of all.'),
+ dict(id='rapi',name='Rapier',era=3,cost=270,d=1.14,r=26,fx='zeal',t='Long, thin, and carried by anyone who wanted to look important.',up='Each hit fills your Super faster.'),
  dict(id='cutl',name='Cutlass',era=3,cost=290,d=1.22,r=12,fx='coin',t='Short enough to swing below deck.',up='Hits harder. Minions drop more coins.'),
  dict(id='mace',name='Flanged mace',era=3,cost=330,d=1.34,r=10,fx='push',t='Made to dent armor.',up='Knocks people far back.'),
+ dict(id='toma',name='Tomahawk',era=4,cost=360,d=1.3,r=6,fx='zeal',t='Used by Native nations and soldiers alike in the 1700s.',up='Hits 30% harder and fills your Super faster.'),
  dict(id='sabre',name='Cavalry sabre',era=4,cost=400,d=1.38,r=22,fx='',t='Carried by nearly every army in Napoleon’s time.',up='Hits 38% harder.'),
- dict(id='coil',name='Coil staff',era=5,cost=520,d=1.3,r=24,fx='bolt',t='Tesla would like it back when you’re done.',up='Heavy hits call lightning.')]
+ dict(id='umbr',name='Umbrella',era=5,cost=440,d=1.2,r=22,fx='heal',t='Edwardian Londoners really were taught to fight with these.',up='Heavy hits heal you a little.'),
+ dict(id='shov',name='Trench shovel',era=5,cost=480,d=1.44,r=10,fx='push',t='Soldiers in World War I sharpened the edges.',up='Hits 44% harder and knocks people back.'),
+ dict(id='coil',name='Coil staff',era=5,cost=520,d=1.3,r=24,fx='bolt',t='Tesla would like it back when you’re done.',up='Heavy hits call lightning.'),
+ dict(id='bat',name='Baseball bat',era=6,cost=560,d=1.5,r=14,fx='push',t='Castro and Eisenhower both loved the game.',up='Hits 50% harder. Home run.'),
+ dict(id='guit',name='Electric guitar',era=6,cost=640,d=1.4,r=20,fx='bolt',t='Louder than any speech of the 1980s.',up='Heavy hits call lightning.')]
 for e in E:
     N=e['nodes'];P0=np.array([XY(*q['ll']) for q in N]);w0=max(1150.,np.ptp(P0[:,0])*1.28,np.ptp(P0[:,1])*2.35);w0=min(w0,W)
     P=P0.copy();D0=w0*.082
@@ -113,11 +141,11 @@ for e in E:
         if 0:q['qz']=Q[QZ[q['id']]]
     ids={q['id'] for q in N};assert all(t in ids for q in N for t in q['to'])
 who=[q['who'] for e in E for q in e['nodes'] if q['who']];assert len(who)==len(set(who));print(len(who),set(R)-set(who),sum(len(e['nodes']) for e in E))
-J=dict(eras=E,choice=CH,say=SAY,end=END,weapons=WP,tyr=['nero','muss','napo','stal'],start='tubm',pieces=3)
+J=dict(eras=E,choice=CH,say=SAY,end=END,weapons=WP,tyr=['nero','muss','napo','stal','ceau'],start='tubm',pieces=3)
 json.dump(J,open('/home/claude/gd/game/data/journey.json','w'),ensure_ascii=False,separators=(',',':'))
 import cv2
 S=[]
-for e in E[:6]:
+for e in E[:7]:
     im=cv2.imread('map.jpg');D={q['id']:q for q in e['nodes']};x,y,w=e['view'];x0=int((x-w/2)*W);y0=int(y*H-w*W*.28);k=900/(w*W);im=cv2.warpAffine(im,np.array([[k,0,-x0*k],[0,k,-y0*k]]),(900,505));f=lambda q:(int((q['x']*W-x0)*k),int((q['y']*H-y0)*k))
     for q in e['nodes']:
         for t in q['to']:cv2.line(im,f(q),f(D[t]),(30,30,160),2)
