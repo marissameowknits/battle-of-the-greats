@@ -202,6 +202,33 @@ func update(G, t: float, f3: Array, moved: bool):
 				quad(c + d * r * .4 + w, c + d * r * .4 - w, c + d * r, c + d * r, Color(3, 2.4, 1.4, a), Color(1, .6, .2, 0))
 		elif p.r > 12: smk.dot(Vector3(x, y, 1.2), p.r / 4.2 * (1.6 - p.l / 40.0), p.col, minf(.3, p.l / 60.0))
 		else: hot.dot(Vector3(x, y, 1.6), p.r / 5.5, Color(p.col.r * 2.4, p.col.g * 2.4, p.col.b * 2.4), minf(1, p.l / 10.0))
+	# rings of dust and light running out along the floor
+	for r in G.rings.duplicate():
+		if moved: r[1] += 1.0 / 22
+		if r[1] >= 1:
+			G.rings.erase(r)
+			continue
+		var e: float = 1 - pow(1 - r[1], 2.5)
+		var a: float = pow(1 - r[1], 1.6) * .8
+		var R0: float = 11 * r[2] * e
+		var R1: float = R0 + 2.4 * r[2] * (1 - e * .6)
+		for i in 32:
+			var u := i / 32.0 * TAU
+			var v := (i + 1) / 32.0 * TAU
+			var c: Color = r[3]
+			var o := Vector3(r[0], .12, 0)
+			c.a = a
+			quad(o + Vector3(cos(u), 0, sin(u)) * R0, o + Vector3(cos(v), 0, sin(v)) * R0, o + Vector3(cos(u), 0, sin(u)) * R1, o + Vector3(cos(v), 0, sin(v)) * R1, Color(c.r, c.g, c.b, 0), c)
+	# power gathering round someone about to let go of a Super
+	if G.dark > 4 and G.freeze > 0:
+		for o in G.f.slice(0, 2):
+			if o.st != "cast": continue
+			var e: float = 1 - G.freeze / float(maxi(1, G.fz))
+			for i in 46:
+				var h := fmod(i * .618 + e * 1.7, 1.0)
+				var w := i * 2.4 + e * 5
+				var R := (1 - h) * 5.5 + .9
+				hot.dot(Vector3(o.x / U + cos(w) * R, h * 14, sin(w) * R), .28 + .5 * h, Color(3.2, 1.3, 2.4) if i % 3 else Color(3.4, 2.7, 1.2), minf(1, e * 4) * sin(h * PI))
 	for i in mini(G.f.size(), 5):
 		var f = G.f[i]
 		var b: Fighter3 = f3[i]

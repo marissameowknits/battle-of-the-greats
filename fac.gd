@@ -4,7 +4,7 @@ func _ready():
 	var a := OS.get_cmdline_user_args()
 	var ar := Arena.new()
 	add_child(ar)
-	ar.open("castle")
+	ar.open("court")
 	var cam := Camera3D.new()
 	add_child(cam)
 	var P: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/game.json")).poses

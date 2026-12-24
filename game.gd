@@ -31,6 +31,9 @@ class FS:
 	var hit := false
 	var low := false
 	var bs := 0
+	var pb := 99
+	var rl := 99
+	var fit := 0
 	var dc := 0
 	var dd := 1
 	var jg := 0
@@ -122,7 +125,7 @@ var acc := 0.0
 var packs := {}
 var inp := [{}, {}]
 var fresh := []
-var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}}
+var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}}
 var auto := ""
 var adv
 # how far left and right people can walk
@@ -149,6 +152,7 @@ func _ready():
 	add_child(cam)
 	add_child(snd)
 	cam.current = true
+	cam.attributes = att
 	snd.mode = sv.snd
 	ui = load("res://ui.gd").new()
 	ui.G = self
@@ -185,6 +189,27 @@ func next_in(id: String):
 		if not is_open(x):
 			unlock([x])
 			return
+const FITS := ["Own colors", "Second colors", "Gold and black"]
+func fit_open(id: String, n: int) -> bool: return n < 2 or int(sv.fw.get(id, 0)) >= 3 or sv.all
+func fit_of(n: int) -> int:
+	var id: String = roster[pick[n]].id
+	if n == 0 or mode == "two":
+		var k := int(sv.fit.get(id, 0))
+		if n and pick[0] == pick[1]: k = 1 if int(sv.fit.get(id, 0)) != 1 else 0
+		return k if fit_open(id, k) else 0
+	return 0
+# every fighter's second colors: how far to turn the hue, and the tint for gray, black and white cloth
+func wear(i: int):
+	if i > 1 or F3[i] == null or f.size() <= i: return
+	var k := fit_of(i) if f[i].i < roster.size() and f[i].d.id == roster[pick[i]].id else 0
+	paint_fit(F3[i], f[i].d.id, k)
+func paint_fit(m: Fighter3, id: String, k: int):
+	var h := hash(id)
+	var turn: float = [2.1, 3.3, -1.9, 2.7, 1.5][h % 5]
+	var tint: Color = [Color(.5, .75, 1.35), Color(.45, 1.15, .75), Color(1.3, .55, .5), Color(.95, .6, 1.3), Color(1.3, .95, .45)][h / 5 % 5]
+	# people in dark suits get gold cloth and black trim instead of the other way round
+	m.look_param("fit", 3 if k == 2 and id in ["blac", "crom", "curi", "doug", "gran", "ikee", "linc", "muss", "spar", "stal", "tedd", "tesl", "aris", "leon"] else k)
+	m.look_param("dye", Vector4(tint.r, tint.g, tint.b, turn))
 func who(i: int) -> Dictionary: return roster[i] if i < roster.size() else D.extra[i - roster.size()]
 func live() -> bool: return phase == "fight" or phase == "walk"
 func foe_of(o: FS) -> FS: return (adv.tgt if o.n == 0 and phase == "walk" else f[1 if o.n == 0 else 0])
@@ -299,6 +324,7 @@ func refresh():
 	await need([roster[pick[0]].id, roster[pick[1]].id], stage)
 	if phase != "select": return
 	f = [mk(pick[0], 0), mk(pick[1], 1)]
+	for i in 2: wear(i)
 	shown = false
 	ui.redraw()
 	if me != want_r: refresh()
@@ -374,6 +400,8 @@ func begin_round():
 	for b in F3:
 		b.look_param("stone", 0)
 		b.look_param("turn", 1.0)
+	for i in 2: wear(i)
+	rings = []
 	ents = []
 	fx = []
 	phase = "intro"
@@ -437,7 +465,8 @@ func flow():
 			if a.hp <= 0 or b.hp <= 0:
 				say("K.O.", "", 80)
 				freeze = 22
-				slo = 46
+				slo = 62 if sv.cine else 46
+				koa = 0
 				snd.play("ko")
 				snd.hush(2.6)
 				snd.crowd()
@@ -523,6 +552,8 @@ func reward():
 	sv.w += 1
 	sv.st += 1
 	var id: String = w.d.id
+	sv.fw[id] = int(sv.fw.get(id, 0)) + 1
+	if sv.fw[id] == 3 and w.d.id == roster[pick[0]].id: ui.toast("", w.d.name + ", " + FITS[2].to_lower(), "New outfit")
 	if sv.w >= 5: unlock(["nzin", "boud"])
 	if sv.w >= 7: unlock(["eliz"])
 	if sv.w >= 10: unlock(["cath"])
@@ -594,6 +625,7 @@ func did(o: FS, k: String):
 		save()
 	if k == "air" and phase == "fight": unlock(["newt"])
 	if k == "combo5": unlock(["beet"])
+func robot(o: FS) -> bool: return auto != "" or o.n > 0 and mode != "two"
 func start(o: FS, name_: String):
 	o.mv = o.kit.M[name_]
 	if name_ == "punch":
@@ -608,6 +640,8 @@ func start(o: FS, name_: String):
 func dust(x: float, n := 6, k := 1.0):
 	var c := Color(D.floor[stage][1])
 	for i in n: fx.append({x = x + randf_range(-26, 26) * k, y = randf_range(-10, 0), vx = randf_range(-3.4, 3.4) * k, vy = randf_range(-2, -.2), l = randf_range(18, 34), col = c, r = maxf(12.1, randf_range(12.1, 19) * k), star = false})
+var rings := []
+func ring(x: float, k := 1.0, c := Color.WHITE): rings.append([x / U, 0.0, k, c])
 func chips(x: float, n := 8):
 	if D.floor[stage][0] == "stone":
 		for i in n: fx.append({x = x, y = -6.0, vx = randf_range(-8, 8), vy = randf_range(-9, -2), l = randf_range(12, 24), col = Color("#ffc060"), r = randf_range(2, 4), star = false})
@@ -649,6 +683,29 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	var push: float = h.get("push", 6)
 	var facing: bool = signf(a.x - o.x) == o.f or h.get("sp", false)
 	if o.st == "block" and facing and not (h.get("low") and not o.low):
+		# a block raised at the very last moment turns the attack around
+		if o.t <= 9 and o.pb > 26 and not h.get("sup") and (not robot(o) or randf() < [0.0, .05, .16][lvl]):
+			o.en = minf(100, o.en + 14)
+			o.bs = 0
+			o.pb = 0
+			o.flash = 5
+			spark(x, y, Color("#fff6e6"), 22)
+			ring(o.x + o.f * 30, .7, Color(.5, 1, 1))
+			freeze = 11
+			shake = 5
+			if not h.get("sp") and a.st in ["atk", "dash"]:
+				set_(a, "hit")
+				a.hk = true
+				a.stun = 38
+				a.pv[0] -= 16
+				a.pv[1] -= 12
+				a.vx = o.f * 5.0
+			snd.play("clang", 1.3, 1.25)
+			cc("metal rings, sharp and bright")
+			say("Counter!", "", 34)
+			buzz(45)
+			did(o, "counter")
+			return true
 		o.hp = maxf(1, o.hp - h.d * .12)
 		o.vx = -o.f * push * .8
 		a.en = minf(100, a.en + 3)
@@ -759,15 +816,17 @@ func do_super(o: FS, r: FS):
 	snd.hush(1.8)
 	snd.crowd("gasp")
 	buzz(60)
-	dark = 46
-	freeze = 40
-	say(o.d.su, "", 42)
+	dark = 64 if sv.cine else 46
+	freeze = 58 if sv.cine else 40
+	fz = freeze
+	say(o.d.su, "", freeze + 2)
 	talk(o, 95, false)
 	set_(o, "cast")
 	o.inv = 45
 	var far := r.x
 	o.fire = func():
 		shake = 12
+		ring(o.x, 1.5, Color(1, .6, .85))
 		var sn: String = D.sup.get(o.d.id, "boom")
 		snd.play(sn, 1.5)
 		cc(D.capt.get(sn))
@@ -887,6 +946,7 @@ func step(o: FS, r: FS):
 	o.il = L
 	o.ir = Rr
 	if o.dc > 0: o.dc -= 1
+	o.rl += 1
 	if o.y == 0 and not o.st in ["fly", "held"]: o.jg = 0
 	var fight := live()
 	if o.st in FREE and act:
@@ -916,7 +976,10 @@ func step(o: FS, r: FS):
 		elif take(b, "p"): start(o, "up" if Dn else "punch")
 		elif take(b, "k"): start(o, "low" if Dn else "kick")
 		elif Bk:
-			if o.st != "block": set_(o, "block")
+			if o.st != "block":
+				set_(o, "block")
+				o.pb = o.rl
+			o.rl = 0
 			o.vx = 0
 			if o.t == 14: did(o, "block")
 		elif Uu:
@@ -1097,6 +1160,7 @@ func step(o: FS, r: FS):
 				set_(o, "down")
 				shake = maxf(shake, 6)
 				dust(o.x, 9, 1.25)
+				ring(o.x, .8, Color(1, .9, .7))
 				snd.play("fall")
 				if phase == "ko": cc("body hits the ground")
 			elif o.st == "jump":
@@ -1790,11 +1854,11 @@ func render(n: int):
 	var yb0 := (-H * .515 if sel else -3.9)
 	var yb: float = yb0 + (CM.y - H * .56 - yb0) * clampf(CM.y / 12, 0, 1)
 	var sh := shake * .03
-	cam.position = Vector3(CM.x + sin(t / 60.0 * .7) * .12 + randf_range(-1, 1) * sh, c, dist)
 	var q := 2 / dist
-	cam.set_frustum(H * q, Vector2(0, (yb - c + H / 2) * q), 2, 1800)
+	var P0 := Vector3(CM.x + sin(t / 60.0 * .7) * .12 + randf_range(-1, 1) * sh, c, dist)
+	film(P0, H * q, (yb - c + H / 2) * q, dt, n)
 	arena.tick(1.0 if phase in ["ko", "end"] else (.75 if roar > 0 else 0.0))
-	arena.env.tonemap_exposure += (arena.ex * .68 * (.32 if dark > 0 else 1.0) - arena.env.tonemap_exposure) * .2
+	arena.env.tonemap_exposure += (arena.ex * .68 * ((.5 if cw > .5 else .32) if dark > 0 else 1.0) - arena.env.tonemap_exposure) * .2
 	for e in ents:
 		if e.delay <= 0 and D.fl.has(e.k):
 			arena.fxl.light_color = Color(D.fl[e.k])
@@ -1803,4 +1867,86 @@ func render(n: int):
 			break
 	fxn.update(self, t / 60.0, F3, n > 0)
 	ui.frame()
+# ---------- camera shots: the big moments leave the side view ----------
+var cw := 0.0
+var cs := {}
+var cn := ""
+var fz := 1
+var koa := 0
+var att := CameraAttributesPractical.new()
+func shot3() -> Dictionary:
+	if not sv.cine or f.size() < 2 or phase in ["select", "walk", "scene", "ending", "load"]: return {}
+	var a := f[0]
+	var b := f[1]
+	var pos := func(o: FS) -> Vector3: return Vector3(o.x / U, maxf(0, F3[o.n].at(Fighter3.HEAD).y), 0)
+	if phase == "intro" and t0 and pt < t0 - 10:
+		var o := a if mode != "adv" and pt < 106 else b
+		var e := clampf((pt - (0 if mode == "adv" or pt < 106 else 106)) / 100.0, 0, 1)
+		e = 1 - pow(1 - e, 2.2)
+		var h: Vector3 = pos.call(o)
+		var s := float(o.f)
+		# from the boots up to the face
+		return {k = "in%d" % o.n, p = Vector3(h.x + s * (15 - 5 * e), 2.2 + (h.y - 1.6) * e, 29 - 6 * e), l = Vector3(h.x + s * 2.6, 4.6 + (h.y - 5.6) * e, 0), v = 28.0, cut = true}
+	if dark > 4 and freeze > 0 and (a.st == "cast" or b.st == "cast"):
+		var o := a if a.st == "cast" else b
+		var e := 1 - freeze / float(maxi(1, fz))
+		e = e * e * (3 - 2 * e)
+		var h: Vector3 = pos.call(o)
+		var s := float(o.f)
+		return {k = "su", p = Vector3(h.x + s * (17 - 8 * e), h.y - 5.5 + 5 * e, 21 - 6 * e), l = Vector3(h.x + s * (2.0 - .9 * e), h.y - 1.6 + 1.1 * e, 0), v = 31 - 5 * e, cut = true}
+	if phase == "ko" and win and (slo > 0 or freeze > 0 and pt < 2) or phase == "fight" and freeze > 0 and slo > 0:
+		var l := f[1 - win.n] if win else (a if a.hp <= 0 else b)
+		var w := f[1 - l.n]
+		var s := signf(l.x - w.x) if l.x != w.x else 1.0
+		var e := clampf(1 - slo / 62.0, 0, 1)
+		var an := s * lerpf(-.12, -.72, e)
+		var m := Vector3((l.x * .55 + w.x * .45) / U, 9.0 + maxf(0, -l.y / U) * .4, 0)
+		var R := 38 + absf(l.x - w.x) / U * 1.15 + 5 * e
+		return {k = "ko", p = m + Vector3(sin(an) * R, -2.6, cos(an) * R), l = m, v = 32.0, cut = false}
+	if phase in ["end", "over"] or phase == "ko" and pt > 62:
+		if win == null: return {}
+		var st := f[1 - win.n]
+		var o := win
+		if st.st == "statue" and pt < 95 and phase == "end": o = st
+		elif win.st != "win": return {}
+		var h: Vector3 = pos.call(o)
+		var e := clampf(pt / 260.0, 0, 1) if phase != "over" else 1.0
+		var s := float(o.f)
+		return {k = "win%d" % o.n, p = Vector3(h.x + s * (13 - 9 * e), h.y - 4.6 + 2.2 * e, 24 + 2 * e), l = Vector3(h.x + s * .6, h.y - 2.6, 0), v = 33.0, cut = false}
+	return {}
+func film(p0: Vector3, size0: float, off0: float, dt: float, n: int):
+	var s := shot3()
+	var st: float = clampf(dt * 60, 0, 6) if is_processing() else float(maxi(1, n))
+	if paused: st = 0.0
+	if s:
+		if s.cut and s.k != cn: cw = 1.0
+		cw = minf(1, cw + st * .06)
+		cn = s.k
+		cs = s
+	else:
+		cw = maxf(0, cw - st * .075)
+		if cw == 0: cn = ""
+	# a soft lamp near the camera, so a face never gets lost in the dark
+	arena.face.light_energy = 1.5 * cw * (3.4 if dark > 0 else 1.0) * (0.0 if cn == "ko" else 1.0)
+	if cs: arena.face.position = cs.l + (cs.p - cs.l) * .55 + Vector3(0, 5, 0)
+	att.dof_blur_far_enabled = cw > .5 and Arena.hq
+	if cw <= 0 or cs.is_empty():
+		cam.rotation = Vector3.ZERO
+		cam.position = p0
+		cam.set_frustum(size0, Vector2(0, off0), 2, 1800)
+		return
+	var e := cw * cw * (3 - 2 * cw)
+	var sh := shake * .02
+	var vs := get_viewport().get_visible_rect().size
+	# tall or square screens step back so nobody is cut off
+	var far := maxf(1, 1.5 / (vs.x / vs.y))
+	var p: Vector3 = cs.l + (cs.p - cs.l) * far + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * sh
+	p.y = maxf(p.y, 1.0)
+	var qt := Basis.looking_at(cs.l - p).get_rotation_quaternion()
+	cam.quaternion = Quaternion.IDENTITY.slerp(qt, e)
+	cam.position = p0.lerp(p, e)
+	cam.set_frustum(lerpf(size0, 4 * tan(deg_to_rad(cs.v / 2)), e), Vector2(0, off0 * (1 - e)), 2, 1800)
+	att.dof_blur_far_distance = p.distance_to(cs.l) + 14
+	att.dof_blur_far_transition = 22
+	att.dof_blur_amount = .055
 func a_win(o: FS) -> bool: return o.st == "win"

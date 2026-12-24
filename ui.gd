@@ -222,6 +222,17 @@ func build_menu():
 	b2.add_child(stb)
 	roomb = btn("Statue room", func(): if not G.loading: G.enter_room())
 	b2.add_child(roomb)
+	fitb = btn("", func():
+		var id: String = G.roster[G.pick[slot]].id
+		var k := (int(G.sv.fit.get(id, 0)) + 1) % 3
+		if not G.fit_open(id, k):
+			toast("", "Win 3 fights with " + G.roster[G.pick[slot]].name, "Gold and black outfit")
+			k = 0
+		G.sv.fit[id] = k
+		G.save()
+		for i in 2: G.wear(i)
+		redraw())
+	b2.add_child(fitb)
 	b2.add_child(btn("Settings", func(): pause(true)))
 	note.add_theme_font_override("font", fx_)
 	note.add_theme_font_size_override("font_size", 22)
@@ -272,6 +283,8 @@ func redraw():
 	for a in G.D.arenas: if a[0] == G.spot: sn = a[1]
 	stb.text = "Arena: " + sn
 	var two := G.mode in ["single", "two", "practice"]
+	fitb.disabled = slot == 1 and G.mode != "two"
+	fitb.text = "Outfit: " + G.FITS[G.fit_of(slot)].to_lower()
 	for n in 2:
 		var d: Dictionary = G.roster[G.pick[n]]
 		var b: Button = side[n][0]
@@ -456,6 +469,10 @@ func pause(on: bool):
 		gfxch = true
 		G.save()
 		again.call()))
+	pv.add_child(btn("Camera: " + ("moves in for big moments" if G.sv.cine else "stays still"), func():
+		G.sv.cine = not G.sv.cine
+		G.save()
+		again.call()))
 	if g and G.mode == "practice": pv.add_child(btn("Rival: " + ("fights back" if dummy_fights else "stands still"), func():
 		dummy_fights = not dummy_fights
 		G.f[1].I.clear()
@@ -472,6 +489,7 @@ func pause(on: bool):
 	refit(pausep)
 	b.grab_focus()
 var gfxch := false
+var fitb: Button
 # the portraits in the picker breathe and blink: 40 pictures, 10 a second
 var heads := []
 func _process(_d):
@@ -563,6 +581,12 @@ func tick():
 		if tt == 0: next_toast()
 func frame():
 	if hud.visible: hud.queue_redraw()
+	# big words drop to the lower third while the camera is close
+	var dy: float = root.size.y * .33 * G.cw
+	msg.position.y = root.size.y * .34 - 90 + dy
+	sub.position.y = root.size.y * .34 + 24 + dy
+	pausb.modulate.a = 1 - G.cw
+	pad.modulate.a = 1 - G.cw
 
 # ---------- input ----------
 const K1 := {KEY_A: "l", KEY_D: "r", KEY_W: "u", KEY_S: "d", KEY_F: "p", KEY_G: "k", KEY_H: "b", KEY_R: "s", KEY_T: "x", KEY_Y: "t", KEY_E: "a"}
@@ -704,6 +728,16 @@ class Hud extends Control:
 	func _draw():
 		var G: Game = ui.G
 		if G.f.size() < 2: return
+		if G.cw > .02:
+			var h: float = minf(size.y * .09, 76) * G.cw
+			draw_rect(Rect2(0, 0, size.x, h), ui.INK)
+			draw_rect(Rect2(0, size.y - h, size.x, h), ui.INK)
+		if G.cw > .5:
+			if G.phase == "intro": card(G)
+			# words go under the picture instead of over a face
+			for f in G.f.slice(0, 2):
+				if f.said > 0 and f.quote.size() and G.phase != "ko": say_low(G, f)
+			return
 		var m := size.x / 2
 		var L := minf(520, m - 80)
 		var walk := G.phase == "walk"
@@ -740,9 +774,34 @@ class Hud extends Control:
 		txt(Vector2(m, 62), str(maxi(0, ceili(G.time / 60.0))) if G.mode != "practice" else "∞", 44, ui.WHITE, ui.ft, 1)
 		for n in 2: bubble(G, n)
 		if G.mode == "practice" and G.phase == "fight":
-			txt(Vector2(m, 190), "Down + Punch: uppercut.  Down + Kick: sweep.  Block + direction: dodge.", 24, ui.WHITE, ui.fb, 1)
+			txt(Vector2(m, 190), "Down + Punch: uppercut.  Down + Kick: sweep.  Block + direction: dodge.  Block just before a hit lands: counter.", 24, ui.WHITE, ui.fb, 1)
 		elif not ui.pad.visible and G.rnd == 1 and G.phase in ["intro", "fight"] and G.time > 60 * 50:
 			txt(Vector2(m, size.y - 84), "WASD move   F punch   G kick   H block   R special   T super   Y throw" + ("   E ally" if G.mode == "adv" else "") + ("   |   P2: arrows, K L J O P I" if G.mode == "two" else ""), 24, ui.WHITE, ui.fb, 1)
+	# the name card when somebody walks in
+	func card(G: Game):
+		var n := 0 if G.cn == "in0" else 1
+		var k: int = G.pt - (0 if n == 0 or G.mode == "adv" else 106)
+		var e := clampf((k - 8) / 18.0, 0, 1)
+		e = 1 - pow(1 - e, 3)
+		if G.pt > G.t0 - 12: return
+		var d: Dictionary = G.f[n].d
+		var x := 64.0 - 90 * (1 - e) if n == 0 else size.x - 64 + 90 * (1 - e)
+		var y := size.y * .7
+		var c := Color(ui.SUN, e)
+		var z := 74 if d.name.length() < 15 else 56
+		draw_rect(Rect2(x if n == 0 else x - 330 * e, y + 16, 330 * e, 5), c)
+		txt(Vector2(x, y), d.name, z, c, ui.ft, 2 if n else 0)
+		txt(Vector2(x, y + 58), d.who, 28, Color(ui.WHITE, e), ui.fb, 2 if n else 0)
+	func say_low(G: Game, f):
+		var a := minf(1, f.said / 10.0)
+		var fo: Font = ui.fc
+		var s := "“" + String(f.quote[0]) + "”"
+		var z := 36
+		while z > 22 and fo.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x > size.x - 80: z -= 1
+		var w := fo.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x
+		var p := Vector2((size.x - w) / 2, size.y * .7 + 108)
+		draw_string_outline(fo, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, 9, Color(ui.INK, a))
+		draw_string(fo, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, Color(ui.WHITE, a))
 	func pad_tick(): if ui.pad.visible and ui.G.t % 6 == 0: ui.pad.queue_redraw()
 	func bubble(G: Game, n: int):
 		var f := G.f[n]

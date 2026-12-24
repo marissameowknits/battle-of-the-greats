@@ -8,6 +8,7 @@ var key := DirectionalLight3D.new()
 var rim := DirectionalLight3D.new()
 var pt := OmniLight3D.new()
 var fxl := OmniLight3D.new()
+var face := OmniLight3D.new()
 var scene: Node3D
 var id := ""
 var ex := 1.0
@@ -15,7 +16,11 @@ var crowd := []
 var cheer := 0.0
 func _init():
 	we.environment = env
-	for n in [we, key, rim, pt, fxl]: add_child(n)
+	for n in [we, key, rim, pt, fxl, face]: add_child(n)
+	face.omni_range = 26
+	face.light_energy = 0
+	face.light_color = Color(1, .9, .8)
+	face.light_specular = .4
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY

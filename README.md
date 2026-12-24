@@ -41,6 +41,13 @@ The clothing prints and the soft light on the stages were made with scripts and 
 
 Every head carries one hanging chain, worked out each step in `strands()` in `fighter3.gd`. `shaders/hair.gdshader` moves each strand by how loosely it hangs, so a ponytail swings and a short cut keeps its shape.
 
+## Camera shots, counters and outfits
+
+- `shot3()` and `film()` in `game.gd` move the camera for entrances, Supers, knockouts and wins. Players can turn this off in Settings.
+- A block raised within 9 steps (0.15 seconds) of a hit is a counter. See `hurt()`.
+- `paint_fit()` picks each fighter's second colors, and `cloth.gdshader` recolors the cloth.
+- `data/mouth.json` says where each mouth is, so `fighter3.gd` can place the teeth.
+
 ## Adventure
 
 Adventure mode walks through 18 places in six chapters. You fight the Unfinished, find memory pages, meet the greats, and face the Curator. The story and its dialogue are invented. The facts on the memory pages are real.

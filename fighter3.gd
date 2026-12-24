@@ -189,6 +189,7 @@ func setup(id_: String, cape_: bool, ms := []):
 		mats[i].set_shader_parameter("ro", Vector3(inf.lo[0], inf.lo[1], inf.lo[2]))
 		mats[i].set_shader_parameter("rs", inf.sp)
 	look_param("yr", Vector2(floor_y, J.top.y + 1.2))
+	bite()
 	skin = MeshInstance3D.new()
 	skin.mesh = sm
 	skin.set_surface_override_material(0, mats[0])
@@ -447,6 +448,13 @@ func pose(p: Array, o: Dictionary):
 		if i != WEP and i != OFF: m = m * Transform3D(Basis(), -R[i])
 		RenderingServer.skeleton_bone_set_transform(sk, i, m)
 	strands(o.get("dn", 1))
+	if tee.size():
+		var on: bool = o.jaw > .05 or fw[6] > .15 or fw[0] < .9 and (fw[2] > .3 or fw[3] > .3)
+		for i in 2:
+			tee[i].visible = on
+			if on:
+				var b := [HEAD, JAW][i] as int
+				tee[i].transform = T * Transform3D(Basis(Q[b]), W[b] + Q[b] * (mo - R[b]))
 	var hd := T * Transform3D(Basis(Q[HEAD]), W[HEAD] - Q[HEAD] * R[HEAD])
 	for i in 2:
 		if bc.is_empty():
@@ -457,6 +465,85 @@ func pose(p: Array, o: Dictionary):
 		for q in 8: v += Vector3(bw[q][0], bw[q][1], bw[q][2]) * fw[q]
 		RenderingServer.skeleton_bone_set_transform(sk, 25 + i, hd * Transform3D(Basis(Vector3.BACK, atan(v.y) * (1 if i == 0 else -1)), c + Vector3(0, v.x, v.z)) * Transform3D(Basis(), -c))
 
+# ---------- teeth, gums and tongue: two small pieces, one on the head and one on the jaw ----------
+static var MO := {}
+static var TM := []
+var tee := []
+var mo := Vector3.ZERO
+static func teeth() -> Array:
+	if TM.size(): return TM
+	for low in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var q := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, na: Vector3, nb: Vector3, c0: Color, c1: Color):
+			for v in [[a, na, c0], [b, nb, c0], [c, na, c1], [c, na, c1], [b, nb, c0], [d, nb, c1]]:
+				st.set_color(v[2])
+				st.set_normal(v[1])
+				st.add_vertex(v[0])
+		var arc := func(x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z - x * x * 1.9)
+		var hw := .25 if low else .29
+		var w := [.048, .044, .046, .05, .05] if low else [.066, .054, .058, .056, .056]
+		var x := 0.0
+		for k in 5:
+			var x1: float = x + w[k]
+			var h: float = ([.085, .085, .095, .08, .075] if low else [.125, .108, .122, .1, .09])[k]
+			for s in [-1, 1]:
+				for u in 4:
+					# each tooth is a little rounded, with a dark line between it and the next
+					var p0 := lerpf(x, x1, u / 4.0)
+					var p1 := lerpf(x, x1, (u + 1) / 4.0)
+					var bul := func(f: float) -> float: return .012 * (1 - pow(absf(f * 2 - 1), 3))
+					var z0: float = bul.call(u / 4.0)
+					var z1: float = bul.call((u + 1) / 4.0)
+					var c := Color(.93, .89, .8) * (.86 if u in [0, 3] else 1.0) * (1 - k * .06)
+					var n0 := Vector3(s * (p0 * 2.6 + (u / 4.0 - .5) * .9), 0, 1).normalized()
+					var n1 := Vector3(s * (p1 * 2.6 + ((u + 1) / 4.0 - .5) * .9), 0, 1).normalized()
+					var y0 := (-.012 if low else -.052)
+					var y1: float = y0 + (-h if low else h)
+					q.call(arc.call(p0 * s, y0, z0), arc.call(p1 * s, y0, z1), arc.call(p0 * s, y1, z0 * .4), arc.call(p1 * s, y1, z1 * .4), n0, n1, c, c * Color(.95, .86, .78))
+					var g := Color(.5, .17, .16)
+					q.call(arc.call(p0 * s, y1, .008), arc.call(p1 * s, y1, .008), arc.call(p0 * s, y1 + (-.09 if low else .09), -.02), arc.call(p1 * s, y1 + (-.09 if low else .09), -.02), n0, n1, g, g * .5)
+			x = x1
+		if low:
+			for i in 8:
+				for j in 10:
+					var P := func(a: int, b: int) -> Vector3:
+						var th := a / 8.0 * PI
+						var ph := b / 10.0 * TAU
+						return Vector3(cos(ph) * sin(th), cos(th), sin(ph) * sin(th))
+					var o := Vector3(0, -.1, -.3)
+					var e := Vector3(.17, .065, .25)
+					var a: Vector3 = P.call(i, j)
+					var b: Vector3 = P.call(i, j + 1)
+					var c: Vector3 = P.call(i + 1, j)
+					var d: Vector3 = P.call(i + 1, j + 1)
+					for v in [a, b, c, c, b, d]:
+						st.set_color(Color(.55, .2, .2))
+						st.set_normal(v)
+						st.add_vertex(o + v * e)
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.roughness = .3
+		m.emission_enabled = true
+		m.emission = Color(.2, .18, .15)
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.metallic_specular = .5
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		st.set_material(m)
+		TM.append(st.commit())
+	return TM
+func bite():
+	if MO.is_empty(): MO = JSON.parse_string(FileAccess.get_file_as_string("res://data/mouth.json"))
+	if not MO.has(id): return
+	mo = Vector3(0, MO[id][0], MO[id][1] - .15)
+	for m in teeth():
+		var i := MeshInstance3D.new()
+		i.mesh = m
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.visible = false
+		add_child(i)
+		tee.append(i)
 # ---------- hair: one hanging chain per head, worked out every step. each strand follows it by how loose it is ----------
 var hr := [0.0]
 var hc := Vector3.ZERO
