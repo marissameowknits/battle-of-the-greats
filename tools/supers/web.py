@@ -1,7 +1,10 @@
 import base64,glob,os,shutil,json
-S='/home/claude/sup/out/';O='/home/claude/clash-of-centuries/a/';sz={}
+S='/home/claude/sup/out/';O='/home/claude/clash-of-centuries/a/';sz={};kit=[]
 for f in glob.glob(S+'*.sup'):
-    k=os.path.basename(f)[:-4];b=base64.b64encode(open(f,'rb').read());open(O+'s_'+k+'.txt','wb').write(b);sz[k]=len(b)
+    k=os.path.basename(f)[:-4];b=base64.b64encode(open(f,'rb').read());sz[k]=len(b)
+    if len(b)<52000:kit.append(k+' '+b.decode())  # small pieces share one file
+    else:open(O+'s_'+k+'.txt','wb').write(b)
+open(O+'s_kit.txt','w').write('\n'.join(sorted(kit)))
 G='/home/claude/gd/game/sup/'
 os.makedirs(O+'i',exist_ok=True)
 import subprocess
