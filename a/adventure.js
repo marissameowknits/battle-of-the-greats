@@ -95,7 +95,7 @@ function take(e,a){e.gone=1;if(e.what==='coin'){if(run.k==='r'||run.k==='e')purs
  if(e.what==='marb'){SND.play('unlock');banner('Marble',piece());save()}else if(e.what==='page'){page=1;S.pages[area.who]=1;save();SND.play('good');cc('paper flutters',60);a.en=Math.min(100,a.en+50);const d=who(ixOf(area.who));banner('Memory page: '+d.name,d.fact)}
  else{SND.play('good');cc('bright chime',50);if(e.what==='heal')a.hp=Math.min(100,a.hp+22);else a.en=Math.min(100,a.en+35)}}
 /* a fact that shows while you keep playing */
-function banner(n,t){const b=$('ban');b.innerHTML=`<b>${esc(n)}</b> ${esc(t)}`;b.hidden=false;banT=600}
+function banner(n,t,k=600){const b=$('ban');b.innerHTML=`<b>${esc(n)}</b> ${esc(t)}`;b.hidden=false;banT=k}
 /* ---------- rides and escapes ---------- */
 /* r: on an animal, up jumps. e: on foot with something big behind you */
 const MOUNT={steed:7,stallion:6.7,camel:11.6,moose:8.6};me.seat=()=>(MOUNT[run.m]||0)*U;me.SIT=[14,-4,72,-10,72,-10,60,96,52,104,120,20,0];
