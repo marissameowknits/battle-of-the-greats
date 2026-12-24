@@ -125,7 +125,10 @@ const MOOD={calm:[0,0,0,.1,.15,0,0,0],glad:[0,0,0,1.15,0,.45,0,0],angry:[0,0,0,0
 /* recorded movement of real people (CMU Graphics Lab motion capture database, free for all uses). Each clip: turns of hips, chest and head, directions of the limbs and feet, place of the hips */
 const MOVES={i:{},d:null};const movesReady=fetch('a/moves.txt'+(window.V||'')).then(r=>r.text()).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)),n=new DataView(b.buffer).getUint32(0,true);MOVES.i=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n)));MOVES.d=new Int16Array(b.slice(4+n).buffer)}).catch(()=>{});
 const LOOPS={run:1,walk:1,wback:1};
+const GRIPM=new THREE.Matrix4().makeRotationY(-Math.PI/2).scale(new THREE.Vector3(1.12,1.12,1.12));
 class Fighter3{
+ /* something bought at a market takes the place of their own weapon */
+ hold(id){if(id===(this.hid||''))return;this.hid=id;if(this.held){this.held.removeFromParent();this.held=null}if(!id)return;supLoad('w_'+id).then(()=>{if(this.hid!==id||this.held)return;const m=this.held=supMesh('w_'+id);m.matrixAutoUpdate=false;this.root.add(m)}).catch(()=>{})}
  /* every joint can lean towards one frame of a recording. up: how much of it the upper body takes */
  clip(name,fr,w,up=1){const m=MOVES.i[name];this.cw=m?w:0;this.cu=up;if(!m||w<=0)return;const J=this.J,N=m[1],i0=Math.max(0,Math.min(N-1,fr|0)),i1=LOOPS[name]?(i0+1)%N:Math.min(N-1,i0+1),u=Math.max(0,Math.min(1,fr-i0)),D=MOVES.d,a=[];for(let k=0;k<45;k++){const x=D[m[0]+i0*45+k],y=D[m[0]+i1*45+k];a.push((x+(y-x)*u)/8000)}
   const q=k=>new THREE.Quaternion(a[k],a[k+1],a[k+2],a[k+3]).normalize(),P=q(0),C=q(4),H=q(8),c=this.cq={},v=k=>V3(a[12+k*3],a[13+k*3],a[14+k*3]).normalize(),to=(B,r,d)=>new THREE.Quaternion().setFromUnitVectors(r.applyQuaternion(B),d).multiply(B);
@@ -150,7 +153,7 @@ class Fighter3{
   S('neck',ry(-34+tw*.4).multiply(rx(ln*.6+p[1]*.4+8)),'chest',R[3]);{const cy=-34+tw,hy=Math.max(cy-30,Math.min(cy+30,-36+tw*.1+(o.look||0))),np=ln*.6+p[1]*.4+8,hp=Math.max(np-20,Math.min(np+22,ln*.22+p[1]+(o.nod||0)+4));S('head',ry(hy).multiply(rx(hp)),'neck',R[4])}
   this.jaw=o.jaw||0;S('jaw',Q[4].clone().multiply(rx((o.jaw||0)*16)),'head',R[BI.jaw]);
   const aim=(n,a,b,yaw,side,ang)=>{const r=b.clone().sub(a).normalize().applyQuaternion(q1.copy(ry(yaw))),d=V3(side,-Math.cos(ang*D2R),Math.sin(ang*D2R)).normalize();return new THREE.Quaternion().setFromUnitVectors(r,d).multiply(ry(yaw))};
-  const legs=[['R',p[4],p[5],-1],['L',p[2],p[3],1]];for(const[s,a,b,x]of legs){const up=Math.max(0,Math.sin(Math.max(0,a-45)*D2R));S('th'+s,aim('',J['th'+s],J['sh'+s],-22,x*(.2-.16*up)+(s==='R'?(p[12]||0):0),a),'pelvis',J['th'+s]);S('sh'+s,aim('',J['sh'+s],J['ft'+s],-22,x*(.05),b),'th'+s,J['sh'+s]);const k=.3+.7*THREE.MathUtils.smoothstep(Math.abs(b),45,85);S('ft'+s,ry(s==='R'?-22:-48).multiply(rx(-b*k+(b<-15&&k<.6?6:0))),'sh'+s,J['ft'+s])}
+  const legs=[['R',p[4],p[5],-1],['L',p[2],p[3],1]];for(const[s,a,b,x]of legs){const up=Math.max(0,Math.sin(Math.max(0,a-45)*D2R));S('th'+s,aim('',J['th'+s],J['sh'+s],-22,x*(.2-.16*up+(o.sit||0))+(s==='R'?(p[12]||0):0),a),'pelvis',J['th'+s]);S('sh'+s,aim('',J['sh'+s],J['ft'+s],-22,x*(.05),b),'th'+s,J['sh'+s]);const k=.3+.7*THREE.MathUtils.smoothstep(Math.abs(b),45,85);S('ft'+s,ry(s==='R'?-22:-48).multiply(rx(-b*k+(b<-15&&k<.6?6:0))),'sh'+s,J['ft'+s])}
   const arms=[['R',p[8],p[9],-1],['L',p[6],p[7],1]];for(const[s,a,b,x]of arms){const c=Math.abs(Math.cos(a*D2R));const ex=Math.max(0,Math.sin(a*D2R)*Math.sin(b*D2R));S('ua'+s,aim('',J['ua'+s],J['fa'+s],-30+tw,x*(.46*c+.12-.2*ex*(s==='R'?1:.3)),a),'chest',J['ua'+s]);S('fa'+s,aim('',J['fa'+s],J['ha'+s],-30+tw,-x*(.42*(1-ex)-.06)+(s==='R'?-.1:0),b),'ua'+s,J['fa'+s]);S('ha'+s,Q[BI['fa'+s]].clone(),'fa'+s,J['ha'+s])}
   const gz=this.gz,ey=Q[4].clone().multiply(ry(gz[0])).multiply(rx(gz[1]));S('eL',ey,'head',J.eL);S('eR',ey,'head',J.eR);
   // the weapon sits in the right fist, the shield on the left forearm
@@ -166,7 +169,7 @@ class Fighter3{
     const turn=(m,c,dir,yaw)=>{const r=J[c].clone().sub(J[m]).normalize().applyQuaternion(ry(yaw));return new THREE.Quaternion().setFromUnitVectors(r,dir).multiply(ry(yaw))};
     S('th'+s,turn('th'+s,'sh'+s,kd,-22),'pelvis',J['th'+s]);S('sh'+s,turn('sh'+s,'ft'+s,sd,-22),'th'+s,J['sh'+s]);const fq=Q[BI['ft'+s]].clone();if(F.lift>.02)fq.multiply(rx(Math.min(26,F.lift*16)));S('ft'+s,fq,'sh'+s,J['ft'+s])})}
   const T=new THREE.Matrix4().makeRotationX(-90*D2R*rot);T.setPosition(0,h,0);const m=new THREE.Matrix4,z=new THREE.Matrix4;
-  for(let i=0;i<BN.length;i++){m.makeRotationFromQuaternion(Q[i]).setPosition(W[i]);z.makeTranslation(-R[i].x,-R[i].y,-R[i].z);if(i===BI.wep||i===BI.off)z.identity();this.B[i].multiplyMatrices(T,m).multiply(z)}
+  for(let i=0;i<BN.length;i++){m.makeRotationFromQuaternion(Q[i]).setPosition(W[i]);z.makeTranslation(-R[i].x,-R[i].y,-R[i].z);if(i===BI.wep||i===BI.off)z.identity();this.B[i].multiplyMatrices(T,m).multiply(z);if(i===BI.wep&&this.held){this.held.matrix.copy(this.B[i]).multiply(GRIPM);this.held.matrixWorldNeedsUpdate=true;this.B[i].scale(V3(.001,.001,.001))}}
   this.T=T;return this}
  place(x,y,f,k=1){this.root.matrix.makeScale(f*k,k,k).setPosition(x/U,y/U,0).multiply(new THREE.Matrix4().makeRotationY(Math.PI/2));this.root.matrixWorldNeedsUpdate=true;this.strands(x/U,y/U,f);this.tee.forEach((m,i)=>{if(m.visible=this.jaw>.05)m.matrix.multiplyMatrices(this.B[i?BI.jaw:BI.head],this.mo_)&&(m.matrixWorldNeedsUpdate=true)});if(this.nets.length)this.drape(x/U,y/U,f)}
  /* hair: one hanging chain per head, worked out every step. each strand follows it by how loose it is */

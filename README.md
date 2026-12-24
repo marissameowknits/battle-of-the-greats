@@ -37,6 +37,8 @@ In solo matches the arrows also move player 1.
 - **Characters:** human models with adjustable anatomy, fitted costumes, hair made of strands, and bones posed by code
 - **Movement:** every joint is a spring, feet stay planted and step on their own, and faces blink, track the rival and react
 - **Rendering:** physically based materials, shadows, reflections, bloom and color grading in WebGL 2 through three.js
+- **Supers:** 45 sculpted models with 24 to 51 joints, from Caesar's legion to a steam train, plus smoke, fire, water and debris. See `a/super.js`
+- **Adventure:** a map of the world with six eras and 64 stops: fights, rides, escapes, vaults, riddles and markets. Coins buy weapons, and marble pieces unlock fighters. `a/journey.js` holds every stop, so a new era only needs new entries there
 - **Arenas:** built from code when they load, including the textures
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
 - **Fighting:** throws that beat a block, throw escapes, dodges, launchers and air combos
@@ -63,7 +65,11 @@ In solo matches the arrows also move player 1.
 | `a/game.js` | Rules, controls, computer opponent, camera |
 | `a/engine.js` | Materials, fighter bones, moving hair and cloth, final picture |
 | `a/stage.js` | The arenas and the statue room |
-| `a/fx.js` | Projectiles, sparks and lightning |
+| `a/fx.js` | Specials, sparks and lightning |
+| `a/super.js` | Loads and moves the Super models, and draws smoke, fire, water and debris |
+| `a/adventure.js`, `a/journey.js` | The adventure's rules, and its eras, stops, weapons and lines |
+| `a/s_*.txt` | Super and weapon models. `tools/supers/` makes them |
+| `a/map.jpg` | The world map, drawn from [Natural Earth](https://www.naturalearthdata.com) coastlines |
 | `a/pats/` | Painted cloth for 14 fighters |
 | `a/l_*.txt` | Soft light for each stage, worked out ahead of time in Blender |
 | `a/roster.js` | Fighters, moves, quotes and sources |
@@ -75,6 +81,7 @@ In solo matches the arrows also move player 1.
 ## Credits
 
 - Human base mesh and shape data from [MakeHuman](https://github.com/makehumancommunity/makehuman) and [MPFB](https://github.com/makehumancommunity/mpfb2), both CC0 for assets. Skin photos come from the same CC0 set (the `makehuman-data` package); the builder reads them from `tools/skins`, or from the folder named in the `SKINS` variable
+- Map coastlines from Natural Earth (public domain), through the [world-atlas](https://github.com/topojson/world-atlas) package
 - [three.js](https://threejs.org), MIT license
 - Built with Claude
 
