@@ -35,11 +35,13 @@ func tip(t: String): V.banner_(V.node.name, t)
 func touch() -> bool: return G.ui.pad.touch
 
 # ---------- the chariot race: seven laps round a spine, three lanes, two rivals ----------
-const S0 := 170.0
-const S1 := 1130.0
+const S0 := 212.0
+const S1 := 1088.0
 const TN := 409.0
-const ZC := -10.0
-const RR := [16.0, 10.5, 5.5]
+const ZC := -7.0
+const RR := [19.5, 12.3, 5.1]
+const CART := .7
+const PACE := .7
 const LAPS := 7
 # rivals by difficulty: pace, how much they wait, how much they chase
 const RB := [[7.9, 2.4, 2.8, 620.0], [9.0, 2.6, 3.9, 260.0], [10.6, 2.0, 4.2, 210.0]]
@@ -57,10 +59,11 @@ func track(P: float, l: float) -> Dictionary:
 	return {x = S0 + sin(w) * r * U, z = ZC + cos(w) * r, h = w}
 func race():
 	G.fxn.warm(["racer0", "racer1", "racer2", "hurdle", "coin", "obelisk"])
-	V.run = {k = "c", t = 0, got = 0, cars = [], obs = [], go = 0, over = 0, tap = 0}
+	V.run = {k = "c", t = 0, got = 0, cars = [], obs = [], go = 0, over = 0, tap = 0, ch = 0.0}
 	for i in 3:
 		var c := {P = -230.0 * i if i == 0 else [0.0, 40.0, 20.0][i], lane = [1, 0, 2][i], l = float([1, 0, 2][i]), v = 0.0, slow = 0, boost = 0, cd = 0, turn = 0, seen = {}, e = thing("racer%d" % i, "mount", Vector3.ZERO)}
 		if i == 0: c.P = 0.0
+		c.e.sc = CART
 		V.run.cars.append(c)
 		G.f[i].st = "drive"
 		G.f[i].en = 60.0
@@ -78,8 +81,8 @@ func race():
 	st.sc = .62
 	for s in [-1, 1]: thing("obelisk", "deco", Vector3(m + s * 26, 5.2, ZC)).still = true
 	cars_place()
-	tip(("Up and Down change lanes, Faster uses your energy." if touch() else "Up and down change lanes, Space goes faster.") + " Coins fill it back up. Seven laps, and bumping is allowed.")
-	V.bt = 420
+	tip(("Left and Right change lanes. Faster uses your energy." if touch() else "Left and right change lanes. Space goes faster.") + " Coins fill it back up. Stay out of the hurdles.")
+	V.bt = 190
 	G.say("Get ready", "", 70)
 func cars_place():
 	for i in 3:
@@ -105,8 +108,8 @@ func race_tick():
 	var r: Dictionary = V.run
 	var a: Game.FS = G.f[0]
 	var c: Array = r.cars
-	if r.t < 90:
-		if r.t == 89:
+	if r.t < 200:
+		if r.t == 199:
 			G.say("Go!", "", 40)
 			G.snd.play("bell")
 			G.cc("bell rings, crowd cheers")
@@ -114,14 +117,13 @@ func race_tick():
 		for i in 3: pose_(G.f[i])
 		return
 	var me: Dictionary = c[0]
-	var up: bool = a.I.get("u", 0)
-	var dn: bool = a.I.get("d", 0)
+	var up: bool = a.I.get("u", 0) or a.I.get("l", 0)
+	var dn: bool = a.I.get("d", 0) or a.I.get("r", 0)
 	var k := int(up) - int(dn)
 	if r.over: k = 0
 	if k and k != r.tap:
-		# up always means away from you, on both sides of the track
-		var w := 1 if cos(track(me.P, 1).h) > 0 else -1
-		var n := clampi(me.lane + k * w, 0, 2)
+		# left is toward the middle of the track
+		var n := clampi(me.lane + k, 0, 2)
 		if n != me.lane:
 			me.lane = n
 			me.turn = 24
@@ -160,7 +162,7 @@ func race_tick():
 				q.turn = 24
 		if q.slow: want = 4.0
 		q.v += clampf(want - q.v, -.6, .16)
-		q.P += q.v
+		q.P += q.v * PACE
 		q.l = move_toward(q.l, q.lane, .075)
 		q.e.age += q.v / 11.0
 	# nobody drives through anybody
@@ -168,8 +170,8 @@ func race_tick():
 		if i == j: continue
 		var p: Dictionary = c[i]
 		var q: Dictionary = c[j]
-		if absf(p.l - q.l) > .55 or absf(p.P - q.P) > 175: continue
-		if p.turn > 0 and absf(p.P - q.P) < 150 and q.cd == 0 and p.lane == q.lane:
+		if absf(p.l - q.l) > .55 or absf(p.P - q.P) > 135: continue
+		if p.turn > 0 and absf(p.P - q.P) < 120 and q.cd == 0 and p.lane == q.lane:
 			# p steered into q
 			q.slow = 46
 			q.cd = 90
@@ -186,7 +188,7 @@ func race_tick():
 				for z in 3: r.got += 1
 			elif j == 0: G.f[0].flash = 6
 		elif p.P < q.P and p.turn == 0:
-			p.P = minf(p.P, q.P - 150)
+			p.P = minf(p.P, q.P - 125)
 			p.v = minf(p.v, q.v)
 	for o in r.obs:
 		for i in 3:
@@ -212,6 +214,7 @@ func race_tick():
 					G.spark(o.e.x, -70, Color("#ffd76a"), 3)
 					again(o, me.P)
 		if me.P - o.P > 520: again(o, me.P)
+	r.ch += angle_difference(r.ch, track(me.P + 90, 1).h) * .085
 	cars_place()
 	for i in 3:
 		var q: Dictionary = c[i]
@@ -249,7 +252,7 @@ func race_end(p: int):
 	for i in [1, 2]: G.f[i].st = "gone"
 	a.x = 650
 	G.set_(a, "win" if p < 3 else "idle")
-	if p == 3: return V.show_card("Third of three", "", "The blue cart, the green cart, and then a long way back, you.", "Race again", func(): V.go(V.node), true)
+	if p == 3: return V.show_card("Third of three", "", "The red cart, the green cart, and then a long way back, you.", "Race again", func(): V.go(V.node), true)
 	V.pay((70 if p == 1 else 25) + got)
 	V.finish(1)
 	V.show_card("You win the race" if p == 1 else "Second place", "+%d coins" % ((70 if p == 1 else 25) + got), (("The whole city is shouting your color. " + V.piece()) if p == 1 else "Close. Win it for a piece of marble.") + "\nReal races at the great circus ran seven laps too.", "Back to the map", func(): V.show_camp())
@@ -579,18 +582,18 @@ func seat(i: int, m):
 		"c":
 			var c: Dictionary = V.run.cars[i]
 			var b := Basis(Vector3.UP, c.h)
-			m.transform = Transform3D(b, c.e.at3 + b * Vector3(3.4, 4.7 + sin(c.e.age * .8 + i) * .12, 0)) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO)
+			m.transform = Transform3D(b, c.e.at3 + b * Vector3(3.4, 4.7 + sin(c.e.age * .8 + i) * .12, 0) * CART) * Transform3D(Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * CART), Vector3.ZERO)
 		"h": m.position.z = -7.0 * V.run.st
 func cam() -> Dictionary:
 	match V.run.get("k", ""):
 		"c":
-			var c: Dictionary = V.run.cars[0]
-			var q := track(c.P, 1)
-			var x: float = lerpf(CAMX, q.x / U, .62)
-			V.run.cx = lerpf(V.run.get("cx", x), x + cos(q.h) * 7, .06)
-			V.run.cz = lerpf(V.run.get("cz", q.z), q.z, .05)
-			x = V.run.cx
-			return {k = "race", p = Vector3(x, 33, 72 + V.run.cz * .5), l = Vector3(x, 3.0, V.run.cz * .55 - 6), v = 44.0, cut = true}
+			# above and behind the cart, turning with it, so the hurdles ahead are always in view
+			var vs := get_viewport().get_visible_rect().size
+			var tall := vs.x < vs.y
+			var q := track(V.run.cars[0].P, 1)
+			var d := Vector3(cos(V.run.ch), 0, -sin(V.run.ch))
+			var at := Vector3(q.x / U, 0, q.z)
+			return {k = "race", p = at - d * (22.0 if tall else 25.0) + Vector3(0, 43 if tall else 29, 0), l = at + d * 25, v = 62.0 if tall else 52.0, near = 31.0 if tall else 22.0, cut = true}
 		"s": return {k = "sea", p = Vector3(CAMX, 25, CZ), l = Vector3(CAMX, 4.5, -46), v = 48.0, cut = true}
 	return {}
 func draw(fx, _t: float):

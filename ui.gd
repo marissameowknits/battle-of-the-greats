@@ -742,7 +742,7 @@ class Pad extends Control:
 	const B := {p = [-250, -118, 62, "Punch"], k = [-112, -118, 62, "Kick"], b = [-385, -90, 54, "Block"], s = [-190, -248, 52, "Special"], x = [-68, -248, 52, "Super"], t = [-312, -222, 48, "Throw"], a = [-432, -214, 46, "Ally"]}
 	# rides need one big button, escapes need two
 	const R1 := {j = [176, -176, 112, "Jump"]}
-	const R3 := {u = [170, -270, 82, "Up"], d = [170, -96, 82, "Down"], p = [-160, -160, 108, "Faster"]}
+	const R3 := {l = [112, -150, 84, "Left"], r = [300, -150, 84, "Right"], p = [-160, -160, 108, "Faster"]}
 	const R4 := {p = [-160, -160, 112, "Fire"]}
 	const R5 := {b = [-160, -160, 112, "Freeze"]}
 	func main_key() -> String: return {c = "p", s = "p", h = "b"}.get(run().get("k", ""), "j")
@@ -827,7 +827,7 @@ class Pad extends Control:
 			if run() and run().k == "c" and k == "p": full = ui.G.f[0].en >= 18
 			if run() and run().k == "s": full = run().cd == 0
 			if k == "a": full = ui.G.adv.ally_t <= 0
-			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a"), a = Color("#2f7a4a"), j = Color("#1f6a80"), u = Color("#1f6a80"), d = Color("#1f6a80")}[k]
+			var col: Color = {p = ui.RED, k = ui.RED, b = Color("#1f6a80"), s = Color("#b06a10"), x = Color("#b02a88"), t = Color("#4a3a6a"), a = Color("#2f7a4a"), j = Color("#1f6a80"), l = Color("#1f6a80"), r = Color("#1f6a80"), u = Color("#1f6a80"), d = Color("#1f6a80")}[k]
 			draw_circle(p, r, Color(col.lightened(.3) if held.has(k) else col, .82 if full else .35))
 			if k == "j" and ui.G.adv.jump_now():
 				draw_circle(p, r, Color(ui.SUN, .95))

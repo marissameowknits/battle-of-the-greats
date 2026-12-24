@@ -2117,13 +2117,15 @@ func film(p0: Vector3, size0: float, off0: float, dt: float, n: int):
 	var sh := shake * .02
 	var vs := get_viewport().get_visible_rect().size
 	# tall or square screens step back so nobody is cut off
-	var far := maxf(1, 1.5 / (vs.x / vs.y))
+	var far: float = 1.0 if cs.has("near") else maxf(1, 1.5 / (vs.x / vs.y))
+	# near: whatever stands between the camera and the cart is left out
+	var nr: float = cs.get("near", 2.0)
 	var p: Vector3 = cs.l + (cs.p - cs.l) * far + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * sh
 	p.y = maxf(p.y, 1.0)
 	var qt := Basis.looking_at(cs.l - p).get_rotation_quaternion()
 	cam.quaternion = Quaternion.IDENTITY.slerp(qt, e)
 	cam.position = p0.lerp(p, e)
-	cam.set_frustum(lerpf(size0, 4 * tan(deg_to_rad(cs.v / 2)), e), Vector2(0, off0 * (1 - e)), 2, 1800)
+	cam.set_frustum(lerpf(size0, 4 * tan(deg_to_rad(cs.v / 2)), e) * nr / 2, Vector2(0, off0 * (1 - e) * nr / 2), nr, 1800)
 	att.dof_blur_far_distance = p.distance_to(cs.l) + 14
 	att.dof_blur_far_transition = 22
 	att.dof_blur_amount = .055
