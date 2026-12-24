@@ -14,7 +14,7 @@ func _ready():
 		g.mode = "single"
 		g.auto = "1"
 		g.lvl = 2
-		g.pick = [g.ix[["fdro","kenn","arms","chis","lbjo","nixo","reag","that","gorb","qeii","cast","amin","gadd","ceau"][i]], (i * 5) % 54]
+		g.pick = [g.ix[["ruth","fdro","kenn","arms","chis","lbjo","nixo","reag","that","gorb","qeii","cast","amin","gadd","ceau"][i]], (i * 5) % 55]
 		g.spot = ["moon", "berl"][i % 2]
 		g.begin_match()
 		await get_tree().process_frame

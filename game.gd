@@ -221,7 +221,7 @@ func paint_fit(m: Fighter3, id: String, k: int):
 	var turn: float = [2.1, 3.3, -1.9, 2.7, 1.5][h % 5]
 	var tint: Color = [Color(.5, .75, 1.35), Color(.45, 1.15, .75), Color(1.3, .55, .5), Color(.95, .6, 1.3), Color(1.3, .95, .45)][h / 5 % 5]
 	# people in dark suits get gold cloth and black trim instead of the other way round
-	m.look_param("fit", 3 if k == 2 and id in ["blac", "crom", "curi", "doug", "gran", "ikee", "linc", "muss", "spar", "stal", "tedd", "tesl", "aris", "leon"] else k)
+	m.look_param("fit", 3 if k == 2 and id in ["blac", "crom", "curi", "doug", "gran", "ikee", "linc", "muss", "spar", "stal", "tedd", "tesl", "aris", "leon", "ruth"] else k)
 	m.look_param("dye", Vector4(tint.r, tint.g, tint.b, turn))
 func who(i: int) -> Dictionary: return roster[i] if i < roster.size() else D.extra[i - roster.size()]
 func live() -> bool: return phase == "fight" or phase == "walk"
@@ -656,7 +656,7 @@ func reward():
 	if sv.w >= 12: unlock(["nixo"])
 	if stage == "berl": unlock(["reag"])
 	if stage == "moon": unlock(["arms"])
-	for q in [["tedd", "fdro"], ["ikee", "lbjo"], ["doug", "chis"], ["eliz", "that"], ["cath", "qeii"]]: if f[0].d.id == q[0]: unlock([q[1]])
+	for q in [["tedd", "fdro"], ["ikee", "lbjo"], ["doug", "chis"], ["chis", "ruth"], ["eliz", "that"], ["cath", "qeii"]]: if f[0].d.id == q[0]: unlock([q[1]])
 	for q in [["stal", "gorb"], ["muss", "ceau"], ["mans", "gadd"], ["nzin", "amin"], ["aman", "amin"], ["kenn", "cast"]]: if f[1].d.id == q[0]: unlock([q[1]])
 	if sv.w >= 10: unlock(["cath"])
 	if sv.st >= 3: unlock(["ikee"])
@@ -960,6 +960,7 @@ func supers(k: String, d: int, x: float, far: float) -> Array:
 			for i in 5: r.append({k = "column", x = far + [0, -40, 40, -10, 10][i], y = -180.0, w = 36.0, h = 190.0, d = 7.0, delay = 14 + i * 11, life = 12, push = 1.0})
 		"kenn": r.append({k = "saturn", vy = -1.2, g = -.16, x = far, y = -95.0, w = 44.0, h = 110.0, d = 29.0, kd = 1, delay = 22, life = 74, push = 4.0, vy2 = -15.0})
 		"arms": r.append({k = "lander", vy = 4.6, g = .02, x = far, y = -vh - 60, w = 120.0, h = 64.0, d = 28.0, kd = 1, life = 130, push = 8.0})
+		"ruth": drop.call("gavl", [-60, 40, -20, 60, 0, -40, 0], 10, .28, 26, 28, 6, 8, 1, {w = 64.0, h = 60.0, d = 12.0, big = true, delay = 58})
 		"chis": drop.call("chair", [-60, 40, -20, 60, 0, -40, 0], 10, .28, 24, 26, 6, 8, 1, {w = 60.0, h = 60.0, d = 12.0, big = true, delay = 58})
 		"that": drop.call("bag", [-60, 40, -20, 60, -40, 0], 10.5, .28, 26, 26, 6.4, 8, 1, {w = 64.0, h = 60.0, d = 14.0, big = true, delay = 52})
 		"gorb": drop.call("wall", [-80, 60, -30, 90, 30, 0], 9, .26, 34, 50, 7, 9, 9, {d = 12.0})

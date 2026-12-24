@@ -1,7 +1,7 @@
 class_name Fx extends Node3D
 # projectiles, sparks, dust, lightning and weapon trails
 const U := 12.4
-const BIG := {lava = 2.2, note = 1.7, apple = 3.2, chair = 2.3, bag = 2.2}
+const BIG := {lava = 2.2, note = 1.7, apple = 3.2, chair = 2.3, gavl = 2.3, bag = 2.2}
 const SMALL := {reel = .5}
 class Dots extends MultiMeshInstance3D:
 	var k := 0
@@ -120,7 +120,7 @@ func prop(k: String) -> Node3D:
 # ---------- figures of the Supers ----------
 # g: stands on the ground. z: how far back, one number per rank. cy: ticks for one stride or turn. t: dust, water, steam...
 const KD := {
-	saturn = {z = [-2.0]}, lander = {z = [-2.5]}, chair = {z = [0.0], spin = .09}, bag = {z = [0.0], spin = .05}, wall = {z = [0.0], spin = .03}, missile = {z = [0.0]}, medl = {z = [0.0], spin = .08},
+	saturn = {z = [-2.0]}, lander = {z = [-2.5]}, chair = {z = [0.0], spin = .09}, gavl = {z = [0.0], spin = .1}, lace = {z = [0.0], spin = .22}, bag = {z = [0.0], spin = .05}, wall = {z = [0.0], spin = .03}, missile = {z = [0.0]}, medl = {z = [0.0], spin = .08},
 	galley = {g = 1, z = [0.0], cy = 100}, spain = {g = 1, z = [0.0], cy = 90}, france = {g = 1, z = [0.0], cy = 90}, racer0 = {g = 1, z = [0.0], cy = 30, hoof = 2}, racer1 = {g = 1, z = [0.0], cy = 30, hoof = 2}, racer2 = {g = 1, z = [0.0], cy = 30, hoof = 2}, watch = {g = 1, z = [0.0], cy = 54}, key = {z = [0.0]}, ped = {g = 1, z = [0.0]},
 	reel = {g = 1, z = [-1.5], cy = 44}, sat = {z = [-10.0]}, tankm = {g = 1, z = [-8.5], cy = 30}, corgi = {g = 1, z = [-1.5, -5.5], cy = 20, hoof = 1}, bull = {g = 1, z = [-5.0, -13.0], cy = 31, hoof = 1}, agent = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30},
 	foot = {z = [0.0], spin = .2}, mrock = {z = [0.0], spin = .04}, hamm = {z = [0.0], spin = .24}, hat = {z = [0.0]}, jelly = {z = [0.0], spin = .1}, bball = {z = [0.0], spin = .3}, gbook = {z = [0.0], spin = .16},
@@ -282,7 +282,7 @@ func ended(k: String, p: Vector3, e: Dictionary, G):
 			poof(Vector3(p.x, 1, .4), 26, 3.2, fl, .9)
 			rubble(Vector3(p.x, .5, 0), 16, .8, fl)
 			G.rings.append([p.x, 0.0, 2.6, Color(1, .85, .6)])
-		"chair", "bag", "medl", "foot", "hat", "bball", "hamm":
+		"chair", "gavl", "lace", "bag", "medl", "foot", "hat", "bball", "hamm":
 			for i in (16 if e.big else 5): ember(p, Vector3(rv(-.6, .6), rv(.1, .7), rv(-.2, .3)), 16, Color(2.6, 2.2, 1.4))
 			poof(Vector3(p.x, .7, .4), 10 if e.big else 3, 2.0 if e.big else .8, fl)
 			if e.big:
