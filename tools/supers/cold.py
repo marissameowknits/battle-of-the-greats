@@ -107,6 +107,19 @@ def mrock():
     grid(f,P[:,::-1],c.reshape(P.shape)[:,::-1].reshape(-1,3),(.95,0,0,0),two=False);return f,[[I4]]
 def hamm():
     f=Fig(1);f.tube([[0,-2.4,0],[0,1.6,0]],[.16,.13],(.38,.2,.08),(.5,0,0,0),k=9);f.box((0,1.7,0),(2.1,.85,.85),(.2,.22,.25),(.35,1,0,0),bev=.0);[f.box((1.05*s,1.7,0),(.14,.92,.92),SIL,S1,bev=.0) for s in(-1,1)];return f,[[I4]]
+def gavl():
+    """a judge's gavel, turned walnut with brass bands"""
+    f=Fig(1);W=(.2,.075,.03);m=(.3,0,0,0);f.lathe([(-3.3,0),(-3.25,.2),(-2.9,.24),(-2.6,.13),(-1.2,.12),(.0,.18),(1.2,.13),(2.2,.14)],(0,0,0),(0,1,0),W,m,k=16)
+    f.lathe([(-1.75,0),(-1.72,.72),(-1.6,.84),(-1.15,.84),(-1.0,.7),(-.75,.7),(-.62,.8),(.62,.8),(.75,.7),(1.0,.7),(1.15,.84),(1.6,.84),(1.72,.72),(1.75,0)],(0,2.6,0),(1,0,0),W,m,k=30)
+    for x in(-.45,.45):f.lathe([(-.09,.8),(-.07,.86),(.07,.86),(.09,.8)],(x,2.6,0),(1,0,0),GO,GG,k=30)
+    return f,[[I4]]
+def lace():
+    """a judge's lace collar, facing out, so it spins like a wheel"""
+    f=Fig(1);C=(.8,.77,.68);m=(.8,0,0,0);n=18;f.lathe([(-.06,.95),(.09,.95),(.11,1.5),(.06,2.15),(-.03,2.15),(-.06,.95)],(0,0,0),(0,0,1),C,m,k=40)
+    for i in range(n):
+        a=i/n*2*np.pi;d=np.array([np.cos(a),np.sin(a),0]);t=np.array([-d[1],d[0],0])
+        q=np.linspace(0,2*np.pi,13);f.tube(np.stack([d*(2.42+.34*np.cos(z))+t*.36*np.sin(z) for z in q]),.085,C,m,k=6);f.lathe([(-.06,0),(-.05,.13),(.05,.13),(.06,0)],d*2.42,(0,0,1),C,m,k=10);f.lathe([(.1,.0),(.1,.12),(.13,.1),(.14,0)],d*1.75,(0,0,1),(.35,.31,.24),m,k=8)
+    f.lathe([(-.14,.0),(-.1,.17),(.1,.17),(.14,0)],(1.2,0,.1),(0,0,1),GO,GG,k=14);return f,[[I4]]
 def hat():
     f=Fig(1);c=(.62,.52,.33);n,m=40,10;a=np.linspace(0,2*np.pi,n);r=np.linspace(0,1,m);A,R=np.meshgrid(a,r);rr=.95+R*1.35;P=np.stack([np.cos(A)*rr*1.05,.55*R**1.5*np.sin(A)**4-.12*R*np.cos(A)**2,np.sin(A)*rr*.92],-1);grid(f,P,c,(.9,0,0,0))
     f.lathe([(0,.97),(.7,.92),(1.15,.75),(1.3,.4),(1.18,0)],(0,0,0),(0,1,0),c,(.9,0,0,0),k=26);f.lathe([(.02,1.0),(.28,.98)],(0,0,0),(0,1,0),(.12,.05,.02),(.5,0,0,0),k=26);return f,[[I4]]
@@ -153,7 +166,7 @@ def bull():
     for s in(-1,1):t=np.linspace(0,1,14);P=np.stack([1.2+.12*t,1.92+.05*t+.42*t**2.6,(.1+1.25*np.sin(t*1.5))*s],1);f.tube(P,.075*(1-t**1.6*.93),np.where(1,.7,0)*np.array((1,.9,.7)),(.3,0,0,0),bone=4,k=8)
     J=dict(barrel=(0,1.5,0),pelvis=(-.5,1.55,0),neck=(.75,1.6,0),neck2=(1.05,1.68,0),head=(1.2,1.75,0),sh=(.6,1.45,.22),el=(.64,1.02,.22),kn=(.66,.68,.22),fe=(.66,.2,.22),hip=(-.72,1.45,.22),st=(-.76,1.05,.22),ho=(-.86,.72,.22),hf=(-.84,.2,.22),t1=(-1.12,1.62,0),t2=(-1.2,1.2,0),t3=(-1.2,.75,0))
     fr=wild.gallop(J,lift=(.3,.32),reach=((.46,.52),(.48,.44)),off=(0,.14,.46,.6),st=.32,bob=.06,pitch=.08,neck=(-.05,.14),spine=.1,tail=(-.3,.3));return f,fr
-J=dict(saturn=(saturn,1,34,25),lander=(lander,1.15,14,10),chair=(chair,1,10,8),bag=(bag,1,9,7),wall=(wall,1,14,11),reel=(reel,4.6,12,9),sat=(sat,1,20,12),missile=(missile,1,13,10),medl=(medl,1,12,9),tankm=(tankm,3.3,34,24),foot=(foot,1,5,4),mrock=(mrock,1,5,4),hamm=(hamm,1,8,6),hat=(hat,1,7,5),jelly=(jelly,1,6,4.5),bball=(bball,1,4,3),gbook=(gbook,1,6,4.5),corgi=(corgi,4.0,14,10.5),bull=(bull,8.2,34,25))
+J=dict(gavl=(gavl,1,10,8),lace=(lace,1,8,6),saturn=(saturn,1,34,25),lander=(lander,1.15,14,10),chair=(chair,1,10,8),bag=(bag,1,9,7),wall=(wall,1,14,11),reel=(reel,4.6,12,9),sat=(sat,1,20,12),missile=(missile,1,13,10),medl=(medl,1,12,9),tankm=(tankm,3.3,34,24),foot=(foot,1,5,4),mrock=(mrock,1,5,4),hamm=(hamm,1,8,6),hat=(hat,1,7,5),jelly=(jelly,1,6,4.5),bball=(bball,1,4,3),gbook=(gbook,1,6,4.5),corgi=(corgi,4.0,14,10.5),bull=(bull,8.2,34,25))
 if __name__=='__main__':
     T=[]
     for k in sys.argv[1:] or J:

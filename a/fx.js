@@ -41,7 +41,7 @@ const MODEL={
  bolt(){return gp(glowS('#6fd0ff',24,1.3))},
 };
 const gp2=o=>{const g=gp(o);g.tick=t=>o.tick(t);return g};
-const BIG={lava:2.2,note:1.7,apple:3.2,chair:2.3,bag:2.2};
+const BIG={lava:2.2,note:1.7,apple:3.2,chair:2.3,gavl:2.3,bag:2.2};
 class Ribbon{constructor(n=5000){this.n=n;const g=this.g=new THREE.BufferGeometry;this.p=new Float32Array(n*3);this.c=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(this.c,3).setUsage(THREE.DynamicDrawUsage));this.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:2,fog:false}));this.m.frustumCulled=false;this.m.keep=1;this.m.renderOrder=6;this.k=0}
  v(a,c){if(this.k>=this.n)return;const i=this.k++*3;this.p[i]=a[0];this.p[i+1]=a[1];this.p[i+2]=a[2];this.c[i]=c[0];this.c[i+1]=c[1];this.c[i+2]=c[2]}
  quad(a,b,c,d,e,f){this.v(a,e);this.v(b,e);this.v(c,f);this.v(c,f);this.v(b,e);this.v(d,f)}

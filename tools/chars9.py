@@ -205,6 +205,44 @@ def f(c):
     for s in(-1,1):v,t=ball([s*.62,1.93,0],[.1,.1,.1]);W_(c,v,t,G)
     turn(c)
     return lambda a,l,s,y:(a&(s>1.8))|(~a&~l&(y>c.nk-.2))|(l&(s>.35))
+# ---------------------------------------------------------------- Ruth Bader Ginsburg
+@ch('ruth',sex='female',old=.62,muscle=.42,weight=.3,height=-.45,det={'head/head-oval':.45,'nose/nose-scale-vert-incr':.35,'nose/nose-hump-incr':.15,'nose/nose-scale-horiz-incr':.1,'chin/chin-width-decr':.25,'cheek/@cheek-bones-incr':.4,'mouth/mouth-scale-horiz-incr':.15,'eyes/@eye-bag-incr':.3},scowl=.45)
+def f(c):
+    c.eyes('#3f6a8a');k='#15151b';w='#f4f0e6'
+    # the robe: deep folds, sleeves that open wide
+    STOCK(c,'#1a1a20');c.skirt(-7.3,k,.6,'wool',.8,.12,.16,13)
+    c.cloth(lambda a,l,s,y,p:(a&(s<1.84))|(~a&~l&(y>c.hip-.2)&(y<c.nk+.02)),lambda c:.16+c.isarm*(.1+.42*np.clip((c.S-1.)/.84,0,1)**1.4),k,'wool',.8,0,.11,torso=True)
+    c.strip([[0,c.nk-.3],[0,c.hip-.1]],.12,.17,'#0c0c11','silk',.5,n=30)
+    for s in(-1,1):c.strip([[s*.62,c.sh+.1],[s*.5,c.hip]],.1,.13,'#0d0d12','wool',.8,n=24)
+    for s in 'LR':c.limb(s,'arm',1.8,1.97,.05,w,'linen',.8)
+    # the lace collar: three rows of points over a wide yoke
+    def lace(v,q,*_):
+        a=np.arctan2(v[:,0],v[:,2]);y=v[:,1];d=np.hypot((a*7)%1-.5,(y*5.2+.5*np.floor(a*7))%1-.5);return np.where(((d<.2)|(np.abs(d-.36)<.05))[:,None],hexc('#a9a294'),q)
+    c.ring(c.nk-.46,c.nk+.2,.17,w,'linen',.8,cf=lace,thick=.06)
+    for r,(rad,y,n) in enumerate(((.92,c.nk-.46,15),(.78,c.nk-.28,13))):
+        for i in range(n):
+            a=(i/(n-1)-.5)*3.5;x=np.sin(a)*rad;z=np.cos(a);p=c.at(x*.95,y+.1-.32*max(z,0)-.06*r) if z>.05 else None
+            if p is None:continue
+            p=np.asarray(p)+[0,0,.2+.05*r];ell(c,p,[.16,.2,.035],w,'linen',.8,0,'chest');ell(c,p+[0,-.03,.045],[.05,.075,.025],'#a9a294','linen',.8,0,'chest')
+    for y,wd in((c.nk-.72,.34),(c.nk-1.12,.42),(c.nk-1.52,.36)):c.strip([[0,y+.2],[0,y-.42]],wd,.27,w,'linen',.8,n=14,taper=([0,.7,1],[.7,1.1,.75]),cf=lace)
+    shoes(c,'#121217',2.03)
+    # dark hair pulled straight back, tied low
+    H=S(c);h='#241d1c';v,t=ball(H+[0,.27,-.28],[c.hw+.05,.83,1.02],32,20);put(c,v,t,h,'wool',.9,0)
+    # every strand runs over the skull to one knot, low at the back
+    K=H+np.array([0,-.3,-1.12])
+    def back(p,o,t):
+        r=p-H-np.array([0,.15,-.25]);n=r/np.maximum(np.linalg.norm(r/[c.hw,.8,.95],axis=1),.5)[:,None];d=K-p;d=d/np.maximum(np.linalg.norm(d,axis=1),.2)[:,None];q=np.clip((r[:,2]-.0)/.55,0,1)[:,None];d=d*(1-q)+q*np.stack([p[:,0]*.35,.35+0*p[:,0],-1+0*p[:,0]],1);u=n/np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None];d=d-u*(d*u).sum(1)[:,None]*.95;return d*1.1+u*np.clip(.08-t*.35,-.22,.08)
+    soft(c,h,1.15,.62,.2,0,4600,.07,.002,back,9,.02,.03,.1,cf=1.);soft(c,'#4c4340',1.,.62,.2,0,380,.045,.002,back,9,.02,.04,.1,seed=8,cf=1.)
+    ell(c,K+[0,-.02,-.08],[.24,.2,.17],'#1a3a6a','silk',.5,0,'head');v,t=ball(K+[0,-.42,-.14],[.2,.5,.17],20,14);put(c,v,t,h,'wool',.9,0)
+    c.brows('#3a302c',75,.75,.05);c.paint('#e6b99f','#a2434a',.8,h,.55,.2,wr=1.,blush=.12)
+    glasses(c,'#2a201c',(.255,.235),.42,None,.028,.85)
+    for s in(-1,1):ell(c,c.E+[s*(c.hw+.0),-.55,-.82],[.1,.1,.07],'#e8c878','metal',.22,.9)
+    # a long gavel, turned walnut with brass bands
+    W0='#5a2f1a';v,t=lathe([[0,-1.7],[.15,-1.66],[.17,-1.4],[.1,-1.15],[.085,.4],[.12,1.4],[.085,2.6],[.1,3.7],[0,3.7]],24);W_(c,v,t,W0,'wood',.35,0)
+    v,t=lathe([[0,-1.12],[.5,-1.1],[.58,-1.],[.58,-.72],[.47,-.62],[.47,-.45],[.54,-.36],[.54,.36],[.47,.45],[.47,.62],[.58,.72],[.58,1.],[.5,1.1],[0,1.12]],36);q=np.stack([v[:,1],-v[:,0],v[:,2]],1)+[0,4.05,0];W_(c,q,t,W0,'wood',.32,0)
+    for x in(-.3,.3):v,t=lathe([[.545,x-.07],[.575,x-.05],[.575,x+.05],[.545,x+.07]],36);q=np.stack([v[:,1],-v[:,0],v[:,2]],1)+[0,4.05,0];W_(c,q,t,G)
+    turn(c)
+    return lambda a,l,s,y:(a&(s>1.75))|(~a&~l&(y>c.nk-.25))|(l&(s>.35))
 # ---------------------------------------------------------------- Mikhail Gorbachev
 @ch('gorb',sex='male',old=.45,muscle=.58,weight=.6,height=-.05,det={'head/head-round':.45,'head/head-fat-incr':.25,'mouth/mouth-angles-up':.3,'chin/chin-width-incr':.1,'neck/neck-double-incr':.3,'nose/nose-width2-incr':.2},scowl=.2)
 def f(c):
