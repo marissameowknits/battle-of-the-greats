@@ -69,6 +69,7 @@ class FS:
 	var ph := 0.0
 	var go := 0.0
 	var pw := 1.0
+	var burn := 0
 	var kind := ""
 	var top := 0
 	var bnc := false
@@ -278,6 +279,7 @@ func need(ids: Array, st: String) -> void:
 		F3[i].visible = true
 		F3[i].look_param("flash", 0)
 	for k in packs.keys(): if not k in ids and packs.size() > 5: packs.erase(k)
+	fxn.warm_for(self, ids)
 	ui.load_bar(-1.0)
 	loading = false
 	acc = 0
@@ -766,6 +768,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	buzz(34 if big else 16)
 	o.flash = 5
 	shake = 9 if big else 4
+	if mode == "adv": adv.struck(o, a, h)
 	return true
 func shot(o: FS, e: Dictionary):
 	eid += 1
@@ -858,7 +861,7 @@ func supers(k: String, d: int, x: float, far: float) -> Array:
 		"blac": wave.call(1, "ship", 8.5, 430, 0, -112, 130, 110, 29, 11, 210, {kd = 1})
 		"wash": wave.call(1, "boat", 8.5, 430, 0, -96, 140, 92, 29, 11, 210, {kd = 1})
 		"tubm": wave.call(1, "train", 10, 480, 0, -98, 150, 92, 29, 12, 210, {kd = 1})
-		"muss": wave.call(1, "train", 10, 480, 0, -98, 150, 92, 27, 12, 210, {kd = 1, delay = 64})
+		"muss": wave.call(1, "train", 10, 480, 0, -98, 150, 92, 27, 12, 210, {kd = 1, delay = 64, m = "late"})
 		"boud": wave.call(1, "chariot", 10, 440, 0, -84, 130, 80, 29, 11, 210, {kd = 1})
 		"cath": wave.call(1, "bronze", 9, 400, 0, -124, 110, 118, 29, 11, 210, {kd = 1})
 		"aman": wave.call(1, "elephant", 8, 430, 0, -110, 120, 106, 29, 11, 220, {kd = 1})
@@ -873,7 +876,7 @@ func supers(k: String, d: int, x: float, far: float) -> Array:
 			wave.call(2, "fireship", 8.6, 430, 400, -112, 130, 110, 15, 9, 280)
 			r[1].kd = 1
 		"rame":
-			wave.call(2, "chariot", 10, 440, 330, -84, 130, 80, 15, 9, 260)
+			wave.call(2, "chariot", 10, 440, 330, -84, 130, 80, 15, 9, 260, {m = "chariote"})
 			r[1].kd = 1
 		"newt": drop.call("apple", [-60, 40, -20, 60, 0, 0], 9, .3, 20, 20, 5, 8, 1, {w = 60.0, h = 56.0, d = 15.0, big = true, delay = 48})
 		"jeff": drop.call("book", [-60, 30, -20, 60, 0, -40, 40, 0], 9, .28, 24, 22, 6, 7, 1)
@@ -1298,6 +1301,18 @@ func target(o: FS):
 				lead = false
 				p = [1.5 * b, 1.0 * q, -8.0, -13.0, 10.0, -3.0, 4 + 2 * q, 18 + 3 * b, 6 + 2 * q, 22 + 3 * b, 40 + 4 * z, 3.0 * q, 0.0]
 				dip = 0.0
+		"ride":
+			# up in the saddle, moving with the animal
+			var w := sin(T * .21)
+			p = adv.SIT.duplicate()
+			p[0] += 5 * w - o.vy * .8
+			p[1] += 4 * w
+			p[6] += 8 * w
+			p[8] += 8 * w
+			s = .5
+			plant = false
+			lead = false
+			dip = 0.0
 		"crouch":
 			p = P.crouch
 			s = .2
@@ -1837,8 +1852,8 @@ func render(n: int):
 		if freeze > 0 and o.flash > 0 and o.st in ["hit", "fly"]: x += randf_range(-1, 1) * minf(7, freeze * 1.1)
 		m.yaw += ((.5 if phase == "scene" and o.st == "idle" else 0.0) - m.yaw) * (.06 if n else 0.0)
 		m.fs = (o.x - x) / U * o.f
-		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, plant = o.pk * (1 - mw), dip = maxf(0, dip), sz = lz, cl = [o.mc, mf, mw, o.mu, o.mz] if o.mc else null, seq = o.seq, dn = n})
-		m.place(x, -y, o.f)
+		m.pose(p, {rot = rot, jaw = 0.0 if st else jaw_of(o), breath = 0.0 if st else 1 + sin(t / 22.0 + i) * (1.0 + 1.6 * o.dm), look = -14.0 if o.said > 0 or sel or a_win(o) else 0.0, sit = .3 if o.st == "ride" else 0.0, plant = o.pk * (1 - mw), dip = maxf(0, dip), sz = lz, cl = [o.mc, mf, mw, o.mu, o.mz] if o.mc else null, seq = o.seq, dn = n})
+		m.place(x, -y + (adv.MOUNT.get(adv.run.get("m", ""), [0.0])[0] * U if o.st == "ride" else 0.0), o.f)
 		m.visible = not (phase == "ending" and i)
 	var w := shot_for()
 	var k: float = 1.0 if not shown else 1 - pow(1 - w.k, (clampf(dt * 60, 0, 6) * (0.0 if paused else 1.0)) if is_processing() else float(maxi(1, n) if n else 0))

@@ -50,10 +50,17 @@ Every head carries one hanging chain, worked out each step in `strands()` in `fi
 
 ## Adventure
 
-Adventure mode walks through 18 places in six chapters. You fight the Unfinished, find memory pages, meet the greats, and face the Curator. The story and its dialogue are invented. The facts on the memory pages are real.
+The Curator throws you into the past, and you walk home through six eras on a map of the world. There are 64 stops: fights, rides, escapes, vaults, riddles and markets. The story and its dialogue are invented. The facts on the memory pages are real.
 
-- `adv.gd` runs the adventure.
-- `data/adventure.json` holds every place, line, choice and ending, so the story can be edited without touching the code. `tools/people/make.py` writes that file.
+- `adv.gd` runs the adventure and draws the map.
+- `data/journey.json` holds every era, stop, weapon, line and ending. A new era only needs new entries there. `tools/journey/journey.py` writes that file, and `map.py` draws the map from Natural Earth coastlines.
+
+## Supers
+
+Every Super uses sculpted models with their movement baked into a small picture, one row per frame, so a legion of 15 soldiers costs little.
+
+- `tools/supers/` sculpts the animals, soldiers, ships and trains in Python and saves them as `.sup` files. `msup.gd` turns those into scenes in `fxm/`.
+- `shaders/sup.gdshader` moves them. `fx.gd` places them and draws smoke, fire, water and debris.
 
 ## Movement
 

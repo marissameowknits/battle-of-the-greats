@@ -1,9 +1,10 @@
 extends Node
-# the adventure: walk through a place, fight the Unfinished, meet a great, win them over, move on
+# the adventure: the Curator throws you into the past, and you walk home through time.
+# a map of six eras. every stop on it is a fight, a ride, an escape, a vault, a riddle or a market
 const U := 12.4
 const MOBS := ["unfa", "unfb"]
 const EDGE := {hall = [-130, 1430], lab = [-130, 1430], stage = [-90, 1390], patio = [-190, 1490], arena = [20, 1275], ship = [-430, 1730], museum = [-330, 1830]}
-const SAYS_WRONG := ["No. You had the page in your hand.", "Wrong. I thought you knew me.", "That’s not it. We do this the other way, then."]
+const KINDS := {f = "Fight", r = "Ride", e = "Escape", v = "Vault", q = "Riddle", m = "Market"}
 var G: Game
 var A: Dictionary
 var S: Dictionary
@@ -11,6 +12,7 @@ var tgt
 var ghost := Game.FS.new()
 var items := []
 var area := {}
+var node := {}
 var evs := []
 var ei := 0
 var lo := 45.0
@@ -21,62 +23,157 @@ var pause_n := 0
 var look := 1
 var all_f: Array[Game.FS] = []
 var all_b := []
-var lines := []
-var li := 0
-var after := Callable()
 var who_talks
 var melt
 var half := false
+var pro := false
 var got_page := false
 var safe_x := 0.0
 var go_t := 0
 var tok := 0
+var won_him := false
+var purse := 0
 
 func _ready():
-	A = JSON.parse_string(FileAccess.get_file_as_string("res://data/adventure.json"))
+	A = JSON.parse_string(FileAccess.get_file_as_string("res://data/journey.json"))
 	build()
 func ui(): return G.ui
-func chd() -> Dictionary: return A.ch[int(S.ch)]
-func fresh() -> Dictionary: return {ch = 0, ar = 0, free = [], tyr = {}, hero = A.start, pages = {}, runs = 0, on = true}
+func era() -> Dictionary: return A.eras[mini(int(S.era), A.eras.size() - 1)]
+func lv() -> int: return int(S.era)
+func fresh() -> Dictionary: return {v = 2, pro = 0, era = 0, at = "", done = {}, free = [], tyr = {}, hero = A.start, pages = {}, runs = 0, on = true, coin = 0, mp = {}, wep = [], eq = "", perk = {}, stars = {}}
 func load_run():
 	S = G.sv.adv
-	if S.is_empty() or not S.get("on", false):
-		var n: int = S.get("runs", 0)
+	if int(S.get("v", 1)) != 2 or not S.get("on", false):
+		var o: Dictionary = S
 		S = fresh()
-		S.runs = n
+		S.runs = o.get("runs", 0)
+		if o.has("seen"): S.seen = o.seen
+		if int(o.get("v", 1)) != 2 and o.get("on", false):
+			# someone was half way through the old adventure: keep the people, pages and upgrades
+			S.free = o.get("free", []).duplicate()
+			S.pages = o.get("pages", {})
+			S.perk = o.get("perk", {})
+			S.coin = 60 * S.free.size()
+			for e in A.eras: for n in e.nodes: if S.free.has(n.who): S.done[n.id] = 1.0
 		G.sv.adv = S
 func progress() -> String:
 	var s: Dictionary = G.sv.adv
-	if s.is_empty() or not s.get("on", false): return "Fight through eighteen places, free the greats, call them in to help, and find out who the Curator is." if s.get("runs", 0) == 0 else "You finished it. Start again and choose differently."
-	return "Chapter %d: %s. Next stop: %s." % [int(s.ch) + 1, A.ch[int(s.ch)].name, A.ch[int(s.ch)].areas[int(s.ar)].name]
+	if int(s.get("v", 1)) != 2 or not s.get("on", false): return "The Curator throws you into the past. Fight, ride and riddle your way home through six eras." if s.get("runs", 0) == 0 else "You finished it. Start again and choose differently."
+	var e: Dictionary = A.eras[mini(int(s.era), A.eras.size() - 1)]
+	return "%s, %s. %d greats with you." % [e.name, e.years, s.free.size()] if s.pro else "It starts in the museum."
 func close():
 	tok += 1
 	items = []
 	gate = []
 	groups = []
-	lines = []
+	run = {}
+	pro = false
 	melt = null
+	purse_l.visible = false
 	for c in [talkp, camp, card]: c.visible = false
 	if all_f.size():
 		all_f = []
 		all_b = []
 
+# ---------- the map's rules ----------
+func find(id: String) -> Dictionary:
+	for e in A.eras: for n in e.nodes: if n.id == id: return n
+	return {}
+func open_n(n: Dictionary, e: Dictionary) -> bool:
+	if S.done.has(n.id) or e.nodes[0].id == n.id: return true
+	for q in e.nodes: if S.done.has(q.id) and q.to.has(n.id): return true
+	return false
+func finish(v: int):
+	if not S.done.has(node.id) or v == 1: S.done[node.id] = v
+	S.at = node.id
+	if node.get("boss") and S.done[node.id] == 1:
+		for i in A.eras.size() - 1: if A.eras[i].nodes.any(func(q): return q.id == node.id): S.era = maxi(int(S.era), i + 1)
+	G.save()
+func pay(n: int):
+	S.coin = int(S.coin) + n
+	purse = 40
+func wdat(id: String) -> Dictionary:
+	for w in A.weapons: if w.id == id: return w
+	return {}
+func arm():
+	var w := wdat(S.get("eq", ""))
+	G.F3[0].hold(w.get("id", ""))
+	power()
+func power():
+	var a := G.f[0]
+	a.pw = (1 + .15 * pk("fist")) * wdat(S.get("eq", "")).get("d", 1.0) * (1.0 + .35 * pk("rage") * float(a.hp < 40))
+# a better weapon reaches further, and some of them do more than cut
+func reach(a: Game.FS):
+	var w := wdat(S.get("eq", ""))
+	if w and a.st == "atk" and a.t <= 2 and not a.mv.has("lw") and not a.mv.get("p", "") in ["kick", "low"]:
+		a.mv = a.mv.duplicate()
+		a.mv.w += w.r
+		a.mv.lw = 1
+func struck(o: Game.FS, a: Game.FS, h: Dictionary):
+	if a.n != 0 or S.get("eq", "") == "" or h.get("sp") or h.get("sup") or a.mv.get("p", "") in ["kick", "low"]: return
+	match wdat(S.eq).fx:
+		"burn":
+			o.burn = 150
+			for i in 6: G.fxn.smoke(Vector3(o.x / U + randf_range(-1, 1), randf_range(4, 11), .5), Vector3(0, .2, 0), 2.4, 18, Color(.1, .09, .09, .8), 1.1)
+		"push": o.vx *= 1.7
+		"bolt": if h.d > 8:
+			G.snd.play("bolt")
+			G.shot(a, {k = "column", x = o.x, y = -180.0, vx = 0.0, w = 1.0, h = 1.0, d = 0.0, life = 9})
+			o.hp = maxf(1, o.hp - 4)
+func scorch():
+	for o in G.f:
+		if o.burn <= 0: continue
+		o.burn -= 1
+		if o.st == "gone" or o.hp <= 0: o.burn = 0
+		if o.hp > 2: o.hp -= .055
+		if G.t % 3 == 0: G.fxn.smoke(Vector3(o.x / U + randf_range(-1.2, 1.2), -o.y / U + randf_range(3, 12), randf_range(-.6, .9)), Vector3(0, .24, 0), randf_range(1.4, 2.4), 16, Color(.1, .09, .09, .75), 1.1)
+# a piece of someone's statue. three pieces, and they stand up
+func piece(ids := []) -> String:
+	var c := []
+	for n in era().nodes: if n.who and not n.get("boss") and not S.free.has(n.who) and not S.tyr.has(n.who) and not n.who in A.tyr: c.append(n.who)
+	if ids: c = ids
+	if c.is_empty():
+		pay(40)
+		return "Every statue here is whole. The marble sells for 40 coins."
+	c.sort_custom(func(a, b): return int(S.mp.get(a, 0)) > int(S.mp.get(b, 0)))
+	var id: String = c[0] if randf() < .6 else c.pick_random()
+	S.mp[id] = int(S.mp.get(id, 0)) + 1
+	var nm: String = G.who(G.ix[id]).name
+	if S.mp[id] >= A.pieces:
+		recruit(id)
+		return "%s’s statue is whole. %s joins you." % [nm, nm]
+	return "A piece of %s’s statue. %d of %d." % [nm, S.mp[id], A.pieces]
+func recruit(id: String):
+	if not S.free.has(id): S.free.append(id)
+	G.sv.own[id] = G.sv.own.get(id, 0) + 1
+	if not G.sv.by.has(id): G.sv.by[id] = S.hero
+	G.unlock([id])
+	G.save()
+
 # ---------- places ----------
-func open_area():
+func go(n: Dictionary):
+	node = n
+	run = {}
+	match n.t:
+		"m":
+			finish(1)
+			show_market(true)
+		"f", "q", "v": open_area()
+		"r", "e": open_run()
+func set_place(ids: Array, st: String) -> bool:
 	tok += 1
 	var me := tok
+	bt = 0
+	if ban: ban.visible = false
 	camp.visible = false
-	area = chd().areas[int(S.ar)]
 	G.mode = "adv"
 	G.rule = ""
 	G.phase = "load"
 	ui().show_phase()
-	G.stage = area.st
-	var ids := [S.hero, area.who, MOBS[0], MOBS[1]]
-	if area.who != "cura" and (area.has("end") or area.intro.any(func(l): return l.w == "cura")): ids.append("cura")
-	await G.need(ids, area.st)
-	if me != tok: return
-	var e: Array = EDGE.get(area.st, [-480, 1780])
+	G.stage = st
+	await G.need(ids, st)
+	if me != tok: return false
+	var e: Array = EDGE.get(st, [-480, 1780])
 	lo = e[0]
 	hi = e[1]
 	G.B0 = lo
@@ -90,22 +187,10 @@ func open_area():
 	a.x = lo + 90
 	a.f = 1
 	a.I = G.inp[0]
-	var g := G.f[1]
-	g.x = lo + (hi - lo) * .86
-	g.f = -1
-	g.st = "idle"
-	if area.st == "museum": G.arena.scene.position = Vector3(-150, 0, -13)
+	if st == "museum": G.arena.scene.position = Vector3(-150, 0, -13)
 	evs = []
-	g.st = "gone"
-	var n: int = area.waves.size()
-	for i in n: evs.append({x = lo + (hi - lo) * (.16 + .54 * i / maxf(1, n - 1)), k = "wave"})
-	evs.append({x = lo + (hi - lo) * .8, k = "meet"})
-	evs.append({x = hi - 24, k = "exit"})
 	ei = 0
 	items = []
-	got_page = S.pages.has(area.who)
-	for i in 4: item("wbox" if randf() < .62 else "wkeg", lo + (hi - lo) * (.1 + .2 * i + randf_range(-.03, .05)), -20, "box")
-	if not got_page: item("scroll", lo + (hi - lo) * (.2 + .5 * area.page), -78, "page")
 	G.ents = []
 	G.fx = []
 	G.fxn.clear()
@@ -113,6 +198,7 @@ func open_area():
 	groups = []
 	half = false
 	melt = null
+	won_him = false
 	safe_x = a.x
 	G.shown = false
 	G.freeze = 0
@@ -120,15 +206,36 @@ func open_area():
 	G.dark = 0
 	G.rnd = 1
 	G.time = 0
-	G.snd.theme(area.st)
-	walk_on()
-	G.say(area.name, chd().name, 130)
-	G.cc("music: " + G.D.music[area.st], 150)
-	a.pw = 1 + .15 * pk("fist")
+	G.snd.theme(st)
 	a.df = pow(.87, pk("skin"))
 	a.en = 40.0 + 30 * pk("spark")
-	if first_hint(): banner_("How it works", "Keep moving right. Punch crates open. Hit a barrel and the blast takes minions with it.")
-func first_hint() -> bool: return int(S.ch) == 0 and int(S.ar) == 0
+	arm()
+	return true
+func open_area():
+	area = {st = node.st, name = node.name, who = node.who, waves = range(int(node.get("w", 0))), page = .5, choice = A.choice.get(node.who)}
+	if not await set_place([S.hero, node.who if node.who else MOBS[0], MOBS[0], MOBS[1]], node.st): return
+	var a := G.f[0]
+	var g := G.f[1]
+	g.x = lo + (hi - lo) * .86
+	g.f = -1
+	var n: int = area.waves.size()
+	for i in n: evs.append({x = lo + (hi - lo) * (.18 + .5 * i / maxf(1, n - 1)), k = "wave"})
+	if node.t == "f":
+		evs.append({x = lo + (hi - lo) * (.8 if n > 1 else .62), k = "meet"})
+		evs.append({x = hi - 24, k = "exit"})
+	if node.t == "q": evs.append({x = lo + 420, k = "ask"})
+	got_page = S.pages.has(area.who) or node.who == ""
+	if node.t != "v":
+		for i in 5: item("wbox" if randf() < .66 else "wkeg", lo + (hi - lo) * (.09 + .17 * i + randf_range(-.03, .05)), -20, "box")
+	if not got_page: item("scroll", lo + (hi - lo) * .48, -78, "page")
+	if node.t == "v": vault_start()
+	walk_on()
+	G.say(node.name, node.sub, 130)
+	G.cc("music: " + G.D.music[node.st], 150)
+	if first_hint(): banner_("How it works", "Keep moving right. Break crates for coins and marble.")
+	elif node.t == "v": banner_("The vault", "Break everything you can in 30 seconds. One crate has marble in it.")
+	power()
+func first_hint() -> bool: return node.id == "a1" and not S.done.has("a1")
 func pk(k: String) -> int: return int(S.get("perk", {}).get(k, 0))
 func walk_on():
 	G.phase = "walk"
@@ -139,20 +246,59 @@ func walk_on():
 	talkp.visible = false
 	card.visible = false
 	who_talks = null
+	purse_l.visible = true
 	ui().show_phase()
-func item(k: String, x: float, y: float, what: String):
+func item(k: String, x: float, y: float, what: String, vx := 0.0, vy := 0.0):
 	G.eid += 1
-	items.append({id = G.eid, k = k, x = x, y = y, y0 = y, f = 1, age = 0, big = false, sup = false, delay = 0, vx = 0.0, vy = 0.0, what = what})
-func vanish():
-	if G.f.size() < 5 or G.f[4].st == "gone": return
-	var c := G.f[4]
-	for i in 26: G.fx.append({x = c.x + randf_range(-30, 30), y = randf_range(-165, 0), vx = randf_range(-2, 2), vy = randf_range(-3, 0), l = randf_range(20, 34), col = Color("#d8d0c0"), r = randf_range(12.1, 18), star = false})
-	G.snd.play("dodge")
-	c.st = "gone"
+	items.append({id = G.eid, k = k, x = x, y = y, y0 = y, f = 1, age = 0, big = false, sup = false, delay = 0, vx = vx, vy = vy, what = what})
+func spill(x: float, y: float, n: int):
+	for i in n: item("coin", clampf(x, lo + 30, hi - 40), y, "coin", randf_range(-4.5, 4.5), randf_range(-11, -6))
+
+# ---------- the opening: he is too strong ----------
+func prologue():
+	node = {id = "p", t = "p", name = "The museum", sub = "", st = "museum", who = "cura"}
+	area = {st = "museum", name = "The museum", who = "cura", waves = [], choice = null}
+	if not await set_place([S.hero, "cura"], "museum"): return
+	pro = true
+	G.f[0].x = 520
+	enter(1)
+func thrown():
+	var me := tok
+	pro = false
+	S.pro = 1
+	G.save()
+	var a := G.f[0]
+	var g := G.f[1]
+	G.phase = "scene"
+	who_talks = null
+	for o in [a, g]:
+		o.vx = 0
+		o.y = 0
+		o.vy = 0
+		o.rot = 0
+	G.set_(g, "cast")
+	G.set_(a, "hit")
+	G.say("", "Then see it all. From the beginning.", 170)
+	G.snd.play("superc")
+	G.snd.play("wind", 1.4)
+	G.cc("wind howls")
+	G.shake = 16
+	G.buzz(160)
+	run = {k = "fall", t = 0}
+	get_tree().create_timer(2.6).timeout.connect(func():
+		if me != tok: return
+		run = {}
+		show_card("Thrown out of time", "", "He couldn’t turn you to stone, so he dropped you into the past. The museum is still there, a few thousand years from here. Walk home. Bring people.", "Get up", func(): show_camp()))
 
 # ---------- walking and fighting the Unfinished ----------
 func tick():
+	purse = maxi(0, purse - 1)
+	purse_l.text = str(int(S.get("coin", 0)) + (int(run.got) if run.get("k", "") in ["r", "e"] else 0))
+	purse_l.add_theme_color_override("font_color", Color.WHITE if purse % 10 > 4 else ui().SUN)
 	if G.phase == "scene": return scene_tick()
+	if run.get("k", "") in ["r", "e"]: return run_tick()
+	if run.get("k", "") == "v": vault_tick()
+	scorch()
 	var f := G.f
 	var a := f[0]
 	var ms := f.slice(2, 4)
@@ -173,7 +319,8 @@ func tick():
 		if o.flash > 0: o.flash -= 1
 	a.go = 7.4 if tgt == ghost else 0.0
 	ally_t = maxi(0, ally_t - 1)
-	if pk("rage"): a.pw = (1 + .15 * pk("fist")) * (1.0 + .35 * pk("rage") * float(a.hp < 40))
+	power()
+	reach(a)
 	if pk("spark") and G.t % 3 == 0 and gate: a.en = minf(100, a.en + .05 * pk("spark"))
 	G.step(a, tgt)
 	smash(a)
@@ -224,12 +371,15 @@ func tick():
 		match e.k:
 			"wave":
 				gate = [clampf(a.x - 330, lo + 20, hi), clampf(a.x + 330, lo, hi)]
-				groups = wave(int(S.ch) * 3 + int(S.ar) + ei)
+				groups = wave(lv() * 2 + ei + int(S.done.size() > 2))
 				pause_n = 12
-				if first_hint() and ei == 0: G.say("The Unfinished", "Hit them until they crumble", 120)
+				if first_hint(): G.say("The Unfinished", "Hit them until they crumble", 120)
 			"meet":
 				ei += 1
 				meet()
+			"ask":
+				ei += 1
+				ask()
 			"exit": leave()
 # how hard a wave is grows with the journey: r runner, t thrower, b brute, g gold
 func wave(lv: int) -> Array:
@@ -261,8 +411,8 @@ func spawn(g: Array, a: Game.FS):
 		m.st = "jump"
 		m.y = -620.0 - 120 * k
 		m.vy = 4
-		m.df = maxf(1.5, 3.0 - .2 * S.ch) * [1.25, 1.0, .85][G.lvl] * q[1]
-		m.pw = q[2] * (1 + .06 * S.ch)
+		m.df = maxf(1.5, 3.0 - .2 * lv()) * [1.25, 1.0, .85][G.lvl] * q[1]
+		m.pw = q[2] * (1 + .06 * lv())
 		m.go = {r = 5.6, b = 1.9}.get(g[k], 0.0)
 		m.wait = 60 + 40 * k
 		G.f[i] = m
@@ -304,8 +454,8 @@ func mob(o: Game.FS, a: Game.FS, ms: Array):
 			I.d = 1
 			o.buf.k = 6
 		o.flash = 5
-		o.wait = randi_range(48, 105) - 5 * int(S.ch) - 12 * G.lvl
-	elif a.st == "atk" and randf() < .012 * S.ch: I.b = 1
+		o.wait = randi_range(48, 105) - 5 * lv() - 12 * G.lvl
+	elif a.st == "atk" and randf() < .012 * lv(): I.b = 1
 func crumble(m: Game.FS):
 	m.st = "gone"
 	for i in 30: G.fx.append({x = m.x + randf_range(-60, 60), y = randf_range(-40, 0), vx = randf_range(-5, 5), vy = randf_range(-9, -1), l = randf_range(16, 34), col = Color("#8f8a80"), r = randf_range(3, 7), star = false})
@@ -316,6 +466,7 @@ func crumble(m: Game.FS):
 	G.buzz(26)
 	var a := G.f[0]
 	if pk("wind"): a.hp = minf(100, a.hp + 4 * pk("wind"))
+	spill(m.x, -60, (6 if m.kind == "g" else randi_range(1, 2)) + int(wdat(S.get("eq", "")).get("fx", "") == "coin"))
 	if m.kind == "g":
 		for k in 3: item("nugget", clampf(m.x - 40 + 40 * k, lo + 40, hi - 60), -40, "heal")
 	elif randf() < (.5 if a.hp < 45 else .22) + .12 * pk("luck"): item("nugget", clampf(m.x, lo + 40, hi - 60), -40, "heal")
@@ -344,35 +495,297 @@ func burst(e: Dictionary):
 	else:
 		G.snd.play("kick", .8, 1.3)
 		G.cc("wood breaks", 40)
-		if randf() < .6 + .15 * pk("luck"): drop_one(e.x)
+		if e.get("gift"): item("marb", e.x, -70, "marb")
+		elif randf() < .07 + .03 * pk("luck"): item("marb", e.x, -70, "marb")
+		if run.get("k", "") == "v": run.n += 1
+		spill(e.x, -50, randi_range(2, 4) + int(pk("luck") > 0))
+		if randf() < .3 and run.is_empty(): drop_one(e.x)
 	items = items.duplicate()
 func things(a: Game.FS):
 	for e in items:
 		if e.age < -5000: continue
 		e.age += 1
-		if e.what == "box": continue
-		e.y = e.y0 + sin(e.age * .06) * 7
-		if e.age % 5 == 0: G.fx.append({x = e.x + randf_range(-16, 16), y = e.y + randf_range(-16, 16), vx = 0.0, vy = -.5, l = 9.0, col = Color("#ffd76a") if e.what != "power" else Color("#7fd8ff"), r = 2.4, star = false})
-		if absf(e.x - a.x) < 46 and absf(e.y - (a.y - 80)) < 120 and a.hp > 0:
-			e.age = -9999
-			G.spark(a.x, -90, Color("#ffd76a"), 10)
-			if e.what == "page":
-				got_page = true
-				S.pages[area.who] = 1
-				G.save()
-				G.snd.play("paper")
-				var d: Dictionary = G.who(G.ix[area.who])
-				a.en = minf(100, a.en + 50)
-				banner(d.name, d.fact)
-			else:
-				G.snd.play("unlock", .7, 1.3)
-				G.cc("bright chime", 50)
-				if e.what == "heal": a.hp = minf(100, a.hp + 22)
-				else: a.en = minf(100, a.en + 35)
+		if e.what == "box":
+			if e.y < -20:
+				e.vy += .8
+				e.y = minf(-20, e.y + e.vy)
+				if e.y == -20: G.shake = maxf(G.shake, 3)
+			continue
+		if e.what in ["gate", "mount"]: continue
+		if e.what == "coin":
+			# coins jump out, land, and come to you
+			var dx: float = a.x - e.x
+			if e.age > 16 and absf(dx) < 190 and a.hp > 0:
+				e.x += clampf(dx, -1, 1) * minf(absf(dx), 7 + e.age * .1)
+				e.y += clampf((a.y - 70) - e.y, -9, 9)
+			elif not e.get("still"):
+				e.vy += .7
+				e.x = clampf(e.x + e.vx, lo + 20, hi - 20)
+				e.y += e.vy
+				if e.y > -16:
+					e.y = -16
+					e.vy *= -.45
+					e.vx *= .6
+		else:
+			e.y = e.y0 + sin(e.age * .06) * 7
+			if e.age % 5 == 0: G.fx.append({x = e.x + randf_range(-16, 16), y = e.y + randf_range(-16, 16), vx = 0.0, vy = -.5, l = 9.0, col = Color("#ffd76a") if e.what != "power" else Color("#7fd8ff"), r = 2.4, star = false})
+		if absf(e.x - a.x) < 46 and absf(e.y - (a.y - 80)) < 120 and a.hp > 0 and e.age > 8: take(e, a)
 	items = items.filter(func(e): return e.age > -5000)
+func take(e: Dictionary, a: Game.FS):
+	e.age = -9999
+	match e.what:
+		"coin":
+			if run.get("k", "") in ["r", "e"]: purse = 40
+			else: pay(1)
+			if run: run.got = int(run.get("got", 0)) + 1
+			G.snd.play("click", .5, 1.7 + randf() * .3)
+			G.spark(e.x, e.y, Color("#ffd76a"), 3)
+		"marb":
+			G.spark(a.x, -90, Color("#fff4dc"), 12)
+			G.snd.play("unlock")
+			banner_("Marble", piece())
+			G.save()
+		"page":
+			G.spark(a.x, -90, Color("#ffd76a"), 10)
+			got_page = true
+			S.pages[area.who] = 1
+			G.save()
+			G.snd.play("paper")
+			var d: Dictionary = G.who(G.ix[area.who])
+			a.en = minf(100, a.en + 50)
+			banner(d.name, d.fact)
+		_:
+			G.spark(a.x, -90, Color("#ffd76a"), 10)
+			G.snd.play("unlock", .7, 1.3)
+			G.cc("bright chime", 50)
+			if e.what == "heal": a.hp = minf(100, a.hp + 22)
+			else: a.en = minf(100, a.en + 35)
 
+# ---------- rides and escapes ----------
+# r: on an animal, up jumps. e: on foot with something big behind you
+const MOUNT := {steed = [7.0, .25], stallion = [6.7, .25], camel = [11.6, -.6], moose = [8.6, .2]}
+const SIT := [14, -4, 72, -10, 72, -10, 60, 96, 52, 104, 120, 20, 0]
+var run := {}
+func open_run():
+	var ride: bool = node.t == "r"
+	area = {st = node.st, name = node.name, who = "", waves = [], choice = null}
+	var mt: String = node.get("m", "horse" if ride else "roller")
+	if mt == "horse": mt = "steed"
+	if not await set_place([S.hero, MOBS[0]], node.st): return
+	run = {k = node.t, m = mt, lap = 0, laps = ceili((8600.0 if ride else 7600.0) / (hi - lo)), v = 9.4 if ride else 8.0, hearts = 3, got = 0, tot = 0, gap = 380.0, inv = 0, wipe = 0, t = 0}
+	G.fxn.warm([mt, "hurdle", "coin"])
+	lap()
+	walk_on()
+	G.cc("music: " + G.D.music[node.st], 150)
+	banner_(node.name, "Jump the fences. Grab the coins. Three falls and you’re off." if ride else "Jump or smash what’s in your way. Don’t let it catch you.")
+	run.told = true
+func lap():
+	var a := G.f[0]
+	a.x = lo + 40
+	a.y = 0
+	a.vy = 0
+	items = []
+	var ride: bool = run.k == "r"
+	if ride:
+		item(run.m, a.x, 0, "mount")
+		items[-1].lift = 0.0
+		items[-1].still = true
+	else:
+		item(run.m if run.m != "fire" else "roller", a.x - run.gap - 340, 0, "mount")
+	var x := lo + (560 if run.lap == 0 else 330)
+	while x < hi - 170:
+		var sp: float = run.v
+		if randf() < .72:
+			item("hurdle" if ride or randf() < .5 else "wbox", x, -20 if not ride else 0, "gate")
+			for i in 5: coin_at(x + (i - 2) * sp * 5.2, -112 - 52 * (1 - pow((i - 2) / 2.0, 2)))
+		else: for i in 5: coin_at(x + i * 44, -64)
+		x += sp * randf_range(46, 66) * (1.0 - .035 * run.lap)
+func coin_at(x: float, y: float):
+	item("coin", x, y, "coin")
+	items[-1].still = true
+	items[-1].age = 9
+	run.tot += 1
+func run_tick():
+	var a := G.f[0]
+	run.t += 1
+	run.inv = maxi(0, run.inv - 1)
+	if a.flash > 0: a.flash -= 1
+	if run.wipe > 0:
+		run.wipe += 1
+		shade.color.a = clampf(1 - absf(run.wipe - 14) / 11.0, 0, 1)
+		if run.wipe == 14:
+			lap()
+			G.shown = false
+		if run.wipe > 26:
+			run.wipe = 0
+			shade.color.a = 0
+	var ride: bool = run.k == "r"
+	var v: float = run.v + run.lap * .32
+	var up: bool = a.I.get("u", 0) or a.buf.get("p", 0) > 0 or a.buf.get("k", 0) > 0
+	if ride:
+		a.st = "ride"
+		a.t += 1
+		if up and a.y == 0:
+			a.vy = -12.8
+			G.snd.play("whoosh")
+		for k in a.buf: a.buf[k] = 0
+		if a.y < 0 or a.vy < 0:
+			a.vy += .74
+			a.y = minf(0, a.y + a.vy)
+			if a.y == 0:
+				a.vy = 0
+				G.shake = 4
+				G.dust(a.x, 8, 1.3)
+		if a.y == 0 and run.t % 15 == 0: G.snd.play("kick", .35, 1.5)
+		a.vx = v
+		a.x += v
+		var m = items.filter(func(e): return e.what == "mount")
+		if m:
+			m[0].x = a.x
+			m[0].lift = -a.y
+			m[0].vx = v
+			m[0].age += 1 if a.y == 0 else 0
+	else:
+		for k in ["l", "d", "b"]: a.I[k] = 0
+		a.I.r = 1
+		ghost.x = a.x + 3000
+		ghost.st = "idle"
+		ghost.d = a.d
+		ghost.n = 1
+		tgt = ghost
+		a.go = v
+		G.step(a, ghost)
+		smash(a)
+		run.gap = minf(420, run.gap + .16)
+		for e in items:
+			if e.what != "mount": continue
+			e.x = a.x - run.gap - (330 if run.m in ["train", "late"] else 60) + sin(run.t * .05) * 16
+			e.age += 1
+			e.vx = v
+		if run.t % 12 == 0: G.shake = maxf(G.shake, 5 - run.gap / 110.0)
+		if run.t % 46 == 0: G.snd.play("quake" if run.m in ["roller", "fire"] else "train", clampf(1.3 - run.gap / 420.0, .3, 1))
+	for e in items:
+		if e.what != "gate" or e.age < 0: continue
+		if absf(e.x - a.x) < (38 if ride else 30) and a.y > -52 and run.inv == 0 and not (a.st == "atk" and e.k == "wbox"): trip(e, a)
+		elif not ride and e.k == "wbox" and a.st == "atk" and a.t > a.mv.s and e.x > a.x - 10 and e.x - a.x < 110:
+			e.what = "box"
+			burst(e)
+	things(a)
+	G.target(a)
+	G.F3[0].spring(a.vx * .6, G.t)
+	if a.x > hi - 70 and run.wipe == 0:
+		run.lap += 1
+		if run.lap >= run.laps: return run_end(true)
+		run.wipe = 1
+func trip(e: Dictionary, a: Game.FS):
+	e.age = -9999
+	run.inv = 50
+	run.hearts -= 1
+	run.gap -= 125
+	a.flash = 6
+	G.freeze = 5
+	G.shake = 12
+	G.buzz(80)
+	G.snd.play("kick")
+	G.cc("wood breaks", 50)
+	G.fxn.rubble(Vector3(e.x / U, 2, 0), 12, .7, Color(.3, .18, .09), 1.0)
+	G.fxn.poof(Vector3(e.x / U, 1.5, 0), 4, 1.3, Color(.6, .55, .48, .5))
+	if run.k == "r" and run.hearts <= 0 or run.k == "e" and run.gap < 60: run_end(false)
+	elif run.k == "r": G.say("", ["Last chance", "Two left"][run.hearts - 1], 50)
+func run_end(ok: bool):
+	var r := run
+	run = {}
+	shade.color.a = 0
+	var a := G.f[0]
+	a.go = 0
+	a.vx = 0
+	a.st = "idle"
+	a.y = 0
+	if not ok:
+		items = []
+		G.set_(a, "down")
+		a.t = 20
+		return show_card("Thrown off" if r.k == "r" else "Caught", "", "It was going so well." if r.k == "r" else "Turns out it was faster than it looked.", "Try again", func(): open_run(), true)
+	var all: bool = r.got >= r.tot * .75
+	var t := "You kept %d of %d coins." % [r.got, r.tot]
+	pay(20 + int(r.got))
+	if all: t += "\n" + piece()
+	else: t += "\nCatch three quarters of them for a piece of marble."
+	finish(1)
+	items = []
+	G.set_(a, "win")
+	show_card("Made it", "+20 coins", t, "Back to the map", func(): show_camp())
+
+# ---------- the vault ----------
+func vault_start():
+	run = {k = "v", t = 60 * 30, n = 0, got = 0, gift = randi_range(5, 11), made = 0}
+	for i in 9: crate(lo + 260 + i * (hi - lo - 380) / 8.0, -20)
+func crate(x: float, y: float):
+	item("wbox" if randf() < .84 else "wkeg", x, y, "box")
+	run.made += 1
+	if run.made == run.gift:
+		items[-1].k = "wbox"
+		items[-1].gift = true
+func vault_tick():
+	run.t -= 1
+	if run.t % 60 == 0 and run.t > 0 and (run.t <= 300 or run.t % 600 == 0): G.say("", "%d" % (run.t / 60), 40)
+	if items.filter(func(e): return e.what == "box" and e.age >= 0).size() < 8 and run.t % 14 == 0 and run.t > 120:
+		var a := G.f[0]
+		var x := clampf(a.x + randf_range(150, 520) * (1 if randf() < .5 else -1), lo + 60, hi - 60)
+		crate(x, -520)
+	if run.t <= 0:
+		var r := run
+		run = {}
+		finish(1)
+		for e in items.duplicate(): if e.what == "marb": banner_("Marble", piece())
+		items = []
+		show_card("Time", "%d broken" % r.n, "You carried out %d coins." % r.got, "Back to the map", func(): show_camp())
+
+# ---------- the riddle door ----------
+func ask():
+	var q: Array = node.ask
+	face_off()
+	var o: Array = q[1].duplicate()
+	o.shuffle()
+	choose(q[0], o, func(i):
+		talkp.visible = false
+		if o[i] == q[1][int(q[2])]:
+			G.snd.play("unlock")
+			pay(40)
+			var t := piece()
+			finish(1)
+			show_card("The door opens", "+40 coins", q[1][int(q[2])] + ". " + t, "Back to the map", func(): show_camp())
+		else:
+			G.snd.play("quake")
+			walk_on()
+			banner_("Wrong", "It was " + q[1][int(q[2])] + ". The guards heard you.")
+			var a := G.f[0]
+			gate = [clampf(a.x - 330, lo + 20, hi), clampf(a.x + 330, lo, hi)]
+			groups = wave(lv() * 2 + 1)
+			groups.append(["b"])
+			pause_n = 12
+			ei = 0
+			evs = [{x = lo, k = "wave0"}, {x = lo, k = "exit"}])
 # ---------- meeting someone ----------
-func meet(): enter(1)
+func meet():
+	if node.get("boss"): return enter(1)
+	var a := G.f[0]
+	var g := G.f[1]
+	g.st = "idle"
+	g.y = 0
+	a.x = clampf(a.x, lo + 60, hi - 330)
+	g.x = a.x + 300
+	face_off()
+	who_talks = g
+	g.said = 200
+	choose(A.say.get(area.who, ""), ["Fight", "Walk past"], func(i):
+		talkp.visible = false
+		who_talks = null
+		if i == 0: return enter(1)
+		G.set_(g, "idle")
+		G.say("", g.d.name + " lets you by", 100)
+		won_him = false
+		then_end(), "%s, %s. Win, and they join you. Walk past, and the road still opens." % [g.d.name, node.sub])
 # someone steps in and the fight starts. their first line shows as a bubble while they walk up
 func enter(i: int):
 	var a := G.f[0]
@@ -416,16 +829,18 @@ func duel(who_i := 1):
 		G.f[i] = q
 	G.f[0].I = G.inp[0]
 	G.f[0].hp = maxf(75, all_f[0].hp)
-	if di == 4: G.f[1].df = 1.0
+	G.f[0].burn = 0
+	if pro:
+		G.f[1].df = .3
+		G.f[1].pw = 1.25
+		G.f[0].df = .8
 	elif area.who == "cura":
 		G.f[1].hp = 100 - 7 * S.tyr.size()
 		G.f[1].df = .8
-	else: G.f[1].df = 1.3 - .06 * S.ch
+	else: G.f[1].df = 1.35 - .05 * lv() - (.12 if node.get("boss") else 0.0)
 	var d: Dictionary = G.f[1].d
-	var ln: Array = area.end if di == 4 else area.meet.filter(func(q): return q.w != "me")
-	if ln.size():
-		G.f[1].quote = [ln[0].t, ""]
-		G.f[1].said = 230
+	G.f[1].quote = ["So you’re awake. I liked you better asleep." if pro else A.say.get(area.who, ""), ""]
+	G.f[1].said = 230
 	G.B0 = clampf(g.x - 760, lo, hi)
 	G.B1 = hi
 	G.ents = []
@@ -440,13 +855,14 @@ func duel(who_i := 1):
 func duel_tick():
 	var g := G.f[1]
 	ally_t = maxi(0, ally_t - 1)
-	if di == 4 and g.hp < 45 and g.st in Game.FREE:
-		# he only came to look. he leaves when it hurts
-		G.f[1].hp = 40
-		G.win = G.f[0]
-		duel_over(true)
+	reach(G.f[0])
+	power()
+	scorch()
+	if pro and G.phase == "fight" and (G.f[0].hp < 45 or g.hp < 72 or G.pt > 60 * 26):
+		G.f[0].hp = maxf(G.f[0].hp, 20)
+		pro_end()
 		return
-	if area.who == "cura" and not half and g.hp < 55 and g.st in Game.FREE:
+	if area.who == "cura" and not pro and not half and g.hp < 55 and g.st in Game.FREE:
 		half = true
 		g.champ = true
 		g.turn = .5
@@ -456,6 +872,8 @@ func duel_tick():
 		G.snd.play("stone")
 		G.cc("stone cracks and spreads")
 		G.say("The stone wakes", "He takes less damage now", 100)
+func pro_end():
+	duel_over(true)
 func duel_over(won: bool):
 	all_f[0] = G.f[0]
 	all_f[di] = G.f[1]
@@ -469,12 +887,11 @@ func duel_over(won: bool):
 	G.ents = []
 	items = stash
 	stash = []
+	if pro: return thrown()
 	if not won: return lost()
+	won_him = true
+	spill(G.f[1].x, -80, 10 + 4 * lv() + (20 if node.get("boss") else 0))
 	G.f[0].hp = maxf(G.f[0].hp, 40)
-	if di == 4:
-		G.say("He got away", "The Curator will be back", 130)
-		vanish()
-		return walk_on()
 	var g := G.f[1]
 	g.hp = maxf(g.hp, 12)
 	face_off()
@@ -530,36 +947,24 @@ func decide(free: bool):
 			if id == "cura": finale(false)
 			else: then_end())
 func joined():
-	var id: String = area.who
-	if not S.free.has(id): S.free.append(id)
-	G.sv.own[id] = G.sv.own.get(id, 0) + 1
-	if not G.sv.by.has(id): G.sv.by[id] = S.hero
-	G.unlock([id])
-	G.save()
-	G.say("", G.who(G.ix[id]).name + " joins you. Statue collected.", 150)
+	recruit(area.who)
+	G.say("", G.who(G.ix[area.who]).name + " joins you. You can play as them now.", 170)
 	then_end()
 func then_end():
 	go_t = 260
 	walk_on()
-	if area.has("end") and G.f.size() > 4 and area.who != "cura":
-		# the Curator comes to take his statue back
-		var me := tok
-		get_tree().create_timer(1.6).timeout.connect(func():
-			if me != tok or G.phase != "walk": return
-			G.snd.play("dodge")
-			G.cc("something moves behind you", 80)
-			enter(4))
 func leave():
+	if node.t == "q":
+		finish(1)
+		return show_card("Through the door", "", "The hard way still counts.", "Back to the map", func(): show_camp())
 	var hp := G.f[0].hp
+	if not won_him:
+		finish(2)
+		return show_camp()
 	var n := 1 + int(deaths == 0) + int(hp >= 50)
-	if not S.has("stars"): S.stars = {}
-	S.stars["%d_%d" % [int(S.ch), int(S.ar)]] = n
-	S.ar += 1
-	if int(S.ar) >= chd().areas.size():
-		S.ar = 0
-		S.ch += 1
+	S.stars[node.id] = maxi(n, int(S.stars.get(node.id, 0)))
 	deaths = 0
-	G.save()
+	finish(1)
 	show_perks(n)
 var deaths := 0
 func lost():
@@ -581,7 +986,7 @@ func lost():
 		G.f[0] = a
 		G.F3[0].look_param("stone", 0)
 		G.F3[0].look_param("turn", 1.0)
-		for i in [2, 3]: G.f[i].st = "gone"
+		for i in [2, 3]: if i < G.f.size(): G.f[i].st = "gone"
 		if G.f[1].st != "statue":
 			G.F3[1].look_param("stone", 0)
 			G.F3[1].look_param("turn", 1.0)
@@ -593,14 +998,14 @@ func lost():
 		half = false
 		gate = []
 		groups = []
-		if ei and evs[ei - 1].k == "meet" and not S.free.has(area.who): ei -= 1
-		G.f[1].st = "gone" if G.f[1].st != "statue" and not S.free.has(area.who) else G.f[1].st
-		a.pw = 1 + .15 * pk("fist")
+		if ei and evs[ei - 1].k == "meet" and not won_him: ei -= 1
+		G.f[1].st = "gone" if G.f[1].st != "statue" and not won_him else G.f[1].st
+		arm()
 		a.df = pow(.87, pk("skin"))
 		walk_on(), true))
 func finale(free: bool):
 	var n: int = S.tyr.size()
-	var k := ("free" if free else "leave") + ("0" if n == 0 else ("3" if n > 2 else "1"))
+	var k := ("free" if free else "leave") + ("0" if n == 0 else ("3" if n > 3 else "1"))
 	S.on = false
 	S.runs = int(S.get("runs", 0)) + 1
 	if not G.sv.adv.has("seen"): S.seen = {}
@@ -610,62 +1015,19 @@ func finale(free: bool):
 		if not G.sv.by.has("cura"): G.sv.by.cura = S.hero
 	G.unlock(["cura"])
 	G.save()
-	show_card("The doors open", "", A.end[k] + "\n\nMemory pages: %d of 18.  Greats at your side: %d." % [S.pages.size(), S.free.size()], "The end", func(): G.menu())
+	show_card("The doors open", "", A.end[k] + "\n\nMemory pages: %d of 38.  Greats at your side: %d." % [S.pages.size(), S.free.size()], "The end", func(): G.menu())
 
-# ---------- talking ----------
-func talk(l: Array, then: Callable):
-	lines = []
-	for q in l:
-		if q.has("by"):
-			if q.by != S.hero: continue
-			if lines.size() and lines.back().w == "me" and not lines.back().has("by"): lines.pop_back()
-		lines.append(q)
-	after = then
-	li = -1
-	G.phase = "scene"
-	G.say("", "", 0)
-	for o in G.f: o.vx = 0
-	ui().show_phase()
-	next()
-func speaker(w: String) -> Game.FS:
-	if w == "me": return G.f[0]
-	if w == "cura" and area.who != "cura": return G.f[4]
-	return G.f[1]
-func next():
-	li += 1
-	if li >= lines.size():
-		who_talks = null
-		for o in G.f: o.said = 0
-		var c := after
-		talkp.visible = false
-		c.call()
-		return
-	var q: Dictionary = lines[li]
-	var o := speaker(q.w)
-	who_talks = o
-	for z in G.f: z.said = 0
-	o.mood = q.m
-	o.said = 8 + mini(240, int(q.t.length() * 2.2))
-	o.quote = []
-	tn.text = o.d.name
-	tn.visible = true
-	tx.text = q.t
-	for b in opts.get_children(): b.queue_free()
-	qn.visible = false
-	more.visible = true
-	sk.visible = true
-	talkp.visible = true
+# ---------- choices ----------
 func choose(q: String, o: Array, cb: Callable, hint := ""):
-	who_talks = G.f[1] if q else null
+	who_talks = G.f[1] if node.t == "f" else null
 	for z in G.f: z.said = 0
-	tn.text = G.f[1].d.name if area.ask != null and q == area.ask[0] else ("" if q else "What do you do?")
+	tn.text = G.f[1].d.name if node.t == "f" else ("Riddle" if node.t == "q" else "")
 	tn.visible = tn.text != ""
 	tx.text = q
 	tx.visible = q != ""
 	qn.text = hint
 	qn.visible = hint != ""
 	more.visible = false
-	sk.visible = false
 	for b in opts.get_children():
 		opts.remove_child(b)
 		b.queue_free()
@@ -678,6 +1040,15 @@ func choose(q: String, o: Array, cb: Callable, hint := ""):
 		if i == 0: foc.call_deferred(b)
 	talkp.visible = true
 func scene_tick():
+	if run.get("k", "") == "fall":
+		run.t += 1
+		var a := G.f[0]
+		for i in 5:
+			var w := randf() * TAU
+			var R := randf_range(6, 13)
+			G.fxn.ember(Vector3(a.x / U + cos(w) * R, 7 + sin(w) * R, randf_range(-3, 3)), Vector3(-cos(w) - sin(w) * .8, -sin(w) + cos(w) * .8, 0) * .5, 20, Color(3.4, 2.4, .9))
+		if run.t > 40: a.y = -minf(1, (run.t - 40) / 70.0) * 130
+		shade.color = Color(1, .95, .82, clampf((run.t - 110) / 40.0, 0, 1))
 	for i in G.f.size():
 		var o := G.f[i]
 		if o.st == "gone": continue
@@ -702,9 +1073,12 @@ func shot(vw: float, near: Callable) -> Dictionary:
 			var vs := get_viewport().get_visible_rect().size
 			var z := vw / U / 2.0
 			return {x = h.x + who_talks.f * .9, w = z, y = maxf(12.1, h.y - .13 * z * vs.y / vs.x), k = .085}
-		var g := G.f[1]
+		var g := G.f[mini(1, G.f.size() - 1)]
 		var m := (a.x + g.x) / 2 if absf(a.x - g.x) < 500 else a.x
 		return {x = m / U, w = vw / U / 1.25, y = 7.0, k = .08}
+	if run.get("k", "") in ["r", "e"]:
+		var z := maxf(vw * 1.16, 900)
+		return {x = clampf(a.x + (150 if run.k == "r" else 10), lo - 250 + z / 2, hi + 250 - z / 2) / U, w = z / U, y = 0.0, k = .16}
 	var w := vw * 1.04
 	var x: float = (gate[0] + gate[1]) / 2 * .25 + a.x * .75 if gate else a.x + look * 70
 	return {x = clampf(x, lo - 250 + w / 2, hi + 250 - w / 2) / U, w = w / U, y = 0.0, k = .055}
@@ -716,7 +1090,8 @@ var tx: Label
 var qn: Label
 var more: Label
 var opts: HBoxContainer
-var sk: Button
+var shade := ColorRect.new()
+var purse_l: Label
 var card := Control.new()
 var camp := Control.new()
 func full(c: Control):
@@ -731,7 +1106,7 @@ func build():
 	tap.focus_mode = Control.FOCUS_NONE
 	tap.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 	tap.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
-	tap.pressed.connect(func(): if more.visible: tapped())
+	tap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	talkp.add_child(tap)
 	tap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var p := PanelContainer.new()
@@ -758,22 +1133,22 @@ func build():
 	more.text = "Tap to go on"
 	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(more)
-	sk = u.btn("Skip talking", func():
-		if more.visible:
-			li = lines.size()
-			next())
-	sk.focus_mode = Control.FOCUS_NONE
-	talkp.add_child(sk)
-	u.place(sk, [1, 0, 1, 0], [-198, 18, -18, 76])
 	full(card)
 	full(camp)
+	shade.color = Color(0, 0, 0, 0)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	u.root.add_child(shade)
+	u.root.move_child(shade, 0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	purse_l = u.lab(Label.new(), u.fb, 34, u.SUN, 9)
+	purse_l.visible = false
+	u.root.add_child(purse_l)
+	u.place(purse_l, [0, 0, 0, 0], [84, 116, 260, 162])
+	var ci: Control = Coin.new()
+	purse_l.add_child(ci)
+	ci.position = Vector2(-26, 25)
 func foc(b):
 	if is_instance_valid(b) and b.is_inside_tree(): b.grab_focus()
-func tapped():
-	var o = who_talks
-	G.snd.play("click", .5)
-	if o: o.said = 0
-	next()
 func clear(c: Control):
 	for q in c.get_children():
 		c.remove_child(q)
@@ -785,6 +1160,7 @@ func show_card(a: String, b: String, t: String, go: String, cb: Callable, out :=
 	u.show_phase()
 	who_talks = null
 	talkp.visible = false
+	shade.color.a = 0
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", u.box(Color(u.INK, .94), 16, 3, u.SUN, 32))
 	card.add_child(p)
@@ -811,106 +1187,444 @@ func show_card(a: String, b: String, t: String, go: String, cb: Callable, out :=
 	h.add_child(b1)
 	if out: h.add_child(u.btn("Leave", func():
 		card.visible = false
-		G.menu()))
+		if S.pro: show_camp()
+		else: G.menu()))
 	card.visible = true
 	foc.call_deferred(b1)
+# ---------- the map ----------
+class Coin extends Control:
+	func _draw():
+		draw_circle(Vector2.ZERO, 15, Color("#6b430c"))
+		draw_circle(Vector2.ZERO, 13, Color("#e7a92c"))
+		draw_arc(Vector2.ZERO, 9, 0, TAU, 24, Color("#fbdc7a"), 2.5, true)
+class MapView extends Control:
+	var V
+	var e: Dictionary
+	var sel := ""
+	var tex: Texture2D
+	var faces := {}
+	var r := Rect2()
+	var R := 40.0
+	func at(n: Dictionary) -> Vector2: return Vector2((n.x - r.position.x) / r.size.x * size.x, (n.y - r.position.y) / r.size.y * size.y)
+	func fit():
+		if e.is_empty() or size.y < 10: return
+		R = clampf(size.y * .072, 30, 42)
+		var xs: Array = e.nodes.map(func(n): return n.x)
+		var ys: Array = e.nodes.map(func(n): return n.y)
+		var asp := size.x / size.y
+		# one step across the picture is twice as long as one step down it
+		var w := .3
+		for k in 6:
+			var pad := R * 2.0 / size.x * w
+			w = maxf(.3, maxf(xs.max() - xs.min() + pad * 2, (ys.max() - ys.min() + pad * 4.4) * asp / 2))
+		w = minf(w, minf(1.0, asp / 2))
+		var h := w / asp * 2
+		r = Rect2(clampf((xs.max() + xs.min()) / 2 - w / 2, 0, 1 - w), clampf((ys.max() + ys.min()) / 2 - h * .5, 0, 1 - h), w, h)
+	func _ready():
+		tex = load("res://sup/map.jpg")
+		resized.connect(func():
+			fit()
+			queue_redraw())
+	func face(id: String) -> Texture2D:
+		if not faces.has(id): faces[id] = load("res://faces/%s.jpg" % id)
+		return faces[id]
+	func disc(c: Vector2, q: float, t: Texture2D, m: Color):
+		var p := PackedVector2Array()
+		var u := PackedVector2Array()
+		var a := float(t.get_width()) / t.get_height()
+		for i in 40:
+			var v := Vector2(cos(i / 40.0 * TAU), sin(i / 40.0 * TAU))
+			p.append(c + v * q)
+			u.append(Vector2(.5 + v.x * .5 * minf(1, 1 / a), (.5 if a >= 1 else .5 * a) + v.y * .5 * minf(1, a)))
+		draw_colored_polygon(p, m, u, t)
+	func icon(k: String, c: Vector2, s: float, col: Color):
+		match k:
+			"r":
+				draw_arc(c + Vector2(0, -s * .1), s * .5, PI * .82, PI * 2.18, 24, col, s * .2, true)
+				for i in 5:
+					var w := PI + i / 4.0 * PI
+					draw_circle(c + Vector2(cos(w), sin(w)) * s * .5 + Vector2(0, -s * .1), s * .045, Color(0, 0, 0, .6))
+			"e":
+				draw_circle(c + Vector2(-s * .28, 0), s * .34, col)
+				for i in 3: draw_line(c + Vector2(s * .18, (i - 1) * s * .26), c + Vector2(s * (.62 - .1 * absi(i - 1)), (i - 1) * s * .26), col, s * .1, true)
+			"v":
+				draw_rect(Rect2(c - Vector2(s, s) * .45, Vector2(s, s) * .9), col, false, s * .13)
+				draw_line(c - Vector2(s, s) * .42, c + Vector2(s, s) * .42, col, s * .12, true)
+				draw_line(c + Vector2(-s, s) * .42, c + Vector2(s, -s) * .42, col, s * .12, true)
+			"q": draw_string(V.ui().ft, c + Vector2(-s * .5, s * .42), "?", HORIZONTAL_ALIGNMENT_CENTER, s, int(s * 1.25), col)
+			"m":
+				for i in 3:
+					var o := c + Vector2(0, s * (.3 - i * .27))
+					draw_circle(o + Vector2(0, s * .07), s * .42, Color(0, 0, 0, .35))
+					draw_circle(o, s * .42, col)
+					draw_arc(o, s * .3, 0, TAU, 20, Color(0, 0, 0, .4), s * .05, true)
+			"home":
+				draw_colored_polygon([c + Vector2(-s * .62, -s * .12), c + Vector2(0, -s * .55), c + Vector2(s * .62, -s * .12)], col)
+				for i in 4: draw_rect(Rect2(c + Vector2(-s * .5 + i * s * .29, -s * .06), Vector2(s * .13, s * .42)), col)
+				draw_rect(Rect2(c + Vector2(-s * .6, s * .38), Vector2(s * 1.2, s * .12)), col)
+	func _draw():
+		if tex == null or e.is_empty(): return
+		var S: Dictionary = V.S
+		var ts := tex.get_size()
+		draw_texture_rect_region(tex, Rect2(Vector2.ZERO, size), Rect2(r.position * ts, r.size * ts))
+		var u = V.ui()
+		for n in e.nodes:
+			var a := at(n)
+			var t := Vector2((n.tx - r.position.x) / r.size.x * size.x, (n.ty - r.position.y) / r.size.y * size.y)
+			if a.distance_to(t) > R * .8:
+				draw_line(a, t, Color(.16, .09, .04, .6), 2, true)
+				draw_circle(t, 4, Color(.16, .09, .04, .8))
+		for n in e.nodes:
+			for q in n.to:
+				var o: Dictionary = V.find(q)
+				var a := at(n)
+				var b := at(o)
+				var on: bool = S.done.has(n.id)
+				var d := b - a
+				var m := (a + b) / 2 + Vector2(-d.y, d.x) * .14 * (1 if n.id < q else -1)
+				var L := maxi(4, int(d.length() / 15))
+				for i in range(1, L):
+					var k := i / float(L)
+					var p := a.lerp(m, k).lerp(m.lerp(b, k), k)
+					if p.distance_to(a) < R + 5 or p.distance_to(b) < R + 7: continue
+					draw_circle(p, 4.4 if on else 3.2, Color("#7a1f14") if on else Color(.22, .13, .07, .5))
+		for n in e.nodes:
+			var c := at(n)
+			var op: bool = V.open_n(n, e)
+			var dn := int(S.done.get(n.id, 0))
+			var q := R * (1.28 if n.get("boss") else (1.0 if n.t == "f" else .82))
+			if n.id == sel: draw_circle(c, q + 11 + 2 * sin(Time.get_ticks_msec() * .005), Color(1, .84, .35, .5))
+			draw_circle(c + Vector2(2, 5), q + 4, Color(0, 0, 0, .35))
+			draw_circle(c, q + 4, Color("#e7a92c") if dn == 1 else (Color("#b9b2a2") if dn == 2 else (Color("#a32a1b") if n.get("boss") and op else (Color("#3a2413") if op else Color("#54493c")))))
+			if n.t == "f":
+				if op or n.get("boss"): disc(c, q, face(n.who), Color.WHITE if op else Color(.3, .27, .25))
+				else:
+					draw_circle(c, q, Color("#7d7060"))
+					icon("home" if n.who == "cura" else "q", c, q * .9, Color(.2, .15, .1, .7))
+			else:
+				draw_circle(c, q, Color("#efe0bb") if op else Color("#8d806c"))
+				icon(n.t, c, q * 1.05, Color("#5a2414") if op else Color(.25, .2, .15, .6))
+			if n.get("boss"):
+				# a crown for whoever holds the road
+				var h := c + Vector2(0, -q - 3)
+				var w := q * .46
+				draw_colored_polygon([h + Vector2(-w, 2), h + Vector2(-w * 1.15, -w * .95), h + Vector2(-w * .5, -w * .4), h + Vector2(0, -w * 1.25), h + Vector2(w * .5, -w * .4), h + Vector2(w * 1.15, -w * .95), h + Vector2(w, 2)], Color("#e7a92c") if op else Color("#8d806c"))
+			if dn:
+				var b := c + Vector2(q * .72, q * .72)
+				draw_circle(b, 13, Color("#1d140c"))
+				if dn == 1: draw_polyline([b + Vector2(-6, 0), b + Vector2(-1.5, 5), b + Vector2(7, -5)], Color("#ffd76a"), 3.5, true)
+				else: draw_line(b + Vector2(-6, 0), b + Vector2(6, 0), Color("#d8d0c0"), 3.5, true)
+		# where you are
+		var h: Dictionary = V.find(S.at) if S.at else {}
+		if h and e.nodes.has(h):
+			var c := at(h) + Vector2(-R * .95, -R * .95)
+			draw_circle(c, 23, Color("#fff4dc"))
+			disc(c, 20, face(S.hero), Color.WHITE)
+	func _process(_d): if visible: queue_redraw()
+	func _gui_input(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			var best := {}
+			for n in e.nodes:
+				if at(n).distance_to(ev.position) < R * 1.5 and (best.is_empty() or at(n).distance_to(ev.position) < at(best).distance_to(ev.position)): best = n
+			if best: V.pick_n(best)
+var mv: MapView
+var tab := 0
+var info: HBoxContainer
+func next_n(e: Dictionary) -> Dictionary:
+	for n in e.nodes: if open_n(n, e) and not S.done.has(n.id): return n
+	return e.nodes[-1]
+func txt_(t: String, f, s: int, c: Color, o := 0) -> Label:
+	var l: Label = ui().lab(Label.new(), f, s, c, o)
+	l.text = t
+	return l
 func show_camp():
 	load_run()
+	if not S.pro and S.done.is_empty(): return show_start()
+	tab = mini(int(S.era), A.eras.size() - 1)
+	show_map()
+func panel_on():
 	tok += 1
-	var u = ui()
 	clear(camp)
 	G.phase = "camp"
 	G.items_off()
-	u.show_phase()
-	var bg := ColorRect.new()
-	bg.color = Color(u.INK, .93)
-	camp.add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var c := chd()
-	var ar: Dictionary = c.areas[int(S.ar)]
+	purse_l.visible = false
+	shade.color.a = 0
+	ui().show_phase()
+	camp.visible = true
+func show_start():
+	panel_on()
+	var u = ui()
+	var t: TextureRect = u.pic("res://sup/map.jpg", TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	camp.add_child(t)
+	t.modulate = Color(.32, .3, .3)
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 14)
 	camp.add_child(v)
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
-	var first: bool = int(S.ch) == 0 and int(S.ar) == 0
-	for q in [["Chapter %d" % (int(S.ch) + 1), u.fb, 24, u.SKY], [c.name, u.ft, 46, u.SUN], [c.sub, u.fc, 27, u.WHITE], ["Next: %s.  Place %d of %d." % [ar.name, int(S.ar) + 1, c.areas.size()], u.fb, 24, u.WHITE], ["Who walks?", u.fb, 26, u.SUN]]:
-		var l: Label = u.lab(Label.new(), q[1], q[2], q[3], 0)
-		l.text = q[0]
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	for q in [["The Long Way Home", u.ft, 56, u.SUN], ["You wake up in a museum outside of time. The Curator wants you on a pedestal.", u.fc, 29, u.WHITE], ["You start as Harriet Tubman. She knows the way out of places like this.", u.fc, 27, u.SKY], ["The story is made up. The facts on the memory pages are real.", u.fx_, 21, u.WHITE]]:
+		var l := txt_(q[0], q[1], q[2], q[3])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
-	if S.hero == ar.who: S.hero = A.start
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	v.add_child(u.scroll(row, 150))
-	var seen := {}
-	var picks: Array = [A.start] + S.free
-	for d in G.roster: if G.is_open(d.id): picks.append(d.id)
-	var bs := {}
-	var paint := func():
-		for id in bs:
-			var on: bool = id == S.hero
-			for k in ["normal", "hover", "pressed"]: bs[id].add_theme_stylebox_override(k, u.box(Color(G.who(G.ix[id]).bg), 10, 5 if on else 2, u.SUN if on else u.INK))
-	for id in picks:
-		if seen.has(id) or id == ar.who: continue
-		seen[id] = 1
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(128, 146)
-		b.mouse_filter = Control.MOUSE_FILTER_PASS
-		b.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 10, 4, u.WHITE))
-		var t: TextureRect = u.pic("res://faces/%s.jpg" % id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-		b.add_child(t)
-		u.place(t, [0, 0, 1, 1], [6, 6, -6, -6])
-		var l: Label = u.lab(Label.new(), u.fb, 18, u.WHITE, 7)
-		l.text = G.who(G.ix[id]).name
-		l.clip_text = true
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_child(l)
-		u.place(l, [0, 1, 1, 1], [4, -34, -4, -6])
-		b.pressed.connect(func():
-			G.snd.play("click")
-			S.hero = id
-			paint.call())
-		bs[id] = b
-		row.add_child(b)
-	paint.call()
-	var n: Label = u.lab(Label.new(), u.fx_, 21, u.WHITE, 0)
-	n.text = "The story is made up. The facts on the memory pages are real." if first else "Freed: %d.  Memory pages: %d of 18.  Stars: %d of 54." % [S.free.size(), S.pages.size(), S.get("stars", {}).values().reduce(func(a, b): return a + b, 0)]
-	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	n.autowrap_mode = TextServer.AUTOWRAP_WORD
-	v.add_child(n)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 12)
 	v.add_child(h)
 	h.add_child(u.btn("Back", func(): G.menu()))
-	if not first: h.add_child(u.btn("Start over", func():
-		if sure:
-			sure = false
-			var r: int = S.get("runs", 0)
-			G.sv.adv = fresh()
-			G.sv.adv.runs = r
-			G.save()
-			show_camp()
-		else:
-			sure = true
-			show_camp()))
-	if sure and not first: h.get_child(1).text = "Tap again to erase this run"
-	var go: Button = u.btn("Go", func():
-		sure = false
+	var b: Button = u.btn("Open your eyes", func(): prologue(), true)
+	b.custom_minimum_size.x = 260
+	h.add_child(b)
+	foc.call_deferred(b)
+func show_map(id := ""):
+	panel_on()
+	var u = ui()
+	var e: Dictionary = A.eras[tab]
+	mv = MapView.new()
+	mv.V = self
+	mv.e = e
+	camp.add_child(mv)
+	mv.clip_contents = true
+	u.place(mv, [0, 0, 1, 1], [0, 92, 0, -158])
+	mv.set_deferred("size", u.root.size - Vector2(0, 250))
+	mv.fit()
+	var top := ColorRect.new()
+	top.color = Color(u.INK, .86)
+	camp.add_child(top)
+	u.place(top, [0, 0, 1, 0], [0, 0, 0, 92])
+	var th := HBoxContainer.new()
+	th.add_theme_constant_override("separation", 10)
+	top.add_child(th)
+	th.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	th.add_child(u.btn("Leave", func(): G.menu()))
+	var bk: Button = u.btn("<", func():
+		tab -= 1
+		show_map())
+	bk.disabled = tab == 0
+	th.add_child(bk)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", -4)
+	th.add_child(tv)
+	for q in [[e.name, u.ft, 32, u.SUN], [e.years, u.fb, 22, u.WHITE]]:
+		var l := txt_(q[0], q[1], q[2], q[3])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.clip_text = true
+		tv.add_child(l)
+	var nx: Button = u.btn(">", func():
+		tab += 1
+		show_map())
+	nx.disabled = tab >= mini(int(S.era), A.eras.size() - 1)
+	th.add_child(nx)
+	var cw := txt_("      %d" % int(S.coin), u.fb, 30, u.SUN)
+	cw.custom_minimum_size.x = 104
+	var ci := Coin.new()
+	cw.add_child(ci)
+	ci.position = Vector2(18, 32)
+	th.add_child(cw)
+	th.add_child(u.btn("Bag", func(): show_market(false)))
+	var bot := ColorRect.new()
+	bot.color = Color(u.INK, .9)
+	camp.add_child(bot)
+	u.place(bot, [0, 1, 1, 1], [0, -158, 0, 0])
+	info = HBoxContainer.new()
+	info.add_theme_constant_override("separation", 16)
+	bot.add_child(info)
+	info.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	pick_n(find(id) if id else next_n(e))
+func pick_n(n: Dictionary):
+	var u = ui()
+	if mv.sel: G.snd.play("click")
+	mv.sel = n.id
+	clear(info)
+	var e: Dictionary = mv.e
+	var op := open_n(n, e)
+	var hb := Button.new()
+	hb.custom_minimum_size = Vector2(108, 126)
+	for k in ["normal", "hover", "pressed"]: hb.add_theme_stylebox_override(k, u.box(Color(G.who(G.ix[S.hero]).bg), 10, 3, u.SUN))
+	hb.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 10, 4, u.WHITE))
+	var t: TextureRect = u.pic("res://faces/%s.jpg" % S.hero, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(t)
+	u.place(t, [0, 0, 1, 1], [5, 5, -5, -5])
+	var hl := txt_("Change", u.fb, 19, u.WHITE, 7)
+	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hb.add_child(hl)
+	u.place(hl, [0, 1, 1, 1], [0, -32, 0, -4])
+	hb.pressed.connect(func(): show_people())
+	info.add_child(hb)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	info.add_child(v)
+	var dn := int(S.done.get(n.id, 0))
+	var nm: String = G.who(G.ix[n.who]).name if n.who else ""
+	var ln := ""
+	if not op: ln = "The road isn’t open yet. Clear a stop that leads here."
+	elif n.t == "f":
+		ln = "%s holds the road. Win to open the next era." % nm if n.get("boss") else (("%s is with you. Come back to fight for coins." % nm) if S.free.has(n.who) else "%s is here. Fight, or walk past." % nm)
+		if n.get("boss") and dn == 1: ln = "The road is open."
+		if n.who == "cura": ln = "The Curator is waiting."
+	else: ln = n.sub
+	for q in [[KINDS[n.t] + ("" if n.t != "f" else ", " + n.sub), u.fb, 21, u.SKY], [n.name if op or n.get("boss") else "Unknown", u.ft, 31, u.SUN], [ln, u.fc, 25, u.WHITE]]:
+		var l := txt_(q[0], q[1], q[2], q[3])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD if q[1] == u.fc else TextServer.AUTOWRAP_OFF
+		l.clip_text = q[1] != u.fc
+		v.add_child(l)
+	if n.who and S.mp.get(n.who, 0) and not S.free.has(n.who): v.add_child(txt_("Marble: %d of %d" % [int(S.mp[n.who]), A.pieces], u.fb, 20, u.SUN))
+	var g: Button = u.btn("Go again" if dn else "Go", func():
 		G.save()
-		open_area(), true)
-	go.custom_minimum_size.x = 220
-	h.add_child(go)
-	camp.visible = true
-	foc.call_deferred(go)
+		go(n), true)
+	g.custom_minimum_size = Vector2(190, 84)
+	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	g.disabled = not op
+	info.add_child(g)
+	if op: foc.call_deferred(g)
+func grid_page(title: String, sub: String) -> HFlowContainer:
+	panel_on()
+	var u = ui()
+	var bg := ColorRect.new()
+	bg.color = Color(u.INK, .97)
+	camp.add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	camp.add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 22)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	var b: Button = u.btn("Back to the map", func(): show_map())
+	h.add_child(b)
+	foc.call_deferred(b)
+	var l := txt_(title, u.ft, 38, u.SUN)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	h.add_child(l)
+	var cw := txt_("      %d" % int(S.coin), u.fb, 32, u.SUN)
+	cw.custom_minimum_size.x = 120
+	var ci := Coin.new()
+	cw.add_child(ci)
+	ci.position = Vector2(18, 24)
+	h.add_child(cw)
+	var s := txt_(sub, u.fc, 25, u.WHITE)
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD
+	v.add_child(s)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var f := HFlowContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.alignment = FlowContainer.ALIGNMENT_CENTER
+	f.add_theme_constant_override("h_separation", 12)
+	f.add_theme_constant_override("v_separation", 12)
+	sc.add_child(f)
+	return f
+func show_people():
+	var u = ui()
+	var f := grid_page("Who walks?", "Everyone you’ve won over, or put back together piece by piece.")
+	var ids: Array = [A.start]
+	for id in S.free: if not ids.has(id): ids.append(id)
+	for id in ids + S.mp.keys().filter(func(q): return not S.free.has(q)):
+		var mine: bool = ids.has(id)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(140, 172)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		for k in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(k, u.box(Color(G.who(G.ix[id]).bg) if mine else Color("#4b453d"), 10, 5 if id == S.hero else 2, u.SUN if id == S.hero else u.INK))
+		b.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 10, 4, u.WHITE))
+		var t: TextureRect = u.pic("res://faces/%s.jpg" % id, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not mine: t.modulate = Color(.45, .45, .45)
+		b.add_child(t)
+		u.place(t, [0, 0, 1, 1], [6, 6, -6, -34])
+		var l := txt_(G.who(G.ix[id]).name if mine else "%d of %d" % [int(S.mp[id]), A.pieces], u.fb, 18, u.WHITE, 7)
+		l.clip_text = true
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(l)
+		u.place(l, [0, 1, 1, 1], [4, -32, -4, -5])
+		b.disabled = not mine
+		b.pressed.connect(func():
+			G.snd.play("click")
+			S.hero = id
+			G.save()
+			show_map())
+		f.add_child(b)
+	if S.done.size():
+		var r: Button = u.btn("Tap again to erase this run" if sure else "Start over", func():
+			if sure:
+				var n: int = S.get("runs", 0)
+				sure = false
+				G.sv.adv = fresh()
+				G.sv.adv.runs = n
+				G.save()
+				show_camp()
+			else:
+				sure = true
+				show_people())
+		f.add_child(r)
 var sure := false
-func _input(e: InputEvent):
-	if not talkp.visible or not more.visible: return
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_ENTER, KEY_SPACE, KEY_F, KEY_G] or e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A, JOY_BUTTON_X]:
-		tapped()
-		get_viewport().set_input_as_handled()
+func show_market(buy: bool):
+	var u = ui()
+	var f := grid_page(node.name if buy else "Your bag", "Coins buy weapons. Each era’s market sells more of them." if buy else "Pick what to fight with. Markets on the map sell more.")
+	var none := {id = "", name = "Their own", cost = 0, t = "What they always carry.", up = "Nothing extra.", era = 0}
+	for w in [none] + A.weapons:
+		var own: bool = w.id == "" or S.wep.has(w.id)
+		if not own and not buy or w.era > S.era: continue
+		var on: bool = S.eq == w.id
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(236, 296)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		for k in ["normal", "hover", "pressed", "disabled"]: b.add_theme_stylebox_override(k, u.box(Color("#3b2a1c") if own else Color("#251b13"), 12, 5 if on else 2, u.SUN if on else Color("#6b5133")))
+		b.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 12, 4, u.WHITE))
+		if w.id:
+			var t: TextureRect = u.pic("res://sup/i/%s.png" % w.id, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(t)
+			u.place(t, [0, 0, 1, 0], [10, 6, -10, 112])
+		else:
+			var t: TextureRect = u.pic("res://faces/%s.jpg" % S.hero, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(t)
+			u.place(t, [0, 0, 1, 0], [10, 10, -10, 110])
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 2)
+		b.add_child(v)
+		u.place(v, [0, 0, 1, 1], [10, 118, -10, -8])
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		for q in [[w.name, u.fb, 24, u.SUN], [w.up, u.fx_, 18, u.WHITE], [w.t, u.fx_, 16, u.SKY], ["In hand" if on else ("Use it" if own else "%d coins" % int(w.cost)), u.fb, 22, u.SUN if own or S.coin >= w.cost else Color("#c98a7a")]]:
+			var l := txt_(q[0], q[1], q[2], q[3])
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(l)
+		b.pressed.connect(func():
+			if not own:
+				if S.coin < w.cost: return G.snd.play("block")
+				S.coin = int(S.coin) - int(w.cost)
+				S.wep.append(w.id)
+				G.snd.play("unlock")
+			else: G.snd.play("clang", .6)
+			S.eq = w.id
+			G.save()
+			show_market(buy))
+		f.add_child(b)
+	if buy:
+		var b: Button = u.btn("A piece of marble\n50 coins", func():
+			if S.coin < 50: return G.snd.play("block")
+			S.coin = int(S.coin) - 50
+			var t := piece()
+			G.snd.play("unlock")
+			G.save()
+			show_market(true)
+			banner_("Marble", t))
+		b.custom_minimum_size = Vector2(236, 296)
+		b.disabled = S.coin < 50
+		f.add_child(b)
 
 # ---------- fact banner: shows while you keep playing ----------
 var ban: PanelContainer
@@ -932,11 +1646,12 @@ func banner_(n: String, t: String):
 	bl.text = n + "\n" + t
 	ban.offset_bottom = ban.offset_top
 	ban.visible = true
+	ban.move_to_front()
 	bt = 660
 func _process(_d):
 	if bt > 0:
 		bt -= 1
-		if bt == 0 or G.phase != "walk":
+		if bt == 0 or not G.phase in ["walk", "camp", "intro", "fight", "load"]:
 			bt = 0
 			ban.visible = false
 
@@ -972,7 +1687,7 @@ func ally():
 	G.cc(G.D.capt.get(sn))
 
 # ---------- pick one upgrade after each place ----------
-const PERKS := {fist = ["Heavy hands", "Your hits do 15% more damage."], skin = ["Thick skin", "You take 13% less damage."], wind = ["Second wind", "Heal a little each time a minion crumbles."], spark = ["Quick charge", "Start with more energy and gain it faster."], luck = ["Lucky", "More gold, more healing, more golden minions."], ally = ["Good friends", "Your allies come back 25% sooner."], rage = ["Last stand", "Hit 35% harder when your health is low."]}
+const PERKS := {fist = ["Heavy hands", "Your hits do 15% more damage."], skin = ["Thick skin", "You take 13% less damage."], wind = ["Second wind", "Heal a little each time a minion crumbles."], spark = ["Quick charge", "Start with more energy and gain it faster."], luck = ["Lucky", "More coins, more healing, more golden minions."], ally = ["Good friends", "Your allies come back 25% sooner."], rage = ["Last stand", "Hit 35% harder when your health is low."]}
 func show_perks(stars: int):
 	var u = ui()
 	tok += 1

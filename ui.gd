@@ -762,7 +762,7 @@ class Hud extends Control:
 				if f.wins > w: draw_circle(c, 7, ui.SUN)
 			if f.combo > 1: txt(Vector2(26 if n == 0 else size.x - 26, 210), "%d hits" % f.combo, 46, ui.SUN, ui.ft, 2 if n else 0)
 		if walk:
-			for k in range(2, 4):
+			for k in range(2, mini(4, G.f.size())):
 				var o := G.f[k]
 				if o.st == "gone" or o.y < -200: continue
 				var q := G.cam.unproject_position(G.F3[k].at(4, Vector3(0, 2.6, 0)))

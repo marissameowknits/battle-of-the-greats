@@ -366,7 +366,7 @@ func pose(p: Array, o: Dictionary):
 		var b: float = l[4]
 		var up := maxf(0, sin(deg_to_rad(maxf(0, a - 45))))
 		var rt: bool = l[5] < 0
-		S(l[0], aim(R[l[0]], R[l[1]], -22, l[5] * (.2 - .16 * up) + (p[12] if rt else 0.0), a), PELVIS, R[l[0]])
+		S(l[0], aim(R[l[0]], R[l[1]], -22, l[5] * (.2 - .16 * up + o.get("sit", 0.0)) + (p[12] if rt else 0.0), a), PELVIS, R[l[0]])
 		S(l[1], aim(R[l[1]], R[l[2]], -22, l[5] * .05, b), l[0], R[l[1]])
 		var k := .3 + .7 * smoothstep(45, 85, absf(b))
 		S(l[2], deg_y(-22 if rt else -48) * deg_x(-b * k + (6 if b < -15 and k < .6 else 0)), l[1], R[l[2]])
@@ -446,6 +446,9 @@ func pose(p: Array, o: Dictionary):
 	for i in 25:
 		var m := T * Transform3D(Basis(Q[i]), W[i])
 		if i != WEP and i != OFF: m = m * Transform3D(Basis(), -R[i])
+		elif i == WEP and held:
+			held.transform = m * Transform3D(Basis(Vector3.UP, -PI / 2).scaled(Vector3.ONE * 1.12), Vector3.ZERO)
+			m = m.scaled_local(Vector3.ONE * .001)
 		RenderingServer.skeleton_bone_set_transform(sk, i, m)
 	strands(o.get("dn", 1))
 	if tee.size():
@@ -617,6 +620,18 @@ func strands(n: int):
 	mats[2].set_shader_parameter("ci", Projection(ci))
 	mats[2].set_shader_parameter("cf", Projection(ch))
 var sc := 1.0
+# something bought at a market takes the place of their own weapon
+var held: Node3D
+var held_id := ""
+func hold(id: String):
+	if id == held_id: return
+	held_id = id
+	if held: held.queue_free()
+	held = null
+	if id == "": return
+	held = load("res://fxm/w_%s.scn" % id).instantiate()
+	held.material_override.set_shader_parameter("rim", Vector3.ZERO)
+	add_child(held)
 func place(x: float, y: float, f: int):
 	var m := Vector3(0, (y - ly) / U * .45, (x - lx) * f / U)
 	hm = hm + m if m.length() < 4 else Vector3.ZERO
