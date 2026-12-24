@@ -220,7 +220,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </section>
 <div id="keys" hidden></div>
 <div id="ban" hidden role="status"></div>
-<div id="purse" hidden aria-label="Coins"><i class="coin"></i><span id="pn">0</span></div><div id="shade" aria-hidden="true"></div>
+<div id="purse" hidden aria-label="Coins"><i class="coin"></i><span id="pn">0</span></div><div id="shade" aria-hidden="true"></div><button id="jump">Jump</button>
 <style>
 #app{position:relative}
 @media(min-width:760px) and (min-height:521px){#ban{left:auto;right:14px;top:14px;max-width:min(430px,38%)}}
@@ -253,6 +253,11 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #camp>div{width:100%;max-width:1100px;text-align:center;display:grid;gap:9px}#camp p,#camp h3{margin:0}#camp .k{font-weight:700;color:var(--sky);font-size:20px}#camp .s{font:600 21px/1.3 Spectral,Georgia,serif}#camp h3{color:var(--sun);font-size:22px;margin-top:4px}#camp .n{font-size:18px}
 #cw{display:flex;gap:8px;overflow-x:auto;padding:5px;justify-content:safe center;scrollbar-width:none}#cw button{flex:none;width:98px;padding:0;overflow:hidden;line-height:1.05;font-size:15px}#cw img{display:block;width:100%;height:auto}#cw span{display:grid;place-items:center;min-height:36px;padding:2px 3px;background:var(--ink)}#cw [aria-pressed=true]{outline:4px solid var(--sun);outline-offset:0}#cw [aria-pressed=true] span{background:var(--sun);color:var(--ink)}
 #camp .pk .stars{font-size:46px;line-height:1;color:var(--sun);letter-spacing:6px}.pks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:6px auto 0}.pks button{display:block;min-height:112px;padding:12px;font-size:18px;line-height:1.3;font-weight:600}.pks b{display:block;font-size:22px;color:var(--sun);margin-bottom:4px}@media(max-width:640px){.pks{grid-template-columns:1fr}.pks button{min-height:78px}}
+ #jump{display:none;position:absolute;z-index:6;left:22px;bottom:86px;width:138px;height:138px;border-radius:50%;padding:0;border:5px solid var(--w);font-size:31px;background:#1f6a80e0;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.ride #jump{display:block}#jump.now{background:var(--sun);color:var(--ink);box-shadow:0 0 0 8px #ffd23a77}#jump.on{transform:scale(.94)}.ride #stage{touch-action:none}
+.ride #dir,.ride #acts button:not([data-b=p]),.ride:not(.foot) #acts,.ride #ally{visibility:hidden}.foot #acts button[data-b=p]{grid-column:3}
+@media(pointer:coarse){#jump{bottom:max(20px,env(safe-area-inset-bottom))}}
+@media(max-height:520px) and (orientation:landscape){#jump{width:118px;height:118px;left:16px;bottom:14px;font-size:27px}}
 .walk #clock,.walk .side.r,.walk #c1,.walk .pips{visibility:hidden}.talk #pad,.talk #keys{visibility:hidden}.talk #cc{bottom:auto;top:12px}.talk #tools,.talk #hud{display:none}.walk #toast,.talk #toast{bottom:auto;top:58px}
 @media(max-width:640px){#tk{padding:12px 14px 10px}#tx{font-size:22px}#to{flex-direction:column;gap:8px}#to button{min-height:48px;width:100%}#tn{font-size:19px}#ts{font-size:16px}#cd>div{padding:18px 16px}}
 @media(max-height:520px) and (orientation:landscape){#tk{padding:9px 16px 7px;width:min(680px,calc(100% - 24px))}#tx{font-size:20px}#tn{font-size:17px}#to{margin-top:8px}#to button{min-height:44px}#tm{margin-top:3px;font-size:15px}#ts{position:fixed;top:12px;right:12px}#cd>div{padding:12px 18px;gap:7px}#cd p{font-size:18px;line-height:1.3}#camp>div{gap:4px}#camp h2{font-size:26px}#camp .s{font-size:17px}#camp .k,#camp p{font-size:16px}#camp h3{font-size:18px;margin:0}#cw button{width:88px;font-size:14px}#cw img{height:72px;object-fit:cover}#app.sel #go{position:sticky;bottom:0;order:9;flex:1 0 100%;z-index:2}#cw span{min-height:30px}}
@@ -273,7 +278,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=50;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=51;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
