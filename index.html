@@ -230,7 +230,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 #mp{position:absolute;inset:0;max-width:none!important;display:flex!important;flex-direction:column;gap:0!important;text-align:left!important}
 .mh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ink)}.mh>div{flex:1;text-align:center}.mh h2{font-size:clamp(20px,3.4vw,34px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh p{font-weight:700;font-size:17px;line-height:1.1;white-space:nowrap}.mh button:disabled{opacity:.3}
 .co{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:22px;color:var(--sun)}
-.mv{flex:1;position:relative;overflow:auto hidden;min-height:120px;scrollbar-width:none}.mw{position:relative;height:100%;min-width:100%}.mv canvas{position:absolute;inset:0;width:100%;height:100%}
+#mp .mv{flex:1;position:relative;overflow:auto hidden;min-height:120px;scrollbar-width:none}.mw{position:relative;height:100%;min-width:100%}#mp .mv canvas{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;border-radius:50%;border:3px solid #3a2413;background:#efe0bb;color:#5a2414;box-shadow:0 4px 0 #0005}.pin::after{content:"";position:absolute;inset:-9px}.pin>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.pin svg{width:86%;height:86%;margin:7%;display:block}
 .pin.lk{background:#8d806c;color:#40332a;border-color:#54493c}.pin.lk img{filter:brightness(.32) grayscale(.6)}.pin.dn{border-color:#e7a92c}.pin.ps{border-color:#b9b2a2}.pin.bs{border-color:#a32a1b}.pin.bs.dn{border-color:#e7a92c}.pin.on{outline:5px solid #ffd76aa8;outline-offset:2px;z-index:2}
 .pin i{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#1d140c;color:var(--sun);font:700 14px/20px sans-serif;text-align:center}.pin .me{position:absolute;left:-13px;top:-13px;width:28px;height:28px;border-radius:50%;border:2px solid #fff4dc;object-fit:cover;filter:none!important}
@@ -289,7 +289,7 @@ button.go{background:var(--sun);color:var(--ink);font-size:22px}
 </div>
 <script>
 /* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=54;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
+const RELEASE=55;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
 for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
 </script>
 <script>
