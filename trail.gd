@@ -12,6 +12,10 @@ func snap(len_: int, cut := 3):
 	if dry:
 		n += 1
 		return
+	# a piece that was cut short picks up where it stopped
+	if FileAccess.file_exists("/home/claude/gd/tr/%s_%04d.jpg" % [seg, n]):
+		n += 1
+		return
 	fade.color = Color(0, 0, 0, clampf(maxf(1 - float(n + 1) / cut, float(n - len_ + cut) / cut), 0, 1) if cut else 0.0)
 	RenderingServer.render_loop_enabled = true
 	await RenderingServer.frame_post_draw

@@ -572,12 +572,12 @@ func open_run():
 	var mt: String = node.get("m", "horse" if ride else "roller")
 	if mt == "horse": mt = "steed"
 	if not await set_place([S.hero, MOBS[0]], node.st): return
-	run = {k = node.t, m = mt, lap = 0, laps = ceili((8600.0 if ride else 7600.0) / (hi - lo)), v = 9.4 if ride else 8.0, hearts = 3, got = 0, tot = 0, gap = 380.0, inv = 0, wipe = 0, t = 0}
+	run = {k = node.t, m = mt, lap = 0, laps = ceili((8600.0 if ride else 7600.0) / (hi - lo)), v = 9.4 if ride else 8.0, hearts = 3, got = 0, tot = 0, gap = 380.0, inv = 0, wipe = 0, t = 0, jb = 0}
 	G.fxn.warm([mt, "hurdle", "coin"])
 	lap()
 	walk_on()
 	G.cc("music: " + G.D.music[node.st], 150)
-	banner_(node.name, "Jump the fences. Grab the coins. Three falls and you’re off." if ride else "Jump or smash what’s in your way. Don’t let it catch you.")
+	banner_(node.name, ("Tap Jump" if ui().pad.touch else "Press Space") + (" at the red and white fences. Three falls and you’re off." if ride else " to clear what’s in your way, or punch the crates."))
 	run.told = true
 func lap():
 	var a := G.f[0]
@@ -605,6 +605,15 @@ func coin_at(x: float, y: float):
 	items[-1].still = true
 	items[-1].age = 9
 	run.tot += 1
+# the Jump button: a tap just before landing still counts
+func jump(on: bool):
+	G.inp[0].u = int(on)
+	if on and run: run.jb = 10
+# true while the next fence is close enough to jump
+func jump_now() -> bool:
+	if not run or G.f.is_empty() or G.f[0].y < 0: return false
+	for e in items: if e.what == "gate" and e.age >= 0 and e.x - G.f[0].x > 60 and e.x - G.f[0].x < 190: return true
+	return false
 func run_tick():
 	var a := G.f[0]
 	run.t += 1
@@ -621,12 +630,14 @@ func run_tick():
 			shade.color.a = 0
 	var ride: bool = run.k == "r"
 	var v: float = run.v + run.lap * .32
-	var up: bool = a.I.get("u", 0) or a.buf.get("p", 0) > 0 or a.buf.get("k", 0) > 0
+	run.jb = maxi(0, run.jb - 1)
+	var up: bool = a.I.get("u", 0) or run.jb > 0 or a.buf.get("p", 0) > 0 or a.buf.get("k", 0) > 0
 	if ride:
 		a.st = "ride"
 		a.t += 1
 		if up and a.y == 0:
 			a.vy = -12.8
+			run.jb = 0
 			G.snd.play("whoosh")
 		for k in a.buf: a.buf[k] = 0
 		if a.y < 0 or a.vy < 0:
@@ -654,7 +665,11 @@ func run_tick():
 		ghost.n = 1
 		tgt = ghost
 		a.go = v
+		var u0: int = a.I.get("u", 0)
+		if run.jb > 0: a.I.u = 1
 		G.step(a, ghost)
+		a.I.u = u0
+		if a.y < 0: run.jb = 0
 		smash(a)
 		run.gap = minf(420, run.gap + .16)
 		for e in items:
