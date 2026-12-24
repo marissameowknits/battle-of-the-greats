@@ -16,7 +16,7 @@ func _ready():
 	var g: Game = load("res://main.tscn").instantiate()
 	g.sv.intro = true
 	add_child(g)
-	g.sv = {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "off", cap = true, vib = true, gfx = "auto", all = false, intro = true, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}}
+	g.sv = {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "off", cap = true, vib = true, gfx = "auto", all = false, intro = true, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}, wp = ["khop", "spear"], we = ["", ""]}
 	g.snd.mode = "off"
 	while g.f.size() < 2 or g.loading: await get_tree().process_frame
 	g.set_process(false)

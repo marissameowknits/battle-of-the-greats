@@ -126,7 +126,7 @@ var acc := 0.0
 var packs := {}
 var inp := [{}, {}]
 var fresh := []
-var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}}
+var sv := {w = 0, un = {}, th = 0, st = 0, wl = {}, tr = {}, day = "", ds = 0, own = {}, snd = "all", cap = true, vib = true, gfx = "auto", all = false, intro = false, by = {}, ends = {}, adv = {}, cine = true, fit = {}, fw = {}, wp = ["khop", "spear"], we = ["", ""]}
 var auto := ""
 var adv
 # how far left and right people can walk
@@ -192,6 +192,17 @@ func next_in(id: String):
 			return
 const FITS := ["Own colors", "Second colors", "Gold and black"]
 func fit_open(id: String, n: int) -> bool: return n < 2 or int(sv.fw.get(id, 0)) >= 3 or sv.all
+# the weapon player n carries into an ordinary fight. the adventure keeps its own
+func arm_of(n: int) -> String:
+	if mode in ["adv", "daily"] or (n and mode != "two"): return ""
+	var id := str(sv.we[n]) if sv.we.size() > n else ""
+	return id if sv.wp.has(id) or sv.all else ""
+func next_arm(n: int) -> void:
+	var l := [""]
+	for w in adv.A.weapons: if sv.wp.has(w.id) or sv.all: l.append(w.id)
+	while sv.we.size() < 2: sv.we.append("")
+	sv.we[n] = l[(l.find(str(sv.we[n])) + 1) % l.size()]
+	save()
 func fit_of(n: int) -> int:
 	var id: String = roster[pick[n]].id
 	if n == 0 or mode == "two":
@@ -397,6 +408,8 @@ func begin_round():
 		q.champ = o.champ
 		q.x = 780 if n else 520
 		q.pose = o.pose
+		q.pw = adv.wdat(arm_of(n)).get("d", 1.0)
+		if n < F3.size(): F3[n].hold(arm_of(n))
 		q.I = {} if n and mode != "two" else inp[n]
 		f[n] = q
 	for b in F3:
@@ -558,6 +571,12 @@ func reward():
 	if sv.fw[id] == 3 and w.d.id == roster[pick[0]].id: ui.toast("", w.d.name + ", " + FITS[2].to_lower(), "New outfit")
 	if sv.w >= 5: unlock(["nzin", "boud"])
 	if sv.w >= 7: unlock(["eliz"])
+	if sv.w >= 6: unlock(["kenn"])
+	if sv.w >= 12: unlock(["nixo"])
+	if stage == "berl": unlock(["reag"])
+	if stage == "moon": unlock(["arms"])
+	for q in [["tedd", "fdro"], ["ikee", "lbjo"], ["doug", "chis"], ["eliz", "that"], ["cath", "qeii"]]: if f[0].d.id == q[0]: unlock([q[1]])
+	for q in [["stal", "gorb"], ["muss", "ceau"], ["mans", "gadd"], ["nzin", "amin"], ["aman", "amin"], ["kenn", "cast"]]: if f[1].d.id == q[0]: unlock([q[1]])
 	if sv.w >= 10: unlock(["cath"])
 	if sv.st >= 3: unlock(["ikee"])
 	for q in [["linc", "gran"], ["cleo", "rame"], ["tubm", "doug"], ["sunt", "wuze"]]: if id == q[0]: unlock([q[1]])
@@ -768,7 +787,7 @@ func hurt(o: FS, a: FS, h: Dictionary, x: float, y: float) -> bool:
 	buzz(34 if big else 16)
 	o.flash = 5
 	shake = 9 if big else 4
-	if mode == "adv": adv.struck(o, a, h)
+	adv.struck(o, a, h)
 	return true
 func shot(o: FS, e: Dictionary):
 	eid += 1
@@ -852,6 +871,25 @@ func supers(k: String, d: int, x: float, far: float) -> Array:
 				e.merge(last, true)
 			r.append(e)
 	match k:
+		"fdro": wave.call(4, "flood", 9, 120, 110, -62, 70, 66, 8.2, 7, 210)
+		"lbjo": wave.call(4, "bull", 10.4, 150, 165, -80, 80, 64, 8.8, 7, 220)
+		"nixo": wave.call(5, "reel", 8.6, 90, 120, -56, 50, 56, 7.4, 6, 220, {big = true})
+		"reag":
+			r.append({k = "sat", vx = d * 5.4, x = far - d * 330, y = -320.0, w = 1.0, h = 1.0, d = 0.0, life = 150})
+			for i in 5: r.append({k = "column", x = far + [0, -40, 40, -10, 10][i], y = -180.0, w = 36.0, h = 190.0, d = 7.0, delay = 14 + i * 11, life = 12, push = 1.0})
+		"kenn": r.append({k = "saturn", vy = -1.2, g = -.16, x = far, y = -95.0, w = 44.0, h = 110.0, d = 29.0, kd = 1, delay = 22, life = 74, push = 4.0, vy2 = -15.0})
+		"arms": r.append({k = "lander", vy = 4.6, g = .02, x = far, y = -vh - 60, w = 120.0, h = 64.0, d = 28.0, kd = 1, life = 130, push = 8.0})
+		"chis": drop.call("chair", [-60, 40, -20, 60, 0, -40, 0], 10, .28, 24, 26, 6, 8, 1, {w = 60.0, h = 60.0, d = 12.0, big = true, delay = 58})
+		"that": drop.call("bag", [-60, 40, -20, 60, -40, 0], 10.5, .28, 26, 26, 6.4, 8, 1, {w = 64.0, h = 60.0, d = 14.0, big = true, delay = 52})
+		"gorb": drop.call("wall", [-80, 60, -30, 90, 30, 0], 9, .26, 34, 50, 7, 9, 9, {d = 12.0})
+		"qeii":
+			for i in 6: r.append({k = "corgi", vx = d * (10.5 + i % 3 * .5), x = x - d * (110.0 + i * 88), y = -26.0, w = 40.0, h = 28.0, d = 6.4, life = 210, push = 4.0, low = 1})
+		"cast": drop.call("missile", [0, -70, 60, -20, 40, 0], 10, .24, 20, 40, 7.6, 9, 3)
+		"amin": drop.call("medl", [-64, 44, -24, 64, 0, -44, 24, 0, -10], 10, .25, 22, 34, 5.6, 6, 1)
+		"gadd":
+			wave.call(3, "tankm", 7.6, 330, 260, -62, 110, 60, 11, 9, 290)
+			r[2].kd = 1
+		"ceau": wave.call(4, "agent", 8.6, 60, 105, -74, 42, 70, 8.4, 8, 210)
 		"cleo": wave.call(3, "flood", 9, 120, 110, -62, 70, 66, 10, 7, 190)
 		"caes": wave.call(5, "legion", 9, 60, 95, -74, 40, 70, 7, 9, 200)
 		"joan": for i in 7: r.append({k = "rain", vx = d * 2.0, vy = 13.0, x = far + (i - 3) * 46.0 - d * 50, y = -vh + 20, w = 12.0, h = 40.0, d = 7.5, delay = i * 6, life = 90, push = 2.0})
@@ -924,6 +962,7 @@ func leap(o: FS, vy: float, vx: float):
 	o.used = false
 	o.an = 0
 func step(o: FS, r: FS):
+	if mode != "adv": adv.reach(o)
 	var I := o.I
 	var b := o.buf
 	if o.n == 0 and rule == "noblock": I.b = 0
@@ -1144,7 +1183,7 @@ func step(o: FS, r: FS):
 		"fly": pass
 		_: o.vx = 0
 	if o.y < 0 or o.vy < 0:
-		o.vy += .78
+		o.vy += .78 * (.6 if stage == "moon" else 1.0)
 		o.y += o.vy
 		if o.y >= 0 and o.st == "fly" and o.vy > 7 and not o.bnc:
 			# a hard fall bounces once before the body settles
@@ -1544,6 +1583,7 @@ func tick():
 	if dark > 0: dark -= 1
 	ui.tick()
 	for o in f: o.keep()
+	if mode != "adv" and phase == "fight": adv.scorch()
 	for o in f:
 		if o.st == "statue" and o.turn < 1: o.turn = minf(1, o.turn + .011)
 		o.dm += ((clampf(1.05 - o.hp / 100.0, 0, 1) if phase != "select" else 0.0) - o.dm) * .04

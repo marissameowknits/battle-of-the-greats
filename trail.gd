@@ -120,12 +120,13 @@ func _ready():
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fade.color = Color(0, 0, 0, 0)
 	fl.add_child(fade)
-	if "s" in only:
+	if "s" in only or "y" in only:
 		g.ui.root.visible = false
 		for b in g.F3: b.visible = false
 		var CX := Arena.CX
-		begin("s")
+		begin("s" if "s" in only else "y")
 		for q in g.D.arenas:
+			if ("y" in only) != (q[0] in ["moon", "berl"]): continue
 			RenderingServer.render_loop_enabled = true
 			g.arena.open(q[0])
 			if q[0] == "museum": g.arena.scene.position = Vector3(-150, 0, -13)
@@ -237,6 +238,33 @@ func _ready():
 		for j in w.size():
 			await pair(w[j][0], w[j][1], w[j][2])
 			if j == 0: begin("u")
+			seed(w[j][4])
+			g.f[0].x = 500
+			g.f[1].x = 735
+			g.set_(g.f[0], "idle")
+			g.set_(g.f[1], "idle")
+			g.do_super(g.f[0], g.f[1])
+			var k := 0
+			while k < 400 and (g.ents.is_empty() or g.ents[0].age < w[j][3]):
+				k += 1
+				for o in g.f: o.I = {l = 0, r = 0, u = 0, d = 0, b = 0}
+				g.tick()
+				g.render(1)
+			for i in 30:
+				for q in 2:
+					for o in g.f:
+						o.I = {l = 0, r = 0, u = 0, d = 0, b = 0}
+						o.hp = maxf(o.hp, 30)
+					g.tick()
+					g.render(1)
+				clean()
+				await snap(9999, 0)
+	if "v" in only:
+		# Supers, one after another
+		var w := [["kenn", "cast", "moon", 34, 2], ["gorb", "ceau", "berl", 24, 3], ["qeii", "that", "castle", 10, 4], ["lbjo", "nixo", "plain", 14, 5]]
+		for j in w.size():
+			await pair(w[j][0], w[j][1], w[j][2])
+			if j == 0: begin("v")
 			seed(w[j][4])
 			g.f[0].x = 500
 			g.f[1].x = 735

@@ -233,6 +233,13 @@ func build_menu():
 		for i in 2: G.wear(i)
 		redraw())
 	b2.add_child(fitb)
+	armb = btn("", func():
+		G.next_arm(slot)
+		G.snd.play("clang", .6)
+		redraw()
+		var w: Dictionary = G.adv.wdat(G.arm_of(slot))
+		say_note((w.name + ": " + w.up) if w else "Their own weapon. Markets in the adventure sell %d more." % (G.adv.A.weapons.size() - G.sv.wp.size())))
+	b2.add_child(armb)
 	b2.add_child(btn("Settings", func(): pause(true)))
 	note.add_theme_font_override("font", fx_)
 	note.add_theme_font_size_override("font_size", 22)
@@ -285,6 +292,8 @@ func redraw():
 	var two := G.mode in ["single", "two", "practice"]
 	fitb.disabled = slot == 1 and G.mode != "two"
 	fitb.text = "Outfit: " + G.FITS[G.fit_of(slot)].to_lower()
+	armb.disabled = G.mode in ["adv", "daily"] or slot == 1 and G.mode != "two"
+	armb.text = "Weapon: " + str(G.adv.wdat(G.arm_of(slot)).get("name", "their own")).to_lower() if G.adv else "Weapon"
 	for n in 2:
 		var d: Dictionary = G.roster[G.pick[n]]
 		var b: Button = side[n][0]
@@ -473,6 +482,9 @@ func pause(on: bool):
 		G.sv.cine = not G.sv.cine
 		G.save()
 		again.call()))
+	if g and G.mode == "adv": pv.add_child(btn("Weapon: " + G.adv.wdat(G.adv.S.eq).get("name", "their own"), func():
+		G.adv.next_arm()
+		again.call()))
 	if g and G.mode == "practice": pv.add_child(btn("Rival: " + ("fights back" if dummy_fights else "stands still"), func():
 		dummy_fights = not dummy_fights
 		G.f[1].I.clear()
@@ -490,6 +502,10 @@ func pause(on: bool):
 	b.grab_focus()
 var gfxch := false
 var fitb: Button
+var armb: Button
+var noted := ""
+func say_note(t: String):
+	note.text = t
 # the portraits in the picker breathe and blink: 40 pictures, 10 a second
 var heads := []
 func _process(_d):
@@ -871,7 +887,7 @@ class Hud extends Control:
 		for i in ls.size(): draw_string(fo, Vector2(x + 16, y + 32 + i * 29), ls[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(ui.INK, a))
 
 # ---------- opening film: the film's own clock picks the line. plays once by itself ----------
-const TALE := [[0.0, "Outside of time, there is a room full of empty pedestals.", "bell rings"], [4.0, "Thirty-nine figures from history have been called to fill it.", "horn blows, crowd cheers"], [7.83, "Eighteen stages, from a pirate deck to the pyramids.", "brass and war drums"], [17.43, "Queens and pirates. Painters and presidents. Thinkers and tyrants.", "marching feet"], [21.27, "Everyone wears the look of their own time.", "marimba, kora and drums"], [25.93, "Everyone fights in their own way.", "swords clash, punches land"], [35.6, "Fill your energy, then let go of a super.", "train roars past"], [39.6, "In the adventure, you run, smash and fight across history.", "strings and a reed pipe, wood breaks"], [42.1, "Bring back the greats you freed to fight beside you.", "heavy steps, metal rings"], [46.1, "Grow stronger after every place.", ""], [47.37, "Decide who deserves to leave the stone.", "stone cracks and hardens"], [50.2, "He is waiting for you in the museum.", "glass bells, keys rattle"], [53.2, "Lose, and you turn to stone.", "stone cracks"], [57.37, "Win, and you make history.", "crowd cheers"], [60.87, "", ""]]
+const TALE := [[0.0, "Outside of time, there is a room full of empty pedestals.", "bell rings"], [4.0, "Fifty-three figures from history have been called to fill it.", "horn blows, crowd cheers"], [7.83, "Twenty stages, from a pirate deck to the pyramids.", "brass and war drums"], [17.43, "Queens and pirates. Painters and presidents. Thinkers and tyrants.", "marching feet"], [21.27, "Everyone wears the look of their own time.", "marimba, kora and drums"], [25.93, "Everyone fights in their own way.", "swords clash, punches land"], [35.6, "Fill your energy, then let go of a super.", "train roars past"], [39.6, "In the adventure, you run, smash and fight across history.", "strings and a reed pipe, wood breaks"], [42.1, "Bring back the greats you freed to fight beside you.", "heavy steps, metal rings"], [46.1, "Grow stronger after every place.", ""], [47.37, "Decide who deserves to leave the stone.", "stone cracks and hardens"], [50.2, "He is waiting for you in the museum.", "glass bells, keys rattle"], [53.2, "Lose, and you turn to stone.", "stone cracks"], [57.37, "Win, and you make history.", "crowd cheers"], [60.87, "", ""]]
 const FILM := 64.0
 var tale: Control
 var tn := 0

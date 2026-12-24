@@ -50,7 +50,7 @@ Every head carries one hanging chain, worked out each step in `strands()` in `fi
 
 ## Adventure
 
-The Curator throws you into the past, and you walk home through six eras on a map of the world. There are 64 stops: fights, rides, escapes, vaults, riddles and markets. The story and its dialogue are invented. The facts on the memory pages are real.
+The Curator throws you into the past, and you walk home through seven eras on a map of the world. There are 82 stops: fights, rides, escapes, vaults, riddles and markets. The story and its dialogue are invented. The facts on the memory pages are real.
 
 - `adv.gd` runs the adventure and draws the map.
 - `data/journey.json` holds every era, stop, weapon, line and ending. A new era only needs new entries there. `tools/journey/journey.py` writes that file, and `map.py` draws the map from Natural Earth coastlines.

@@ -1,7 +1,8 @@
 class_name Fx extends Node3D
 # projectiles, sparks, dust, lightning and weapon trails
 const U := 12.4
-const BIG := {lava = 2.2, note = 1.7, apple = 3.2}
+const BIG := {lava = 2.2, note = 1.7, apple = 3.2, chair = 2.3, bag = 2.2}
+const SMALL := {reel = .5}
 class Dots extends MultiMeshInstance3D:
 	var k := 0
 	var n := 0
@@ -119,6 +120,9 @@ func prop(k: String) -> Node3D:
 # ---------- figures of the Supers ----------
 # g: stands on the ground. z: how far back, one number per rank. cy: ticks for one stride or turn. t: dust, water, steam...
 const KD := {
+	saturn = {z = [-2.0]}, lander = {z = [-2.5]}, chair = {z = [0.0], spin = .09}, bag = {z = [0.0], spin = .05}, wall = {z = [0.0], spin = .03}, missile = {z = [0.0]}, medl = {z = [0.0], spin = .08},
+	reel = {g = 1, z = [-1.5], cy = 44}, sat = {z = [-10.0]}, tankm = {g = 1, z = [-8.5], cy = 30}, corgi = {g = 1, z = [-1.5, -5.5], cy = 20, hoof = 1}, bull = {g = 1, z = [-5.0, -13.0], cy = 31, hoof = 1}, agent = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30},
+	foot = {z = [0.0], spin = .2}, mrock = {z = [0.0], spin = .04}, hamm = {z = [0.0], spin = .24}, hat = {z = [0.0]}, jelly = {z = [0.0], spin = .1}, bball = {z = [0.0], spin = .3}, gbook = {z = [0.0], spin = .16},
 	legion = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30}, guard = {g = 1, z = [-3.6, -8.4, -13.4], cy = 30}, phalanx = {g = 1, z = [-3.6, -7.6, -11.8], cy = 26},
 	horse = {g = 1, z = [-5.0, -13.0], cy = 31, hoof = 1}, stallion = {g = 1, z = [-5.0, -13.0], cy = 30, hoof = 1}, moose = {g = 1, z = [-5.0, -13.0], cy = 32, hoof = 1}, camel = {g = 1, z = [-5.4], cy = 36, hoof = 1},
 	elephant = {g = 1, z = [-7.0], cy = 40, hoof = 2}, bronze = {g = 1, z = [-6.0], cy = 40, hoof = 2}, chariot = {g = 1, z = [-7.5], cy = 32, hoof = 2}, chariote = {g = 1, z = [-7.5], cy = 32, hoof = 2},
@@ -128,7 +132,7 @@ const KD := {
 	coin = {z = [0.0], turn = .12}, marb = {z = [0.0], turn = .05}, hurdle = {g = 1, sc = 1.3, z = [0.0]}, roller = {g = 1, z = [-1.0], roll = 1}, steed = {g = 1, z = [0.0], cy = 31, hoof = 1},
 	libtree = {g = 1, z = [-1.5], grow = 16}, flora = {g = 1, z = [-1.2], grow = 11}, crack = {g = 1, z = [-1.0], grow = 6}}
 const EDGE := {ship = Color(.4, 2.6, 2.2), boat = Color(1, 1.8, 3), train = Color(.8, 1.8, 3.4), stallion = Color(1, 2, 3), horse = Color(1.6, 1.9, 2.6), guard = Color(3, 1.9, .5), moose = Color(2.6, 1.5, .6), gear = Color(3, 2, .7), libtree = Color(1, 2.6, .7), flora = Color(3, .8, 1.6), icicle = Color(.8, 2, 3)}
-const TINT := {stallion = [Color(1, 1, 1), Color(.42, .2, .1), Color(.12, .11, .12)], horse = [Color(1, 1, 1), Color(.7, .68, .7), Color(1.12, 1.05, .95), Color(.85, .8, .8)], camel = [Color(1, 1, 1), Color(.85, .78, .72), Color(1.08, 1.04, .96)], moose = [Color(1, 1, 1), Color(1.25, 1.12, 1)]}
+const TINT := {bull = [Color(1, 1, 1), Color(.8, .62, .5), Color(.5, .45, .42), Color(1.05, .9, .8)], corgi = [Color(1, 1, 1), Color(.85, .8, .8), Color(1.1, 1.05, .95)], stallion = [Color(1, 1, 1), Color(.42, .2, .1), Color(.12, .11, .12)], horse = [Color(1, 1, 1), Color(.7, .68, .7), Color(1.12, 1.05, .95), Color(.85, .8, .8)], camel = [Color(1, 1, 1), Color(.85, .78, .72), Color(1.08, 1.04, .96)], moose = [Color(1, 1, 1), Color(1.25, 1.12, 1)]}
 class Pt extends RefCounted:
 	var k := 0
 	var p: Vector3
@@ -272,6 +276,27 @@ func ended(k: String, p: Vector3, e: Dictionary, G):
 			rubble(p, 8 if e.big else 4, 1.0 if e.big else .5, Color(.5, .02, .02), .9, .7)
 			poof(Vector3(p.x, .7, .4), 9 if e.big else 3, 2.0 if e.big else .9, fl)
 			if e.big: G.rings.append([p.x, 0.0, 1.8, Color(1, .8, .5)])
+		"missile": boom(Vector3(p.x, maxf(p.y, .6), 0), 1.15, G)
+		"lander":
+			poof(Vector3(p.x, 1, .4), 26, 3.2, fl, .9)
+			rubble(Vector3(p.x, .5, 0), 16, .8, fl)
+			G.rings.append([p.x, 0.0, 2.6, Color(1, .85, .6)])
+		"chair", "bag", "medl", "foot", "hat", "bball", "hamm":
+			for i in (16 if e.big else 5): ember(p, Vector3(rv(-.6, .6), rv(.1, .7), rv(-.2, .3)), 16, Color(2.6, 2.2, 1.4))
+			poof(Vector3(p.x, .7, .4), 10 if e.big else 3, 2.0 if e.big else .8, fl)
+			if e.big:
+				rubble(Vector3(p.x, .4, 0), 10, .8, fl)
+				G.rings.append([p.x, 0.0, 1.9, Color(1, .85, .5)])
+		"gbook": slips(p, 9, 1, [Color(.05, .3, .1, .1), Color(.8, .74, .6, .1)], .5)
+		"jelly": for i in 14: rubble(p, 1, .35, [Color(.9, .05, .05), Color(.1, .6, .1), Color(.95, .65, .05), Color(.7, .1, .6), Color(.05, .35, .8)][i % 5], 1, .8)
+		"mrock":
+			rubble(p, 12, .7, Color(.4, .39, .38))
+			poof(Vector3(p.x, .7, .4), 5, 1.1, Color(.5, .49, .48, .5))
+		"wall":
+			rubble(p, 24, 1.5, Color(.6, .58, .54), 1, .1)
+			rubble(p, 8, 1, [Color(.8, .1, .12), Color(.1, .3, .8), Color(.9, .7, .1)][randi() % 3])
+			poof(Vector3(p.x, .8, .4), 11, 2.2, Color(.66, .64, .6, .6), .45)
+			G.rings.append([p.x, 0.0, 1.4, Color(.85, .8, .7)])
 		"plinth":
 			rubble(p, 20, 1.3, Color(.62, .58, .52), 1, .4)
 			poof(Vector3(p.x, .8, .4), 9, 1.8, Color(.66, .62, .56, .6), .4)
@@ -403,7 +428,23 @@ func trail(e: Dictionary, k: String, x: float, y: float, z: float, G):
 	var a: int = e.age
 	var sc: float = D.get("sc", 1.0)
 	match k:
-		"legion", "guard", "phalanx":
+		"saturn":
+			for i in 3: smoke(Vector3(x + rv(-1.2, 1.2), y - 1.5, z + rv(-1, 1)), Vector3(rv(-.1, .1), rv(-.9, -.5), 0), rv(2.4, 3.6), rv(12, 22), Color(.12, .1, .09, .9), rv(1.2, 1.6))
+			smoke(Vector3(x + rv(-2, 2), maxf(1, y - 6), z + 1), Vector3(rv(-.6, .6), rv(-.1, .1), rv(0, .3)), rv(3, 6), rv(40, 70), Color(.7, .68, .66, .5), .12)
+			ember(Vector3(x, maxf(.5, y - 3), z), Vector3(rv(-.5, .5), rv(-.6, 0), rv(0, .3)), 20)
+			hot.dot(Vector3(x, y - 1, z), 14, Color(3, 1.6, .7), .9)
+		"lander":
+			smoke(Vector3(x + rv(-.6, .6), y - 1, z), Vector3(rv(-.05, .05), -.6, 0), 2, 14, Color(.5, .45, .4, .35), .7)
+			if y < 9: poof(Vector3(x + rv(-5, 5), .6, 1), 1, 1.6, fl, .8)
+		"missile":
+			smoke(Vector3(x, y + 4, .1), Vector3(0, .05, 0), 1.9, 24, Color(.3, .29, .28, .6), .8)
+			ember(Vector3(x, y + 4, 0), Vector3(rv(-.15, .15), rv(.1, .3), 0), 10)
+		"tankm":
+			if a % 2 == 0: smoke(Vector3(x - f * rv(8, 12), 2, z + rv(3, 7)), Vector3(-f * .15, .06, .05), rv(2, 3.6), rv(24, 44), fl)
+			if a % 26 == 8:
+				for i in 5: smoke(Vector3(x + f * 17, 8.4, z), Vector3(f * rv(.2, .7), rv(0, .1), 0), rv(2, 3), rv(14, 30), Color(.4, .38, .35, .7), 1.4 if i < 2 else 0.0)
+				flash(Vector3(x + f * 17, 8.4, 0), Color(1, .7, .3), 5)
+		"legion", "guard", "phalanx", "agent":
 			if a % 3 == 0: smoke(Vector3(x + rv(-3, 3), .6, rv(-12, 0)), Vector3(f * .1, .05, 0), rv(2, 3.6), rv(22, 40), fl)
 		"ship", "fireship", "boat":
 			var L := 12.0 if k != "boat" else 25.0 * .9
@@ -603,7 +644,7 @@ func update(G, t: float, f3: Array, moved: bool):
 		var o: Node3D = os[0]
 		var x: float = e.x / U
 		var y: float = -e.y / U
-		var s: float = BIG.get(k, 1.0) if e.big else (1.35 if k == "ball" and e.sup else D.get("sc", 1.0))
+		var s: float = BIG.get(k, 1.0) if e.big else (1.35 if k == "ball" and e.sup else SMALL.get(k, D.get("sc", 1.0)))
 		var f := float(e.f)
 		L[2] = Vector3(e.vx / U, 0, 0)
 		L[3] = Vector3(x, y, 0)

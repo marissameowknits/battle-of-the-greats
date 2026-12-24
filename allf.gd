@@ -8,14 +8,14 @@ func _ready():
 	while g.f.size() < 2 or g.loading: await get_tree().process_frame
 	g.set_process(false)
 	var st := 0
-	var n := 40
+	var n := 14
 	var specials := {}
 	for i in n:
 		g.mode = "single"
 		g.auto = "1"
 		g.lvl = 2
-		g.pick = [i, (i + 7) % n]
-		g.spot = g.D.arenas[i % 18][0]
+		g.pick = [g.ix[["fdro","kenn","arms","chis","lbjo","nixo","reag","that","gorb","qeii","cast","amin","gadd","ceau"][i]], (i * 5) % 54]
+		g.spot = ["moon", "berl"][i % 2]
 		g.begin_match()
 		await get_tree().process_frame
 		while g.loading or g.phase == "load": await get_tree().process_frame

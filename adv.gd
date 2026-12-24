@@ -1,6 +1,6 @@
 extends Node
 # the adventure: the Curator throws you into the past, and you walk home through time.
-# a map of six eras. every stop on it is a fight, a ride, an escape, a vault, a riddle or a market
+# a map of seven eras. every stop on it is a fight, a ride, an escape, a vault, a riddle or a market
 const U := 12.4
 const MOBS := ["unfa", "unfb"]
 const EDGE := {hall = [-130, 1430], lab = [-130, 1430], stage = [-90, 1390], patio = [-190, 1490], arena = [20, 1275], ship = [-430, 1730], museum = [-330, 1830]}
@@ -58,7 +58,7 @@ func load_run():
 		G.sv.adv = S
 func progress() -> String:
 	var s: Dictionary = G.sv.adv
-	if int(s.get("v", 1)) != 2 or not s.get("on", false): return "The Curator throws you into the past. Fight, ride and riddle your way home through six eras." if s.get("runs", 0) == 0 else "You finished it. Start again and choose differently."
+	if int(s.get("v", 1)) != 2 or not s.get("on", false): return "The Curator throws you into the past. Fight, ride and riddle your way home through seven eras." if s.get("runs", 0) == 0 else "You finished it. Start again and choose differently."
 	var e: Dictionary = A.eras[mini(int(s.era), A.eras.size() - 1)]
 	return "%s, %s. %d greats with you." % [e.name, e.years, s.free.size()] if s.pro else "It starts in the museum."
 func close():
@@ -98,20 +98,38 @@ func wdat(id: String) -> Dictionary:
 func arm():
 	var w := wdat(S.get("eq", ""))
 	G.F3[0].hold(w.get("id", ""))
+	for i in range(1, G.F3.size()): G.F3[i].hold("")
 	power()
+# what someone is fighting with, in the adventure or in an ordinary fight
+func arm_id(a: Game.FS) -> String:
+	if G.mode == "adv": return S.get("eq", "") if a.n == 0 else ""
+	return G.arm_of(a.n) if a.n < 2 else ""
+# weapons stay with you: the ones you own are there in every run
+func owned():
+	for w in G.sv.wp: if not S.wep.has(w): S.wep.append(w)
+	for w in S.wep: if not G.sv.wp.has(w): G.sv.wp.append(w)
+func next_arm():
+	owned()
+	var l := [""]
+	for w in A.weapons: if S.wep.has(w.id): l.append(w.id)
+	S.eq = l[(l.find(S.eq) + 1) % l.size()]
+	arm()
+	G.save()
 func power():
 	var a := G.f[0]
 	a.pw = (1 + .15 * pk("fist")) * wdat(S.get("eq", "")).get("d", 1.0) * (1.0 + .35 * pk("rage") * float(a.hp < 40))
 # a better weapon reaches further, and some of them do more than cut
 func reach(a: Game.FS):
-	var w := wdat(S.get("eq", ""))
+	var w := wdat(arm_id(a))
 	if w and a.st == "atk" and a.t <= 2 and not a.mv.has("lw") and not a.mv.get("p", "") in ["kick", "low"]:
 		a.mv = a.mv.duplicate()
 		a.mv.w += w.r
 		a.mv.lw = 1
 func struck(o: Game.FS, a: Game.FS, h: Dictionary):
-	if a.n != 0 or S.get("eq", "") == "" or h.get("sp") or h.get("sup") or a.mv.get("p", "") in ["kick", "low"]: return
-	match wdat(S.eq).fx:
+	if arm_id(a) == "" or h.get("sp") or h.get("sup") or a.mv.get("p", "") in ["kick", "low"]: return
+	match wdat(arm_id(a)).fx:
+		"zeal": a.en = minf(100, a.en + 4)
+		"heal": if h.d > 6: a.hp = minf(100, a.hp + 1.5)
 		"burn":
 			o.burn = 150
 			for i in 6: G.fxn.smoke(Vector3(o.x / U + randf_range(-1, 1), randf_range(4, 11), .5), Vector3(0, .2, 0), 2.4, 18, Color(.1, .09, .09, .8), 1.1)
@@ -782,25 +800,9 @@ func ask():
 			ei = 0
 			evs = [{x = lo, k = "wave0"}, {x = lo, k = "exit"}])
 # ---------- meeting someone ----------
+# no walking past: whoever stands on the road wants a fight
 func meet():
-	if node.get("boss"): return enter(1)
-	var a := G.f[0]
-	var g := G.f[1]
-	g.st = "idle"
-	g.y = 0
-	a.x = clampf(a.x, lo + 60, hi - 330)
-	g.x = a.x + 300
-	face_off()
-	who_talks = g
-	g.said = 200
-	choose(A.say.get(area.who, ""), ["Fight", "Walk past"], func(i):
-		talkp.visible = false
-		who_talks = null
-		if i == 0: return enter(1)
-		G.set_(g, "idle")
-		G.say("", g.d.name + " lets you by", 100)
-		won_him = false
-		then_end(), "%s, %s. Win, and they join you. Walk past, and the road still opens." % [g.d.name, node.sub])
+	enter(1)
 # someone steps in and the fight starts. their first line shows as a bubble while they walk up
 func enter(i: int):
 	var a := G.f[0]
@@ -1439,7 +1441,6 @@ func show_map(id := ""):
 	cw.add_child(ci)
 	ci.position = Vector2(18, 32)
 	th.add_child(cw)
-	th.add_child(u.btn("Bag", func(): show_market(false)))
 	var bot := ColorRect.new()
 	bot.color = Color(u.INK, .9)
 	camp.add_child(bot)
@@ -1470,6 +1471,22 @@ func pick_n(n: Dictionary):
 	u.place(hl, [0, 1, 1, 1], [0, -32, 0, -4])
 	hb.pressed.connect(func(): show_people())
 	info.add_child(hb)
+	# the weapon in hand, one tap from the others
+	owned()
+	var wb := Button.new()
+	wb.custom_minimum_size = Vector2(108, 126)
+	for k in ["normal", "hover", "pressed"]: wb.add_theme_stylebox_override(k, u.box(Color("#3b2a1c"), 10, 3, u.SUN))
+	wb.add_theme_stylebox_override("focus", u.box(Color(0, 0, 0, 0), 10, 4, u.WHITE))
+	var wi: TextureRect = u.pic("res://sup/i/%s.png" % (S.eq if S.eq else "fist"), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	wi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wb.add_child(wi)
+	u.place(wi, [0, 0, 1, 1], [6, 4, -6, -30])
+	var wl := txt_("Weapon", u.fb, 19, u.WHITE, 7)
+	wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wb.add_child(wl)
+	u.place(wl, [0, 1, 1, 1], [0, -32, 0, -4])
+	wb.pressed.connect(func(): show_market(false))
+	info.add_child(wb)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1480,7 +1497,7 @@ func pick_n(n: Dictionary):
 	var ln := ""
 	if not op: ln = "The road isn’t open yet. Clear a stop that leads here."
 	elif n.t == "f":
-		ln = "%s holds the road. Win to open the next era." % nm if n.get("boss") else (("%s is with you. Come back to fight for coins." % nm) if S.free.has(n.who) else "%s is here. Fight, or walk past." % nm)
+		ln = "%s holds the road. Win to open the next era." % nm if n.get("boss") else (("%s is with you. Come back to fight for coins." % nm) if S.free.has(n.who) else "%s is here. Win, and they join you." % nm)
 		if n.get("boss") and dn == 1: ln = "The road is open."
 		if n.who == "cura": ln = "The Curator is waiting."
 	else: ln = n.sub
@@ -1584,11 +1601,12 @@ func show_people():
 var sure := false
 func show_market(buy: bool):
 	var u = ui()
-	var f := grid_page(node.name if buy else "Your bag", "Coins buy weapons. Each era’s market sells more of them." if buy else "Pick what to fight with. Markets on the map sell more.")
+	var f := grid_page(node.name if buy else "Weapons", "Coins buy weapons. Each era’s market sells more of them." if buy else "Tap one to fight with it. Markets on the map sell the rest, and they stay yours in every mode.")
+	owned()
 	var none := {id = "", name = "Their own", cost = 0, t = "What they always carry.", up = "Nothing extra.", era = 0}
 	for w in [none] + A.weapons:
 		var own: bool = w.id == "" or S.wep.has(w.id)
-		if not own and not buy or w.era > S.era: continue
+		if buy and w.era > S.era: continue
 		var on: bool = S.eq == w.id
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(236, 296)
@@ -1611,17 +1629,19 @@ func show_market(buy: bool):
 		b.add_child(v)
 		u.place(v, [0, 0, 1, 1], [10, 118, -10, -8])
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		for q in [[w.name, u.fb, 24, u.SUN], [w.up, u.fx_, 18, u.WHITE], [w.t, u.fx_, 16, u.SKY], ["In hand" if on else ("Use it" if own else "%d coins" % int(w.cost)), u.fb, 22, u.SUN if own or S.coin >= w.cost else Color("#c98a7a")]]:
+		for q in [[w.name, u.fb, 24, u.SUN], [w.up, u.fx_, 18, u.WHITE], [w.t, u.fx_, 16, u.SKY], ["In hand" if on else ("Use it" if own else ("%d coins" % int(w.cost) if buy else "Sold in " + A.eras[int(w.era)].name)), u.fb, 22, u.SUN if own or S.coin >= w.cost else Color("#c98a7a")]]:
 			var l := txt_(q[0], q[1], q[2], q[3])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(l)
 		b.pressed.connect(func():
+			if not own and not buy: return G.snd.play("block")
 			if not own:
 				if S.coin < w.cost: return G.snd.play("block")
 				S.coin = int(S.coin) - int(w.cost)
 				S.wep.append(w.id)
+				owned()
 				G.snd.play("unlock")
 			else: G.snd.play("clang", .6)
 			S.eq = w.id
