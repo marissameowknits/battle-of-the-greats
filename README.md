@@ -37,8 +37,9 @@ In solo matches the arrows also move player 1.
 - **Characters:** human models with adjustable anatomy, fitted costumes, hair made of strands, and bones posed by code
 - **Movement:** every joint is a spring, feet stay planted and step on their own, and faces blink, track the rival and react
 - **Rendering:** physically based materials, shadows, reflections, bloom and color grading in WebGL 2 through three.js
-- **Supers:** 66 sculpted models with 24 to 51 joints, from Caesar's legion to a steam train, plus smoke, fire, water and debris. See `a/super.js`
-- **Adventure:** a map of the world with seven eras and 82 stops: fights, rides, escapes, vaults, riddles and markets. Coins buy 18 weapons that work in every mode, and marble pieces unlock fighters. `a/journey.js` holds every stop, so a new era only needs new entries there
+- **Supers:** 83 sculpted models with 24 to 51 joints, from Caesar's legion to a steam train, plus smoke, fire, water and debris. See `a/super.js`
+- **Adventure:** a map of the world with seven eras and 89 stops: fights, rides, escapes, vaults, riddles, markets, chariot races, sea battles and night watches. Coins buy 18 weapons that work in every mode, a smith improves each one three times, and marble pieces unlock fighters. `a/stops.js` runs the races, the sea battles, the night watch and the bosses' own places. `a/journey.js` holds every stop, so a new era only needs new entries there
+- **Rival stories:** 30 pairs who knew each other, or should have, talk before and after a fight, with the real history under it. The lines are in `a/journey.js`
 - **Arenas:** built from code when they load, including the textures
 - **Game rules:** a fixed 60-step-per-second loop, combos, blocking, a computer opponent with three difficulty levels, and an arcade ladder
 - **Fighting:** throws that beat a block, throw escapes, dodges, launchers and air combos
