@@ -331,8 +331,10 @@ func _ready():
 			g.render(1)
 		begin("z")
 		g.phase = "fight"
+		g.time = 60 * 49
 		g.f[1].x = g.f[0].x + 130
 		for i in 80:
+			g.time = 60 * 49
 			if i == 3: g.set_(g.f[1], "idle")
 			if i == 4: g.f[1].buf.k = 6
 			if i == 22: g.adv.duel_over(true)
@@ -653,5 +655,30 @@ func _ready():
 			hush()
 			await snap(46)
 		g.adv.close()
+	if "N" in only:
+		await pair("ruth", "nixo", "hall")
+		begin("v2")
+		seed(3)
+		g.f[0].x = 500
+		g.f[1].x = 735
+		g.set_(g.f[0], "idle")
+		g.set_(g.f[1], "idle")
+		g.do_super(g.f[0], g.f[1])
+		var k := 0
+		while k < 400 and (g.ents.is_empty() or g.ents[0].age < 4):
+			k += 1
+			for o in g.f: o.I = {l = 0, r = 0, u = 0, d = 0, b = 0}
+			g.tick()
+			g.render(1)
+		n = 0
+		for i in 44:
+			for q in 2:
+				for o in g.f:
+					o.I = {l = 0, r = 0, u = 0, d = 0, b = 0}
+					o.hp = maxf(o.hp, 30)
+				g.tick()
+				g.render(1)
+			clean()
+			await snap(9999, 0)
 	print("done")
 	get_tree().quit()

@@ -1800,7 +1800,7 @@ func smith(f: HFlowContainer, buy: bool):
 func show_rivals():
 	load_run()
 	var u = ui()
-	var f := grid_page("Rival stories", "Thirty pairs with a past. Fight as one against the other to hear it. Each new story is worth 2 marble chips.")
+	var f := grid_page("Rival stories", "Thirty-one pairs with a past. Fight as one against the other to hear it. Each new story is worth 2 marble chips.")
 	var bk: Button = f.get_parent().get_parent().get_child(0).get_child(0)
 	bk.text = "Back"
 	for c in bk.pressed.get_connections(): bk.pressed.disconnect(c.callable)

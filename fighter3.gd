@@ -498,7 +498,7 @@ static func teeth() -> Array:
 					var bul := func(f: float) -> float: return .012 * (1 - pow(absf(f * 2 - 1), 3))
 					var z0: float = bul.call(u / 4.0)
 					var z1: float = bul.call((u + 1) / 4.0)
-					var c := Color(.93, .89, .8) * (.86 if u in [0, 3] else 1.0) * (1 - k * .06)
+					var c := Color(.93, .89, .8) * (.95 if u in [0, 3] else 1.0) * (1 - k * .06)
 					var n0 := Vector3(s * (p0 * 2.6 + (u / 4.0 - .5) * .9), 0, 1).normalized()
 					var n1 := Vector3(s * (p1 * 2.6 + ((u + 1) / 4.0 - .5) * .9), 0, 1).normalized()
 					var y0 := (-.012 if low else -.052)
@@ -527,11 +527,11 @@ static func teeth() -> Array:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.vertex_color_is_srgb = true
-		m.roughness = .3
+		m.roughness = .72
 		m.emission_enabled = true
-		m.emission = Color(.2, .18, .15)
-		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-		m.metallic_specular = .5
+		m.emission = Color(.5, .42, .33)
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		m.metallic_specular = .15
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		st.set_material(m)
 		TM.append(st.commit())

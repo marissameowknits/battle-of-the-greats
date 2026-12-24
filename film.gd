@@ -110,8 +110,8 @@ func _ready():
 		bg.size = sz
 		cv.add_child(bg)
 		var ats := []
-		var w := 1280 / 9.0
-		for i in 54:
+		var w := 1280 / 11.0
+		for i in ids.size():
 			var at := AtlasTexture.new()
 			at.atlas = load("res://faces/s_%s.jpg" % ids[i])
 			at.region = Rect2(0, 0, 150, 156)
@@ -121,13 +121,13 @@ func _ready():
 			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			t.size = Vector2(w - 6, w * 1.04 - 6)
 			t.pivot_offset = t.size / 2
-			t.position = Vector2(i % 9 * w + 3, i / 9 * w * 1.04 + 3)
+			t.position = Vector2(i % 11 * w + 3, i / 11 * w * 1.04 + 3 + 40)
 			cv.add_child(t)
 			ats.append([at, t])
 		for i in 115:
-			cv.position.y = -lerpf(0, 6 * w * 1.04 - 720, ease_(clampf((i - 20) / 90.0, 0, 1)))
+			cv.position.y = 0
 			bg.position.y = -cv.position.y
-			for j in 54:
+			for j in ids.size():
 				var e := clampf((i - j * .85) / 9.0, 0, 1)
 				ats[j][1].modulate.a = e
 				ats[j][1].scale = Vector2.ONE * (.7 + .3 * (1 - pow(1 - e, 3)))

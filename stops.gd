@@ -41,6 +41,8 @@ const TN := 409.0
 const ZC := -10.0
 const RR := [16.0, 10.5, 5.5]
 const LAPS := 7
+# rivals by difficulty: pace, how much they wait, how much they chase
+const RB := [[7.9, 2.4, 2.8, 620.0], [9.0, 2.6, 3.9, 260.0], [10.6, 2.0, 4.2, 210.0]]
 func lap_len() -> float: return 2 * (S1 - S0 + TN)
 func track(P: float, l: float) -> Dictionary:
 	var S := S1 - S0
@@ -144,7 +146,8 @@ func race_tick():
 		q.cd = maxi(0, q.cd - 1)
 		var want := 11.3 + (4.2 if q.boost else 0.0)
 		if i:
-			want = 10.6 + .4 * G.lvl + clampf((me.P - q.P) / 700.0, -1.5, 1.7) + (3.0 if q.boost else 0.0) + .3 * sin(r.t * .01 + i * 2)
+			# they wait a little for someone who falls behind, and chase someone who gets away
+			want = RB[G.lvl][0] + (maxf((me.P - q.P) / 230.0, -RB[G.lvl][1]) if me.P < q.P else minf((me.P - q.P) / RB[G.lvl][3], RB[G.lvl][2])) + (3.0 if q.boost else 0.0) + .3 * sin(r.t * .01 + i * 2)
 			if randf() < .0035: q.boost = 50
 			for o in r.obs:
 				if o.n or q.seen.has(o.e.id + int(o.P)): continue
