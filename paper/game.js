@@ -9,7 +9,7 @@ const WHO = {      // everyone in the game: name, short name, she or he, home, s
 };
 const FULLP = {caesar: 'March of the legion', cleo: 'The Nile stands up', joan: 'The banner burns', tomoe: 'A sky of arrows', musa: 'A river of gold', leo: 'The armored car', curac: 'The last word', harr: 'Never off the track'};
 const CAST = ['caesar', 'cleo', 'joan', 'tomoe', 'musa', 'leo'], NAME = {}, FULL = {}; for (const k in WHO) { FULL[k] = WHO[k][0]; NAME[k] = WHO[k][1]; }
-const V = 3;      // release number, so phones keep the files they already have
+const V = 4;      // release number, so phones keep the files they already have
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
@@ -570,7 +570,7 @@ function sized() {
   const r = $('#app').getBoundingClientRect(), aw = r.width, ah = r.height; portrait = ah > aw * 1.05; short = !portrait && ah < 480;
   VA = portrait ? .98 : clamp(aw / ah, 1.2, 16 / 9); W = Math.round(Math.min(aw, ah * VA)); if (portrait) { if (mode === 'menu') VA = clamp(aw / (ah * .44), .8, 1.7); else if (mode === 'road') VA = clamp(aw / (ah * .56), .72, 1.7); W = Math.round(mode === 'fight' ? Math.min(aw, ah * .58 * VA) : aw); } else if (mode !== 'fight') { VA = clamp(aw / ah, 1.2, 2.3); W = Math.round(Math.min(aw, ah * VA)); } H = Math.round(W / VA);
   const top = portrait ? (mode === 'fight' ? 48 : 0) : (ah - H) / 2, left = (aw - W) / 2, d = Math.min(2, devicePixelRatio || 1, 1800 / W) * fine; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.cssText = `left:${left}px;top:${top}px;width:${W}px;height:${H}px`;
-  const tp = $('#top').style; if (portrait) tp.cssText = 'right:6px;top:2px'; else tp.cssText = `left:50%;transform:translateX(-50%);bottom:${mode !== 'fight' ? 'auto;top:4px;left:auto;right:6px;transform:none' : '4px'};${mode !== 'fight' ? '' : 'top:auto;right:auto'}`; const mt = portrait ? top + H : 0; $('#menu').style.top = $('#road').style.top = mt + 'px'; document.body.classList.toggle('tall', portrait); document.body.classList.toggle('low', short);
+  $('#top').style.cssText = mode === 'fight' ? (portrait ? 'right:6px;top:2px' : 'left:50%;transform:translateX(-50%);bottom:4px;top:auto;right:auto') : `right:4px;top:${portrait && mode === 'menu' ? Math.round(H * .3) : 2}px;flex-direction:column;align-items:flex-end;gap:0`; const mt = portrait ? top + H : 0; $('#menu').style.top = $('#road').style.top = mt + 'px'; document.body.classList.toggle('tall', portrait); document.body.classList.toggle('low', short);
   const pad = $('#pad'), py = portrait ? top + H + 6 : 0, ph_ = portrait ? ah - py : ah, u = portrait ? Math.min(aw / 7.2, ph_ / 5.1) : clamp(ah / 6.2, 50, 82); pad.style.cssText += `;left:0;top:${py}px;width:${aw}px;height:${ph_}px;pointer-events:none`;
   const st = $('#stick'), z = u * 2.7, cy = portrait ? ph_ / 2 : ph_ - z / 2 - 12; st.style.cssText = `left:${10}px;top:${cy - z / 2}px;width:${z}px;height:${z}px;pointer-events:auto`;
   const A = {punch: [-3.42, -.55, 1.32], kick: [-2.0, -.10, 1.32], slash: [-.72, -.72, 1.32], power: [-2.12, -1.52, 1.32], block: [-3.0, .92, 1.5]}, oy = portrait ? ph_ / 2 + u * .2 : ph_ - u * 1.85;
