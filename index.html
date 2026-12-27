@@ -1,340 +1,51 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Battle of the Greats</title>
-<meta name="claude:search" content="Home page and playable 3D arcade fighting game starring fifty-four historical figures in nine worlds, from Ancient Egypt and Greece to presidents and dictators. Visitors read fighter bios, moves and famous quotes, browse twenty arenas, learn the controls, then press Play to fight the computer or a friend on one keyboard. Crimson and yellow arcade look with realistic 3D characters and costumes. Also called a versus fighter or history brawler.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3172b"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Cinzel:wght@900&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A torn-paper fighting game. The Narrator controls history with ink. Free the greats one fight at a time and walk them home with Harriet Tubman.">
+<meta property="og:title" content="Battle of the Greats"><meta property="og:description" content="A torn-paper fighting game about who gets to write history."><meta property="og:image" content="https://marissameowknits.github.io/battle-of-the-greats/img/road.jpg">
+<meta name="theme-color" content="#0f0815"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <style>
-:root{color-scheme:dark;--red:#b3172b;--deep:#6d0a1e;--ink:#1c0a12;--sun:#ffd02e;--sky:#36c5c0;--w:#fff6e6}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}html.play,.play body{height:100%}
-body{margin:0;background:var(--red);color:var(--w);font:500 18px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;overflow-x:clip}
-.play body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.play #site{display:none}
-h1,.big{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:900;line-height:1.05;margin:0}
-button,select{font:700 18px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--w);background:var(--deep);border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
-button:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-button[aria-pressed=true]{background:var(--w);color:var(--ink)}
-button.go{background:var(--sun);color:var(--ink);font-size:22px}
-[hidden]{display:none!important}
-#app{height:100%;display:flex;flex-direction:column}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="site">
-<style>
-#site{font-size:20px;line-height:1.4}
-#site h2{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:900;font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
-#site p{margin:0;max-width:62ch}
-.band{padding:clamp(36px,5vw,68px) max(18px,calc(50% - 600px))}
-#site a{color:inherit}
-#hero{position:relative;height:min(92vh,860px);min-height:520px;background:var(--ink);overflow:hidden}
-#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#1c0a1200 45%,#1c0a12e6 92%)}
-#heropic{position:absolute;inset:0}#hero>div:not(#heropic){position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 max(18px,calc(50% - 600px)) clamp(22px,4vw,44px)}
-#hero h1 img{position:static;display:block;width:min(100%,560px,78vh);height:auto;margin:0 0 12px;object-fit:contain}#title img{width:min(94%,560px);height:auto}#hero h1{font-size:clamp(40px,8vw,92px);line-height:.98;color:var(--sun);text-shadow:0 4px 0 var(--ink),0 0 34px #1c0a12b0}
-#hero p{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:12px 0 20px}
-.play-b{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 38px;font-size:28px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:0 6px 0 var(--ink)}
-.hb{display:flex;flex-wrap:wrap;gap:14px}.play-b.alt{background:var(--w);font-size:22px;padding:8px 24px}
-.play-b:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-</style>
-<div id="homep">
-<header id="hero"><div id="heropic"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-tall.jpg"><img src="img/hero.jpg" alt="Blackbeard raises his cutlass against Joan of Arc on the deck of a pirate ship"></picture></div>
-<div><h1><img src="img/title-tall.webp" width="1100" height="552" alt="Battle of the Greats" fetchpriority="high"></h1><p>Fifty-four figures from history. One champion.</p><div class="hb"><button class="play-b" data-adv>Play the adventure</button><a class="play-b alt" href="paper/">Paper fight</a><button class="play-b alt" data-to="fighters">Choose your fighter</button><button class="play-b alt" data-room>Statue room</button><button class="play-b alt" data-to="how">How to play</button><button class="play-b alt" id="inst" hidden>Install</button></div></div></header>
-<style>
-.pair{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.pair button{min-height:52px;padding:8px 20px;font-size:21px}
-#site .band{padding-top:clamp(26px,3.6vw,48px);padding-bottom:clamp(26px,3.6vw,48px)}
-#starf{background:var(--red)}#starf .in{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px clamp(22px,3.4vw,44px);align-items:center}#starf p{font-size:21px;line-height:1.4}
-#gv{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border:4px solid var(--ink);border-radius:14px}
-#starf figure{margin:16px 0 0;display:flex;gap:14px;align-items:center}#starf .mv{flex:none;width:104px;position:relative;aspect-ratio:1/1.04;border:3px solid var(--ink);border-radius:12px;overflow:hidden}.mv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#starf figcaption{font-weight:700;font-size:20px;line-height:1.25}
-#paperf{background:#160c20}#paperf .in{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px clamp(22px,3.4vw,44px);align-items:center}#paperf img,#paperf video{display:block;width:100%;height:auto;border-radius:10px;background:#0b0510}#paperf .pg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}#paperf h2{color:var(--sun)}#paperf p{font-size:21px;margin-bottom:10px}#site a.play-b{color:var(--ink);text-decoration:none;font-weight:700}#paperf .play-b{margin-top:8px}
-#advs{background:#241a26}#advs h2{color:var(--sun)}#advs p{font-size:21px;line-height:1.4}#advs .play-b{margin-top:16px}
-#arenas{background:var(--ink)}#arenas h2,#advs h2{margin-bottom:12px}
-.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:12px;margin-top:18px}
-.rail figure{flex:none;width:min(66%,350px);margin:0;scroll-snap-align:start}.rail img{display:block;width:100%;height:auto;border-radius:10px}.rail figcaption{font-weight:700;font-size:19px;line-height:1.2;margin-top:7px}
-.nav{display:flex;gap:8px;margin-top:8px}.nav button{min-width:110px}
-#end{background:var(--red)}#end p+p{margin-top:8px}#end p{font-size:18px;max-width:none}
-@media(max-width:760px){#starf .in,#paperf .in{grid-template-columns:1fr}#paperf .pg3{grid-template-columns:repeat(3,72vw);overflow-x:auto;scrollbar-width:none}#hero .hb .alt{flex:1 1 40%;padding:8px 10px;min-height:54px}#hero .hb .play-b:first-child{flex:1 1 100%}.nav{display:none}}
-</style>
-<section class="band" id="paperf"><div class="in"><video controls playsinline preload="none" poster="img/paper-film.jpg" width="1280" height="720" src="paper/opening.mp4" aria-label="The opening of the paper fight, 1 minute 48 seconds, with captions"></video><div><h2>The paper fight</h2><p>The same greats, cut from torn paper. A villain called the Narrator controls them with ink and edits what they say.</p><p>Free them one at a time, walk them home with Harriet Tubman, then face him.</p><a class="play-b" href="paper/">Play the paper fight</a></div></div><div class="in pg3"><img src="img/paper-vs.jpg" width="960" height="540" loading="lazy" alt="Joan of Arc and Julius Caesar face to face before a fight. The Narrator has crossed out part of Caesar’s line"><img src="img/paper-fight.jpg" width="960" height="540" loading="lazy" alt="Joan of Arc’s fire hits Julius Caesar while a line is being written above them in ink"><img src="img/paper-road.jpg" width="960" height="540" loading="lazy" alt="Harriet Tubman leads five freed fighters down a night road with her lantern as a hand of ink reaches up"></div></section>
-<section class="band" id="starf"><div class="in"><video id="gv" muted loop playsinline controls preload="none" poster="img/fight.jpg" width="960" height="540" aria-label="Recorded gameplay. Twenty stages, fighters making their entrances, fights, Supers such as a Roman legion and a steam train, outfits, and the adventure: the world map, Caesar and Cleopatra arguing, a camel ride, a runaway train, a chariot race, a sea battle, hiding as a statue from the night watch, smashing crates, upgrading a sword at the smith, bosses in their own places, turning Nero to stone and facing the Curator."></video><div><h2>Win, or turn to stone</h2><p>Every fighter has their own style, Special and Super. Their lines come from real speeches, letters and stories, and the game tells you which.</p><div class="pair"><button id="wi">Watch the opening</button></div><figure><div class="mv" id="ffm"></div><figcaption id="ffn"></figcaption></figure></div></div></section>
-<section class="band" id="advs"><h2>The adventure</h2><p>The Curator throws you into the past, all the way back to 1274 BC. Walk home through seven eras, win over the greats you beat, and face the ruler at the end of each one.</p><div class="rail" tabindex="0" aria-label="Adventure pictures"><figure><img src="img/adv2.jpg" alt="A parchment map of the world with pins for fights, rides and markets, joined by dotted roads" loading="lazy" width="1200" height="675"><figcaption>Pick your road on the map</figcaption></figure><figure><img src="img/adv3.jpg" alt="Harriet Tubman rides a camel past a mud-brick market, with gold coins ahead" loading="lazy" width="1200" height="675"><figcaption>Ride out of the desert</figcaption></figure><figure><img src="img/adv4.jpg" alt="Frederick Douglass runs ahead of a steam train" loading="lazy" width="1200" height="675"><figcaption>Outrun the train</figcaption></figure><figure><img src="img/adv5.jpg" alt="Three chariots race round an arena full of people" loading="lazy" width="1200" height="675"><figcaption>Race seven laps at the great circus</figcaption></figure><figure><img src="img/adv6.jpg" alt="Harriet Tubman on the deck of a ship, with the Armada on the water behind the rail" loading="lazy" width="1200" height="675"><figcaption>Sink the Armada</figcaption></figure><figure><img src="img/adv7.jpg" alt="Harriet Tubman stands on a pedestal as a statue while a guard shines his lamp at her" loading="lazy" width="1200" height="675"><figcaption>Stand very still</figcaption></figure></div><div class="nav"><button data-by="-1">Previous</button><button data-by="1">Next</button></div></section>
-<section class="band" id="arenas"><h2>Twenty stages</h2><div class="rail" id="strip" tabindex="0" aria-label="Stage pictures"></div><div class="nav"><button data-by="-1">Previous</button><button data-by="1">Next</button></div></section>
-<footer class="band" id="end"><p>The game needs a browser with 3D graphics (WebGL 2). Each fighter downloads the first time they appear, about 1 to 2 MB.</p>
-<p>Lines marked “attributed” have no confirmed original source. The human models started from <a href="https://github.com/makehumancommunity/makehuman">MakeHuman</a>, which is public domain (CC0). The 3D engine runs on <a href="https://threejs.org">three.js</a>.</p></footer>
-</div>
-<style>
-#hpage{min-height:100vh;min-height:100dvh;background:var(--sun);color:var(--ink)}
-#hpage header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:12px max(14px,calc(50% - 600px));background:var(--ink)}#hpage header h2{margin:0;font-size:clamp(23px,4vw,38px);color:var(--sun);flex:1}
-#hpage nav{display:flex;flex-wrap:wrap;gap:8px;padding:16px max(18px,calc(50% - 600px)) 0}#hpage nav button{font-size:20px}
-#how .cols{display:block}#how .cols>div[hidden]{display:none}#how h3{margin:0 0 12px;font-size:28px;line-height:1.1}
-#how dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;font-size:20px;max-width:900px}
-#how dt{font-weight:700;white-space:nowrap}#how dd{margin:0}
-</style>
-<div id="hpage" hidden><header><button data-to="home">Home</button><h2>How to play</h2></header><nav id="hn" aria-label="Topics"></nav><section class="band" id="how"><div class="cols">
-<div><h3>Moves</h3><dl><dt>Combo</dt><dd>Punch, then Kick, then Special</dd><dt>Uppercut</dt><dd>Hold down and press Punch</dd><dt>Sweep</dt><dd>Hold down and press Kick. It beats a standing block.</dd><dt>Super</dt><dd>Ready when the lower bar turns pink</dd><dt>Throw</dt><dd>Stand close and press Throw. It beats a block.</dd><dt>Dodge</dt><dd>Hold Block, then tap left or right to slide past anything</dd><dt>Counter</dt><dd>Raise your block just before a hit lands. It stops the attack and stuns your rival.</dd><dt>Air combo</dt><dd>Kick, then hold down and press Punch, then jump and press Kick</dd><dt>Styles</dt><dd>Each fighter has one of twelve fighting styles, with its own stance, attacks, speed and reach.</dd><dt>Outfits</dt><dd>Everyone has second colors. Win 3 fights with a fighter to open their gold and black outfit.</dd><dt>Finisher</dt><dd>When “Make history!” appears, land your Special to turn your rival into a statue. It goes on show in your statue room. Do it 3 times for bronze and 5 for gold.</dd></dl></div>
-<div><h3>Adventure</h3><dl><dt>Map</dt><dd>Pick any stop your road reaches. Beat the ruler to open the next era.</dd><dt>Greats</dt><dd>Beat them to play as them.</dd><dt>Coins</dt><dd>Break crates and beat minions, then buy weapons at a market. Tap Weapon on the map, the pause screen or the fighter page to switch.</dd><dt>Marble</dt><dd>Three pieces of someone’s statue bring them to your side without a fight.</dd><dt>Rides</dt><dd>Tap Jump, or press Space, at the red and white fences. On an escape, punch or kick crates out of your way.</dd><dt>Chariots</dt><dd>Left and right change lanes. Faster, or Space, uses energy, and coins fill it back up.</dd><dt>Sea battles</dt><dd>Move to aim, tap Fire or press Space, and stay off the red rings.</dd><dt>Night watch</dt><dd>Hold Freeze, or Space, next to a pedestal when a guard comes by.</dd><dt>Smith</dt><dd>On the weapon page, coins and marble chips improve the weapon in your hand three times.</dd><dt>Rivals</dt><dd>Fight as someone against a person they knew to hear their story.</dd><dt>Ally</dt><dd>Press Ally to call in someone you won over. They need time before they can come again.</dd><dt>Upgrades</dt><dd>Pick one after every fight you win. Finish with no falls and half your health for three stars.</dd><dt>Saves</dt><dd>Your place is kept in this browser after every stop.</dd></dl></div>
-<div><h3>Unlocks and endings</h3><dl><dt>Start</dt><dd>12 fighters are open, spread across the worlds.</dd><dt>Statues</dt><dd>Turn a rival to stone and the next fighter from that world opens.</dd><dt>Fights</dt><dd>Every locked fighter also has an event of their own, such as winning in the Roman arena.</dd><dt>Ladder</dt><dd>Beat seven rivals to see your fighter’s ending and the true story behind it.</dd><dt>World title</dt><dd>Beat up to three fighters from one world. The last is its champion, who takes less damage. Win the trophy and open that world’s next fighter.</dd><dt>Daily challenge</dt><dd>One rival and one special rule a day, the same for everyone. Win 3 days in a row to open a fighter.</dd><dt>Practice</dt><dd>Learn every move one at a time, at your own speed.</dd></dl></div>
-<div><h3>Phone or tablet</h3><dl><dt>Left pad</dt><dd>Move, jump and crouch</dd><dt>Right buttons</dt><dd>Punch, Kick, Throw, Block, Special, Super</dd></dl></div>
-<div><h3>Keyboard</h3><dl><dt>WASD or arrows</dt><dd>Move, jump and crouch</dd><dt>F, G, H</dt><dd>Punch, Kick, Block</dd><dt>R, T, Y</dt><dd>Special, Super, Throw</dd></dl><p style="margin-top:12px;font-size:18px">In a two-player match, the second player uses the arrows with K, L, J, O, P and I on the same keyboard.</p></div>
-</div></section></div>
-<style>
-#fpage{min-height:100vh;min-height:100dvh;background:var(--red);padding-bottom:190px}
-#fpage header{display:flex;align-items:center;gap:14px;padding:12px max(14px,calc(50% - 600px));background:var(--ink)}#fpage header h2{margin:0;font-size:clamp(23px,4vw,38px);color:var(--sun);flex:1}
-#wj{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px max(14px,calc(50% - 600px));background:var(--red);border-bottom:3px solid var(--ink)}#wj a{flex:none;background:var(--deep);border:2px solid var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;text-decoration:none;min-height:44px}#wj small{font-size:16px;color:#ffe3b0}
-#cards{padding:0 max(14px,calc(50% - 600px))}#cards h2{scroll-margin-top:78px;margin:22px 0 10px;font-size:clamp(22px,3vw,30px)}#cards h2 small{font:500 19px 'Barlow Condensed','Arial Narrow',sans-serif;color:#ffe3b0;margin-left:6px;white-space:nowrap}
-.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(104px,28vw,176px),1fr));gap:10px}
-.tile{position:relative;padding:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink);display:flex;flex-direction:column;min-height:0;line-height:1.05}
-.tile .mv{position:relative;aspect-ratio:1/1.04;width:100%}.tile b{padding:7px 4px 8px;font-size:clamp(16px,4.4vw,20px);width:100%;flex:1;display:grid;place-items:center}
-.tile[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun);outline:4px solid var(--sun)}
-.tile.lock .mv img{filter:grayscale(1) brightness(.42)}.tile.lock svg{position:absolute;left:50%;top:38%;width:34%;transform:translate(-50%,-50%);fill:var(--w)}.tile svg{display:none}.tile.lock svg{display:block}
-#who{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--ink);border-top:4px solid var(--sun);padding:12px max(14px,calc(50% - 600px)) calc(12px + env(safe-area-inset-bottom));display:flex;gap:16px;align-items:center}
-#who>div{flex:1}#who h3{margin:0;font-size:26px;line-height:1.05;color:var(--sun)}#who p{font-size:18px;line-height:1.25;max-width:none}#who .play-b{flex:none;min-height:58px;padding:8px 26px;font-size:25px;box-shadow:none}
-@media(max-width:560px){#who p+p{display:none}#who .play-b{padding:8px 18px}}
-</style>
-<div id="fpage" hidden><header><button data-to="home">Home</button><h2>Choose your fighter</h2></header><nav id="wj" aria-label="Worlds"></nav><div id="cards"></div><div id="who" aria-live="polite"><div><h3 id="wn"></h3><p id="ww"></p><p id="wm"></p></div><button class="play-b" id="wp">Play</button></div></div>
-</div>
-<style>
-@font-face{font-family:Spectral;font-weight:600;font-display:swap;src:url(img/caption.woff2) format("woff2")}
-#intro{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:center}#intro[hidden]{display:none}
-#film{display:block;flex:none;width:100%;height:75vw;object-fit:cover;background:#000}
-#fline{min-height:150px;padding:20px 18px 0;text-align:center;font-family:Spectral,Georgia,serif;font-weight:600;color:#ffe9b8;text-wrap:balance}
-#fline p{margin:0;font-size:clamp(26px,3.7vw,46px);line-height:1.22}#fline small{display:block;margin-top:8px;font-size:clamp(18px,1.9vw,24px);color:var(--w)}
-@media(orientation:landscape){#film{position:absolute;inset:0;height:100%}#fline{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:56px max(24px,8vw) max(16px,3.4vh);background:linear-gradient(#0000,#000b 55%);text-shadow:0 2px 3px #000,0 0 10px #000}#fline:empty{display:none}}
-#skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2}
-</style><div id="intro" hidden role="dialog" aria-label="Introduction"><video id="film" playsinline preload="none"></video><div id="fline" aria-live="polite"></div><button id="skip">Skip</button></div>
-<div id="app" hidden>
-
-<style>
-#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--ink);border-bottom:4px solid var(--ink)}
-#cv,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(min-aspect-ratio:1/1){#app:not(.sel):not(.gal) #snd{display:none}}#title{margin:0;position:absolute;left:0;right:0;top:14px;text-align:center;padding:0 16px;font-size:clamp(32px,7vw,52px);color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
-#hud{position:absolute;inset:0 0 auto;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px;pointer-events:none}
-.side b{display:flex;justify-content:space-between;font-size:19px;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink);white-space:nowrap}
-.bar{height:20px;background:var(--ink);border:3px solid var(--ink);border-radius:4px;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0;transform-origin:left;background:var(--w);transition:transform .5s .25s}
-.bar i+i{background:var(--sun);transition:none}
-.en{height:11px;margin-top:3px;width:70%}.en i{background:var(--sky);transition:none}.en.full i{background:#ff7ad0}
-.side.r .bar i{transform-origin:right}.side.r .en{margin-left:auto}.side.r b{flex-direction:row-reverse}
-.pips{color:var(--sun);letter-spacing:2px}
-#clock{font-size:26px;text-align:center;background:var(--ink);border-radius:8px;height:44px;line-height:44px}
-#msg{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(34px,9vw,72px);color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;pointer-events:none;padding:0 12px}
-.cine #hud,.cine #tools,.cine #prac{opacity:0;pointer-events:none}.cine #msg{top:58%}.cine #sub{top:calc(58% + clamp(50px,10vw,84px))}#hud,#tools{transition:opacity .15s}#sub{position:absolute;left:0;right:0;top:calc(34% + clamp(80px,19vw,150px));text-align:center;font-size:21px;font-weight:700;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none;padding:0 16px}
-.combo{position:absolute;top:96px;font-size:23px;color:var(--w);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none}
-#c0{left:14px}#c1{right:14px}
-#tools{position:absolute;left:50%;transform:translateX(-50%);top:84px;display:flex;gap:6px;white-space:nowrap}.sel #tools{display:none}#home{display:none}.sel #home{display:block;position:absolute;left:10px;bottom:10px;background:var(--ink);font-size:16px}
-#tools button{background:var(--ink);color:var(--w);font-size:16px}
-#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(260px,70%);text-align:center;font-weight:700;font-size:20px;text-shadow:0 2px 6px #000;pointer-events:none}#load div{height:12px;margin-top:8px;background:#0009;border:2px solid var(--w);border-radius:7px;overflow:hidden}#load i{display:block;height:100%;width:3%;background:var(--sun);transition:width .2s}
-#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:16px 16px 18px;text-align:center;background:linear-gradient(#1c0a1200 15%,#1c0a12e8 62%)}
-#over .big{font-size:clamp(26px,6vw,46px);color:var(--sun)}
-#over #oq{font-size:25px;font-weight:700;line-height:1.15}#over #os{font-size:16px;color:#ffe9a8;margin-top:-8px}#over p:empty{display:none}#over p{margin:0;max-width:52ch;font-size:19px}
-#cc{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 19px/1.25 Spectral,Georgia,serif;color:#fff6e6;text-shadow:0 1px 0 #000,0 0 6px #000,0 0 3px #000;pointer-events:none;padding:0 14px}
-#toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 16px 6px 6px;font-size:16px;line-height:1.1;z-index:3;animation:drop .35s;white-space:nowrap;pointer-events:none}
-#toast img{width:52px;height:54px;border-radius:6px;display:block}#toast b{display:block;font-size:22px}@keyframes drop{from{transform:translate(-50%,40px);opacity:0}}
-#prac{position:absolute;left:12px;top:138px;width:min(300px,56%);background:#1c0a12d9;border-radius:10px;padding:10px 12px;font-size:17px;line-height:1.25}#prac>div:first-child{display:flex;justify-content:space-between;gap:10px;color:var(--sun);font-size:20px}#pc{font-size:15px;color:var(--w);white-space:nowrap}#prac p{margin:4px 0 8px}#prac .row{justify-content:flex-start}#prac button,#prac select{font-size:15px;padding:4px 8px;background:var(--deep)}
-#ou{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:var(--sun);color:var(--ink);font-weight:700;border-radius:10px;padding:6px 14px 6px 6px}#ou img{width:44px;height:46px;border-radius:6px}
-#fin{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;padding:40px max(18px,calc(50% - 380px)) 16px;display:grid;gap:10px;background:linear-gradient(#1c0a1200,#1c0a12e8 26%);font-size:20px;line-height:1.35}@media(min-aspect-ratio:1/1){#fin{left:44%;max-height:100%;padding:18px 24px 18px;background:linear-gradient(90deg,#1c0a1200,#1c0a12e8 14%)}#fin>*{padding-left:7%}}#fin h2{font-size:clamp(24px,5vw,38px);color:var(--sun)}#fin p{margin:0;max-width:60ch}#fb{font-size:18px;color:#ffe9c4}
-#maps{position:fixed;inset:0;z-index:9;background:#1c0a12c8;display:grid;place-items:center;padding:14px}#maps>div{width:min(900px,100%);max-height:100%;background:var(--red);border:4px solid var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}#maps h2{font-size:clamp(24px,5vw,30px);color:var(--sun)}#mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;overflow:auto;padding:4px;min-height:0}#mg button{padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:17px;background:var(--deep);min-height:112px}#mg img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;flex:1;min-height:0}#mg span{padding:5px 6px 6px}#mg small{display:block;font-weight:500;font-size:15px}#mg [aria-pressed=true]{outline:3px solid var(--sun);background:var(--ink);color:var(--sun)}#mx{flex:none}
-#set{position:fixed;inset:0;z-index:9;background:#1c0a12c8;display:grid;place-items:center;padding:16px;overflow:auto}#set>div{width:min(420px,100%);background:var(--red);border:4px solid var(--ink);border-radius:14px;padding:18px;display:grid;gap:12px}#set h2{font-size:28px;color:var(--sun)}#set label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:19px}#set select,#o4{width:56%}#o4:disabled{opacity:.6;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-</style>
-<main id="stage">
-<canvas id="cv" aria-label="Fighting game stage"></canvas><canvas id="ov"></canvas>
-<h2 id="title" class="big"><img src="img/title-wide.webp" width="1300" height="111" alt="Battle of the Greats"></h2><button id="home">Home</button>
-<div id="hud" hidden>
-<div class="side"><div class="bar"><i id="g0"></i><i id="h0"></i></div><b><span id="n0"></span><span class="pips" id="w0"></span></b><div class="bar en" id="E0"><i id="e0"></i></div></div>
-<div id="clock" class="big">60</div>
-<div class="side r"><div class="bar"><i id="g1"></i><i id="h1"></i></div><b><span id="n1"></span><span class="pips" id="w1"></span></b><div class="bar en" id="E1"><i id="e1"></i></div></div>
-</div>
-<div id="cc" aria-hidden="true"></div>
-<div id="toast" role="status" hidden></div>
-<div id="prac" hidden><div><b id="pn"></b><span id="pc"></span></div><p id="ph"></p><div class="row"><button id="pk">Skip</button><select id="pd" aria-label="Practice partner"><option value="stand">Partner stands</option><option value="block">Partner blocks</option><option value="fight">Partner fights back</option></select></div></div>
-<div class="combo big" id="c0"></div><div class="combo big" id="c1"></div>
-<div id="msg" class="big" role="status"></div><div id="sub"></div>
-<div id="tools"><button id="snd" aria-pressed="false">Sound off</button><button id="pause" hidden>Pause</button></div>
-<div id="load"><span id="lt">Bringing in the fighters</span><div><i id="lb"></i></div></div>
-<div id="over" hidden><div class="big" id="ot"></div><p id="oq"></p><p id="os"></p><p id="of"></p><div id="ou" hidden></div><div class="row"><button class="go" id="next">Next</button><button id="see" hidden>See the statue</button><button id="parm" hidden>Weapon</button><button id="pset" hidden>Settings</button><button id="back">Change fighter</button></div></div>
-<section id="fin" hidden aria-label="Ending"><h2 id="ft" class="big"></h2><p id="fa"></p><p id="fb"></p><div class="row"><button class="go" id="fr">Done</button></div></section>
+@font-face{font-family:Ink;src:url(play/botgink.woff2);font-display:swap}
+@font-face{font-family:Title;src:url(play/botgtitle.woff2);font-display:swap}
+@font-face{font-family:Cap;src:url(play/botgcaption.woff2);font-display:swap}
+:root{color-scheme:dark;--night:#0f0815;--paper:#c4a878;--dark:#2a1216;--fire:#e9892c;--cream:#f5e9cf;--tear:polygon(0 8%,9% 0,24% 6%,41% 1%,60% 7%,79% 0,100% 6%,98% 42%,100% 93%,83% 100%,66% 94%,45% 100%,22% 95%,2% 100%,1% 55%)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--night) url(play/page.jpg?v=5) center top/max(900px,100%);color:var(--cream);font:19px/1.5 Cap,Georgia,serif}
+h2{font:clamp(28px,4vw,44px)/1.1 Title,Georgia,serif;margin:0 0 14px;color:#ffcf72;text-wrap:balance}p{margin:0 0 12px;max-width:36em;text-wrap:pretty}
+.in{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,40px)}section{padding:clamp(26px,3.4vw,44px) 0}
+#hero{position:relative;height:min(92svh,780px);min-height:520px;overflow:hidden;background:#0e0f2a}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%}
+#hero .top{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,4vh,44px) 16px;text-align:center;pointer-events:none}#hero .top>*{pointer-events:auto}
+#hero img{width:min(620px,88vw);height:auto}#hero p{font-size:clamp(18px,2.2vw,23px);text-shadow:0 2px 8px #000,0 0 18px #000;margin:10px 0 16px;text-wrap:balance}
+.go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.torn{display:inline-grid;place-items:center;min-height:56px;min-width:150px;padding:10px 26px;background:var(--paper);color:var(--dark);clip-path:var(--tear);font:22px/1.1 Title,Georgia,serif;text-decoration:none;border:0;cursor:pointer}
+.torn.hot{background:linear-gradient(170deg,#ffe6a8,#ffb040 50%,#e9892c)}.torn:hover,.torn:focus-visible{background:#ecd6a8}.torn:focus-visible{outline:3px solid #fff}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px clamp(22px,4vw,48px);align-items:center}
+video,.pics img{display:block;width:100%;height:auto;background:#0b0510;clip-path:polygon(0 1%,18% 0,44% 1%,70% 0,100% 1%,99.6% 48%,100% 99%,76% 100%,49% 99%,22% 100%,0 99%,.4% 52%)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pics figure{margin:0}.pics figcaption{padding:8px 2px 0;font-size:18px}
+#who{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+#who img{display:block;width:100%;height:auto;clip-path:polygon(2% 3%,30% 0,64% 3%,98% 0,100% 40%,97% 72%,100% 98%,60% 100%,34% 97%,0 100%,3% 60%,0 30%)}#who b{display:block;font:17px/1.15 Title,Georgia,serif;margin-top:8px}#who span{font-size:16px;line-height:1.3;display:block;opacity:.86}
+#how ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px;margin:0;padding:0;list-style:none}#how li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}#how li img{width:64px;height:64px}#how b{font:20px/1.2 Title,Georgia,serif;color:#ffcf72;display:block}
+#how .keys{margin-top:22px;opacity:.9}
+footer{padding:26px 0 40px;font-size:16px;opacity:.8}footer a{color:inherit}
+@media(max-width:820px){.two{grid-template-columns:1fr}.pics{grid-template-columns:repeat(3,76vw);overflow-x:auto;scrollbar-width:none;margin-right:-16px}#who{grid-template-columns:repeat(8,112px);overflow-x:auto;scrollbar-width:none;margin-right:-16px}#how ul{grid-template-columns:1fr}#hero{height:80svh}#hero .torn{min-width:0;font-size:18px;padding:10px 18px;min-height:52px}#hero .go{flex-wrap:nowrap;gap:8px}}
+</style></head><body>
+<header id="hero"><canvas id="walk" aria-hidden="true"></canvas>
+ <div class="top"><h1 style="margin:0;line-height:0"><img src="img/title.webp" width="959" height="222" alt="Battle of the Greats"></h1><p>The Narrator controls history with ink. Harriet Tubman is walking everyone home.</p><div class="go"><a class="torn hot" href="play/">Play</a><a class="torn" href="#film">Watch the opening</a></div></div></header>
+<main>
+<section id="film"><div class="in two"><video id="v" controls playsinline preload="none" poster="img/film.jpg" width="1280" height="720" src="play/opening.mp4" aria-label="The opening film, 1 minute 48 seconds, with captions"></video><div><h2>He was only asked to write it down</h2><p>Every age left a light burning. The Narrator put them out, one drop of ink at a time, and wrote himself into every story.</p><p>Now he makes the greats fight each other to pass the time. One small light is still moving through the woods.</p></div></div></section>
+<section><div class="in pics"><figure><img src="img/vs.jpg" width="960" height="540" loading="lazy" alt="Joan of Arc and Julius Caesar face to face. Part of Caesar’s line is crossed out and rewritten in ink"><figcaption>He edits what they say</figcaption></figure><figure><img src="img/fight.jpg" width="960" height="540" loading="lazy" alt="Joan of Arc’s fire hits Julius Caesar while a line is being written above them"><figcaption>He writes during the fight. Three hits cross it out</figcaption></figure><figure><img src="img/road.jpg" width="960" height="540" loading="lazy" alt="Harriet Tubman leads five freed fighters down a night road as a hand of ink reaches up"><figcaption>You walk them home between fights</figcaption></figure></div></section>
+<section><div class="in"><h2>Who’s in it</h2><ul id="who" tabindex="0" aria-label="Fighters">
+<li><img src="play/card_caesar.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Julius Caesar</b><span>A marching legion</span></li><li><img src="play/card_cleo.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Cleopatra</b><span>The Nile, with crocodiles</span></li><li><img src="play/card_joan.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Joan of Arc</b><span>A wall of fire</span></li><li><img src="play/card_tomoe.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Tomoe Gozen</b><span>A sky of arrows</span></li><li><img src="play/card_musa.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Mansa Musa</b><span>A river of gold</span></li><li><img src="play/card_leo.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Leonardo da Vinci</b><span>His armored car</span></li><li><img src="play/card_harr.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>Harriet Tubman</b><span>Unlocks after the story</span></li><li><img src="play/card_curac.jpg?v=5" width="300" height="373" loading="lazy" alt=""><b>The Narrator</b><span>The last fight</span></li></ul></div></section>
+<section id="how"><div class="in"><h2>How to play</h2><ul>
+<li><img src="play/ic_punch.webp?v=5" alt=""><div><b>Hit in a row</b>Punch, Kick and Slash link together. Down with Kick trips.</div></li>
+<li><img src="play/ic_power.webp?v=5" alt=""><div><b>Fill your light</b>Hits fill the light bar. A quarter fires a small power, and a full bar fires the big one.</div></li>
+<li><img src="play/ic_slash.webp?v=5" alt=""><div><b>Cross him out</b>Three hits before the Narrator finishes his line, or it comes true.</div></li>
+<li><img src="play/ic_block.webp?v=5" alt=""><div><b>Guard and dash</b>Block stops most of a hit. A double tap to either side dashes.</div></li></ul>
+<p class="keys">On a phone, the stick and buttons are on screen. On a computer: arrows or WASD to move, J punch, K kick, L slash, U power, Shift to block. A gamepad works too.</p><div class="go" style="justify-content:flex-start"><a class="torn hot" href="play/">Play</a></div></div></section>
 </main>
-
-<style>
-#pick{flex:none;padding:10px max(12px,calc(50% - 560px)) 12px;display:grid;gap:8px}
-#wd{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;justify-content:safe center}#wd button{flex:none;font-size:18px;padding:4px 12px;background:var(--deep)}#wd button[aria-pressed=true]{background:var(--sun);color:var(--ink)}.cup{width:19px;height:19px;fill:var(--sun);vertical-align:-3px;margin-right:4px}#wd [aria-pressed=true] .cup{fill:var(--deep)}#wd small{font-size:15px;font-weight:500;margin-left:3px}
-#roster{display:flex;gap:6px;overflow-x:auto;padding:4px;scrollbar-width:none;justify-content:safe center}#roster button{flex:0 0 108px;height:auto;min-height:136px!important;justify-content:flex-start;background:var(--ink)}#roster span{flex:1;display:grid;place-items:center;padding:4px 2px 5px;font-size:15px;line-height:1}#roster svg{display:none}#roster .lock img{filter:grayscale(1) brightness(.3)}#roster .lock svg{display:block;position:absolute;left:50%;top:36%;width:42%;transform:translate(-50%,-50%);fill:var(--w)}#lk{margin:0;text-align:center;font-size:17px;background:var(--ink);border-radius:8px;padding:6px 10px}button:disabled{opacity:.55;cursor:default}
-#roster button{padding:0;min-height:44px;border-radius:6px;overflow:hidden;font-size:16px;position:relative;line-height:1.05;display:flex;flex-direction:column;align-items:center}
-#roster img{display:block;width:100%;height:102px;object-fit:cover;object-position:50% 60%}
-#roster .p1{outline:4px solid var(--sun)}#roster .p2{box-shadow:inset 0 0 0 4px var(--sky)}
-#info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#info button{text-align:left;font-weight:500;font-size:16px;line-height:1.2}
-#info strong{display:block;font-size:19px}
-#info button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--sun)}
-#info #s1[aria-pressed=true]{border-color:var(--sky)}
-@media(max-width:640px){#roster{padding:4px 2px}#roster button{flex-basis:86px;min-height:108px!important}#roster img{height:72px}#prac{top:128px;font-size:16px}#mode{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}#lk{font-size:16px;line-height:1.2}#info button{font-size:15px;padding:5px 9px}#info strong{font-size:17px}#mode>*{grid-column:span 3;font-size:16px;padding:4px 5px}#mode [data-m]{grid-column:span 4}#mode #lvl{grid-column:span 4}}
-#pad{flex:none;padding:12px 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;touch-action:none}
-#dir{width:148px;height:148px;flex:none;border-radius:50%;background:var(--deep);border:4px solid var(--ink);position:relative;touch-action:none}
-#dir svg{position:absolute;inset:0;width:100%;height:100%}
-#nub{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--w);border:4px solid var(--ink)}
-#acts{display:grid;grid-template-columns:repeat(3,minmax(0,66px));gap:8px;touch-action:none}
-#acts button{height:66px;padding:0;border-radius:50%;border-width:4px;font-size:16px;touch-action:none;background:var(--w);color:var(--ink)}
-#acts button.on{transform:translateY(3px);filter:brightness(.8)}
-#acts [data-b=s]{background:var(--sky)}#acts [data-b=x]{background:var(--deep);color:#e9b5bd}#acts [data-b=x].rdy{background:#ff7ad0;color:var(--ink)}#acts [data-b=b]{background:var(--sun)}#acts [data-b=t]{background:#f0a08c}
-#ally{position:absolute;right:14px;top:-112px;width:66px;height:66px;padding:0;border-radius:50%;border:4px solid var(--ink);font-size:16px;color:#fff;background:linear-gradient(0deg,#2f8a56 var(--w,100%),#1d4a33 var(--w,100%));touch-action:none}#ally.low{opacity:.75}#pad{position:relative}
-#ban{position:absolute;z-index:5;left:12px;right:12px;top:138px;margin:0 auto;width:fit-content;max-width:470px;padding:9px 16px 10px;border:2px solid var(--sun);border-radius:12px;background:#1c0a12dd;font:600 19px/1.3 Spectral,Georgia,serif;text-align:center;pointer-events:none;text-wrap:pretty}#ban b{display:block;color:var(--sun)}
-#keys{flex:none;padding:10px 16px;text-align:center;font-size:18px}
-#keys b{color:var(--sun)}
-@media(pointer:coarse){#keys{display:none}}@media(pointer:fine){#pad{display:none}}
-@media(max-height:520px) and (orientation:landscape){
-#app.sel{flex-direction:row}#app.sel #pick{width:52%;overflow:auto;padding:10px;align-content:start}
-#pad{position:absolute;left:0;right:0;bottom:0;pointer-events:none;opacity:.82}#pad>*{pointer-events:auto}#pad{transition:opacity .15s}.cine #pad{opacity:0}.cine #msg{font-size:40px;top:52%}#tools{top:62px}.walk #msg{font-size:34px}#ally{top:-14px;right:236px}#ban{left:auto;right:12px;top:10px;max-width:calc(50% - 62px);font-size:16px;padding:6px 12px 7px}}
-@media(max-width:640px){#mode #lvl,#mode #stg,#mode #fit,#mode #arm,#mode #riv{grid-column:span 4}#mode #sett{grid-column:span 3}#mode #room{grid-column:span 4}#mode #go{grid-column:span 5;font-size:23px}}
-/* a laptop screen is wide and low: menu on the right, so both fighters show from head to toe */
-@media(min-width:900px) and (min-height:521px) and (max-height:900px) and (orientation:landscape){#app.sel{flex-direction:row}#app.sel #pick{flex:none;width:min(50%,660px);height:100%;overflow-y:auto;justify-content:safe center;padding:14px 16px}#app.sel #pick{padding-bottom:84px}#app.sel #go{position:fixed;right:16px;bottom:14px;width:calc(min(50%,660px) - 32px);z-index:2;font-size:26px;min-height:58px}}
-/* the rows of worlds and faces keep their full height and the menu scrolls instead */
-#app.sel #pick{display:flex;flex-direction:column}#app.sel #pick>*{flex:none}
-#set{align-items:start;place-items:start center}#set>div{margin:auto 0}#sx{position:sticky;bottom:0}
-</style>
-<section id="pick" aria-label="Choose your fight">
-<div id="wd" role="group" aria-label="Worlds"></div><div id="roster"></div>
-<p id="lk" role="status" hidden></p>
-<div id="info"><button id="s0"></button><button id="s1"></button></div>
-<div class="row" id="mode"><button data-m="adv">Adventure</button><button data-m="arcade">Arcade ladder</button><button data-m="title">World title</button><button data-m="daily">Daily challenge</button><button data-m="single">Single fight</button><button data-m="two">Two players</button><button data-m="practice">Practice</button><select id="lvl" aria-label="Difficulty"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select><button id="stg">Stage</button><button id="fit">Outfit</button><button id="arm">Weapon</button><button id="riv">Rivals</button><button id="sett">Settings</button><button id="room">Statue room</button><button class="go" id="go">Fight</button></div>
-</section>
-<style>
-#gal{flex:none;padding:12px max(14px,calc(50% - 560px)) 14px;display:grid;gap:8px}
-#gal h2{margin:0;font-size:27px;color:var(--sun)}#gal p{margin:0;font-size:17px;line-height:1.3;max-width:80ch}#gal p:empty{display:none}#gq{font-weight:700}
-#gs{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 8px}#gs button{flex:none;width:50px;padding:0;border-radius:6px;overflow:hidden;background:var(--ink)}#gs img{display:block;width:100%;height:auto;filter:grayscale(1)}
-#gs span{flex:none;align-self:center;text-align:right;font-weight:700;font-size:16px;line-height:1.1;margin-left:10px}#gs small{display:block;font-weight:500;font-size:15px;color:#ffe3b0}#gs .no img{filter:grayscale(1) brightness(.28)}#gs .t2 img{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.75)}#gs .t3 img{filter:grayscale(1) sepia(1) saturate(3.4) brightness(1.05)}#gs [aria-pressed=true]{outline:3px solid var(--sun)}
-.gal #stage{touch-action:none;cursor:grab}.gal #tools{display:none}.gal #cc{bottom:auto;top:12px}
-@media(max-height:520px) and (orientation:landscape){#app.gal{flex-direction:row}#app.gal #gal{width:46%;overflow:auto;align-content:start}}
-</style>
-<section id="gal" hidden aria-label="Statue room">
-<div><h2 id="gn" class="big"></h2><p id="gw"></p></div><p id="gt"></p><p id="gq"></p><p id="gf"></p>
-<div class="row"><button id="gp">Previous</button><button id="gx">Next</button><button class="go" id="gb"></button><button id="ge" hidden>Watch ending</button><button id="gz">Leave</button></div>
-<div id="gs"></div>
-</section>
-<section id="pad" hidden aria-label="Touch controls">
-<div id="dir"><svg viewBox="0 0 148 148" fill="#fff6e6"><path d="M74 8l12 16H62zM74 140l12-16H62zM8 74l16-12v24zM140 74l-16-12v24z"/></svg><div id="nub"></div></div>
-<div id="lanes"><button id="lup">Left</button><button id="ldn">Right</button></div><button id="big"></button><div id="acts"><button data-b="p">Punch</button><button data-b="k">Kick</button><button data-b="t">Throw</button><button data-b="b">Block</button><button data-b="s">Special</button><button data-b="x">Super</button></div>
-<button id="ally" hidden>Ally</button>
-</section>
-<div id="keys" hidden></div>
-<div id="ban" hidden role="status"></div>
-<div id="purse" hidden aria-label="Coins"><i class="coin"></i><span id="pn">0</span></div><div id="shade" aria-hidden="true"></div><button id="jump">Jump</button>
-<div id="tale" hidden role="dialog" aria-label="Scene"><div class="th"><b id="ta"></b><button id="te">Skip</button></div><div class="tx"><b id="tb"></b><p id="tc" aria-live="polite"></p><small id="td"></small></div></div>
-<style>
-#app{position:relative}
-@media(min-width:760px) and (min-height:521px){#ban{left:auto;right:14px;top:14px;max-width:min(430px,38%)}}
-#purse{position:absolute;z-index:4;left:14px;top:92px;display:flex;align-items:center;gap:7px;font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--sun);text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none}.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff0b0 0 12%,#e7a92c 13% 58%,#a86c14 60% 72%,#e7a92c 74%);box-shadow:0 0 0 2px #6b430c}
-#shade{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none}
-#mp{position:absolute;inset:0;max-width:none!important;display:flex!important;flex-direction:column;gap:0!important;text-align:left!important}
-.mh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ink)}.mh>div{flex:1;text-align:center}.mh h2{font-size:clamp(20px,3.4vw,34px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh p{font-weight:700;font-size:17px;line-height:1.1;white-space:nowrap}.mh button:disabled{opacity:.3}
-.co{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:22px;color:var(--sun)}
-#mp .mv{flex:1;position:relative;overflow:auto hidden;min-height:120px;scrollbar-width:none}.mw{position:relative;height:100%;min-width:100%}#mp .mv canvas{position:absolute;inset:0;width:100%;height:100%}
-.pin{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:0;border-radius:50%;border:3px solid #3a2413;background:#efe0bb;color:#5a2414;box-shadow:0 4px 0 #0005}.pin::after{content:"";position:absolute;inset:-9px}.pin>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.pin svg{width:86%;height:86%;margin:7%;display:block}
-.pin.lk{background:#8d806c;color:#40332a;border-color:#54493c}.pin.lk img{filter:brightness(.32) grayscale(.6)}.pin.dn{border-color:#e7a92c}.pin.ps{border-color:#b9b2a2}.pin.bs{border-color:#a32a1b}.pin.bs.dn{border-color:#e7a92c}.pin.on{outline:5px solid #ffd76aa8;outline-offset:2px;z-index:2}
-.pin i{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#1d140c;color:var(--sun);font:700 14px/20px sans-serif;text-align:center}.pin .me{position:absolute;left:-13px;top:-13px;width:28px;height:28px;border-radius:50%;border:2px solid #fff4dc;object-fit:cover;filter:none!important}
-.cr{position:absolute;left:50%;top:-15px;width:30px;height:17px;transform:translateX(-50%);background:#e7a92c;clip-path:polygon(8% 100%,0 20%,27% 60%,50% 0,73% 60%,100% 20%,92% 100%)}.lk .cr{background:#8d806c}
-.mi{flex:none;display:flex;align-items:center;gap:14px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:var(--ink);min-height:118px}.mi>div{flex:1}.mi .k{font-size:17px!important}.mi h3{font:900 clamp(20px,3vw,28px)/1.1 Cinzel,Georgia,serif;margin:1px 0 3px!important}.mi .l{font:600 18px/1.25 Spectral,Georgia,serif}.mi .l b{color:var(--sun);white-space:nowrap}.mi .go{min-width:108px!important;min-height:62px}.mi .go:disabled{opacity:.35}
-.who{flex:none;position:relative;width:78px;height:92px;padding:0;overflow:hidden;border-color:var(--sun)}.who img{width:100%;height:100%;object-fit:cover}.wpn{background:#3b2a1c}.wpn img{height:76%;object-fit:contain;padding:4px;display:block}.who span{position:absolute;left:0;right:0;bottom:0;background:#1c0a12c0;font-size:15px;padding:3px 0}
-.gp{align-self:start}.gh{display:flex;align-items:center;gap:12px;text-align:left}.gh h2{flex:1}.gg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 2px 20px}
-.pc{width:104px;padding:0;overflow:hidden;font-size:15px}.pc img{display:block;width:100%;height:104px;object-fit:cover}.pc span{display:grid;place-items:center;min-height:34px;background:var(--ink)}.pc:disabled img{filter:brightness(.4)}.pc[aria-pressed=true],.wc[aria-pressed=true]{outline:4px solid var(--sun)}.pc[aria-pressed=true] span{background:var(--sun);color:var(--ink)}
-.wc{width:184px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 10px 10px;background:#251b13!important;color:var(--w)!important;font-weight:500;font-size:16px;line-height:1.2}.wc.own{background:#3b2a1c!important}.wc img{width:92px;height:92px;object-fit:contain}.wc b{font-size:20px;color:var(--sun)}.wc small{font-size:15px;color:var(--sky)}.wc em{font-style:normal;font-weight:700;font-size:19px;margin-top:auto;color:var(--sun)}.wc em.no{color:#d99a8a}.wc:disabled{opacity:.5}
-.st{max-width:760px!important}
-@media(max-width:640px){.mh p{font-size:15px}.mh{gap:5px;padding:6px}.mh button{padding:6px 9px;font-size:16px}.mi{gap:10px}.mi .l{font-size:16px}.mi .go{min-width:76px!important}.who{width:62px;height:80px}.wc{width:calc(50% - 6px)}.gh h2{font-size:20px!important}.gh button{font-size:16px}#purse{top:78px;font-size:21px}}
-@media(max-height:520px) and (orientation:landscape){.mh{padding:4px 8px}.mh button{min-height:40px}.mi{min-height:76px;padding:6px 10px}.who{width:52px;height:62px}.who span{font-size:13px;padding:1px 0}.mi h3{font-size:19px}.mi .l{font-size:16px}.mi .go{min-height:48px}.mh p{font-size:14px}#purse{top:64px}}
-@media(prefers-reduced-motion:no-preference){.pin.on{animation:pn 1.6s infinite}@keyframes pn{50%{outline-color:#ffd76a40}}}
-#tk{position:absolute;z-index:6;left:0;right:0;margin:0 auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(820px,calc(100% - 24px));background:#1c0a12ec;border:3px solid var(--sun);border-radius:14px;padding:14px 20px 12px;text-align:center}
-#tn{margin:0 0 4px;font:900 21px/1.1 Cinzel,Georgia,serif;color:var(--sun)}#tx{margin:0;font:600 25px/1.3 Spectral,Georgia,serif;color:var(--w);text-wrap:pretty}#th{margin:4px 0 0;font-size:18px;color:var(--sky)}#th:empty{display:none}
-#to{display:flex;gap:10px;margin-top:12px}#to:empty{display:none}#to button{flex:1;min-height:52px;font-size:19px}#tm{margin:8px 0 0;font-size:17px;color:var(--sky)}
-#ts{position:absolute;right:0;top:-54px}
-#cd,#camp{position:absolute;inset:0;z-index:7;display:grid;place-items:center;overflow:auto;padding:14px}#cd{background:#1c0a1266}#camp{background:#1c0a12f2}
-#cd>div{width:min(660px,100%);background:#1c0a12f5;border:3px solid var(--sun);border-radius:14px;padding:22px 24px;text-align:center;display:grid;gap:12px}
-#cd h2,#camp h2{font-size:clamp(27px,5vw,42px);color:var(--sun);text-wrap:balance}#cd h3{margin:0;font-size:23px;color:var(--sky)}#cd p{margin:0;font:600 21px/1.4 Spectral,Georgia,serif}#cd .go,#camp .go{min-width:150px}
-#camp>div{width:100%;max-width:1100px;text-align:center;display:grid;gap:9px}#camp p,#camp h3{margin:0}#camp .k{font-weight:700;color:var(--sky);font-size:20px}#camp .s{font:600 21px/1.3 Spectral,Georgia,serif}#camp h3{color:var(--sun);font-size:22px;margin-top:4px}#camp .n{font-size:18px}
-#cw{display:flex;gap:8px;overflow-x:auto;padding:5px;justify-content:safe center;scrollbar-width:none}#cw button{flex:none;width:98px;padding:0;overflow:hidden;line-height:1.05;font-size:15px}#cw img{display:block;width:100%;height:auto}#cw span{display:grid;place-items:center;min-height:36px;padding:2px 3px;background:var(--ink)}#cw [aria-pressed=true]{outline:4px solid var(--sun);outline-offset:0}#cw [aria-pressed=true] span{background:var(--sun);color:var(--ink)}
-#camp .pk .stars{font-size:46px;line-height:1;color:var(--sun);letter-spacing:6px}.pks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:6px auto 0}.pks button{display:block;min-height:112px;padding:12px;font-size:18px;line-height:1.3;font-weight:600}.pks b{display:block;font-size:22px;color:var(--sun);margin-bottom:4px}@media(max-width:640px){.pks{grid-template-columns:1fr}.pks button{min-height:78px}}
- #jump{display:none;position:absolute;z-index:6;left:22px;bottom:86px;width:138px;height:138px;border-radius:50%;padding:0;border:5px solid var(--w);font-size:31px;background:#1f6a80e0;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
-#tale{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#tale[hidden]{display:none}
-.th{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);padding:8px max(16px,env(safe-area-inset-left));font:900 clamp(19px,3vw,30px)/1.1 Cinzel,Georgia,serif;color:var(--sun)}.tx{background:linear-gradient(#1c0a1200,#1c0a12f0 34%);padding:54px max(18px,6vw) max(18px,env(safe-area-inset-bottom));text-align:center}
-#tb{font-size:21px;color:var(--sun)}#tc{margin:4px auto 0;max-width:34ch;font:600 clamp(23px,3.4vw,36px)/1.25 Spectral,Georgia,serif;color:#fff6e6;text-wrap:balance}#td{display:block;margin:12px auto 0;max-width:62ch;font-size:18px;line-height:1.35;color:var(--sky)}#td[hidden]{display:none}
-.tl{background:var(--ink)!important}.tl #hud,.tl #tools,.tl #cc,.tl #keys,.tl #purse,.tl #msg,.tl #sub,.tl #ban{visibility:hidden}.tl #pad{visibility:hidden}
-@media(orientation:portrait){.stp:not(.stc) #ban,.ride #ban{top:auto;bottom:240px}}
-#big,#lanes{display:none}.stp #acts,.stp #ally{display:none}.stp #big{display:block;width:138px;height:138px;flex:none;margin-right:10px;border-radius:50%;padding:0;border:5px solid var(--w);font-size:29px;color:#fff;background:#b3172b;touch-action:none;user-select:none;-webkit-user-select:none}#big.on,#lanes .on{transform:scale(.94);filter:brightness(1.25)}
-.stc #dir{display:none}.stc #lanes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lanes button{width:94px;height:112px;padding:0;border-radius:18px;border:4px solid var(--w);background:#1f6a80;color:#fff;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none}
-.chip{display:inline-block;width:20px;height:18px;background:linear-gradient(125deg,#f4eee2 45%,#a89f8e 46%);clip-path:polygon(0 60%,28% 6%,78% 0,100% 62%,60% 100%)}.ch{margin-left:12px}
-.wc .lv{font-style:normal;font-size:18px;line-height:1;letter-spacing:3px}.lv.l1{color:#cfe0f2}.lv.l2{color:var(--sun)}.lv.l3{color:#7fe6ff}
-.wc.sm{width:min(378px,100%);flex-direction:row;gap:12px;text-align:left;border:3px solid var(--sun);background:#4a2f12!important}.wc.sm.mx{background:#12323a!important}.wc.sm div{display:grid;gap:4px;flex:1}.wc.sm h3{font-size:22px!important;margin:0!important}.wc.sm b{color:var(--w)}.wc.sm.l1 img{filter:brightness(1.15) saturate(.7)}.wc.sm.l2 img{filter:sepia(1) saturate(2.4) hue-rotate(-12deg)}.wc.sm.l3 img{filter:hue-rotate(150deg) saturate(1.6) brightness(1.25)}.wc.sm:disabled{opacity:1}
-.rs{width:min(340px,100%);display:grid;gap:8px;align-content:start;padding:10px;background:#251b13!important;color:var(--w)!important;text-align:left;font-weight:500}.rs.own{background:#3b2a1c!important;border-color:var(--sun)}.rs>span{display:flex;gap:6px;align-items:center}.rs img{width:62px;height:64px;object-fit:cover;border-radius:6px}.rs:disabled img{filter:brightness(.35)}.rs b{font:900 18px/1.1 Cinzel,Georgia,serif;color:var(--sun);margin-left:4px}.rs i{display:block;margin-top:4px;font:700 16px/1.15 "Barlow Condensed",sans-serif;color:var(--w)}.rs small{font-size:16px;line-height:1.3;color:var(--sky)}
-.ride #jump{display:block}#jump.now{background:var(--sun);color:var(--ink);box-shadow:0 0 0 8px #ffd23a77}#jump.on{transform:scale(.94)}.ride #stage{touch-action:none}
-.ride #dir,.ride #acts button:not([data-b=p]),.ride:not(.foot) #acts,.ride #ally{visibility:hidden}.foot #acts button[data-b=p]{grid-column:3}
-@media(pointer:coarse){#jump{bottom:max(20px,env(safe-area-inset-bottom))}}
-@media(max-height:520px) and (orientation:landscape){#jump{width:118px;height:118px;left:16px;bottom:14px;font-size:27px}}
-.walk #clock,.walk .side.r,.walk #c1,.walk .pips{visibility:hidden}.talk #pad,.talk #keys{visibility:hidden}.talk #cc{bottom:auto;top:12px}.talk #tools,.talk #hud{display:none}.walk #toast,.talk #toast{bottom:auto;top:58px}
-@media(max-width:640px){#tk{padding:12px 14px 10px}#tx{font-size:22px}#to{flex-direction:column;gap:8px}#to button{min-height:48px;width:100%}#tn{font-size:19px}#ts{font-size:16px}#cd>div{padding:18px 16px}}
-@media(max-height:520px) and (orientation:landscape){#tk{padding:9px 16px 7px;width:min(680px,calc(100% - 24px))}#tx{font-size:20px}#tn{font-size:17px}#to{margin-top:8px}#to button{min-height:44px}#tm{margin-top:3px;font-size:15px}#ts{position:fixed;top:12px;right:12px}#cd>div{padding:12px 18px;gap:7px}#cd p{font-size:18px;line-height:1.3}#camp>div{gap:4px}#camp h2{font-size:26px}#camp .s{font-size:17px}#camp .k,#camp p{font-size:16px}#camp h3{font-size:18px;margin:0}#cw button{width:88px;font-size:14px}#cw img{height:72px;object-fit:cover}#app.sel #pick{padding-bottom:68px}#app.sel #go{position:fixed;right:10px;bottom:8px;width:calc(52% - 20px);z-index:2}#cw span{min-height:30px}}
-</style>
-<div id="tk" hidden role="dialog" aria-label="Conversation"><h3 id="tn"></h3><p id="tx" aria-live="polite"></p><p id="th"></p><div id="to"></div></div>
-<div id="cd" hidden role="dialog"></div>
-<div id="camp" hidden role="dialog" aria-label="Adventure"></div>
-<div id="maps" hidden role="dialog" aria-modal="true" aria-label="Choose a stage"><div><h2 class="big">Choose a stage</h2><div id="mg"></div><button class="go" id="mx">Done</button></div></div>
-<div id="set" hidden role="dialog" aria-modal="true" aria-label="Settings"><div>
-<h2 class="big">Settings</h2>
-<label>Sound<select id="o1"><option value="all">Effects and music</option><option value="fx">Effects only</option><option value="off">Off</option></select></label>
-<label>Sound captions<select id="o2"><option value="1">On</option><option value="0">Off</option></select></label>
-<label>Vibration<select id="o3"><option value="1">On</option><option value="0">Off</option></select></label>
-<label>Graphics<select id="gfx"><option value="auto">Auto</option><option value="high">High</option><option value="ultra">Ultra (newest phones)</option><option value="light">Light</option></select></label>
-<label>Camera<select id="o5"><option value="1">Moves in for big moments</option><option value="0">Stays still</option></select></label>
-<label>Locked fighters<button id="o4">Unlock everyone now</button></label>
-<button class="go" id="sx">Done</button></div></div>
-</div>
-<script>
-/* raise RELEASE with every update, so browsers never mix old saved files with new ones */
-const RELEASE=60;window.V=/github\.io$|^127\.|^localhost$/.test(location.hostname)?'?v='+RELEASE:'';
-for(const f of['roster','story'])document.write('<script src="a/'+f+'.js'+V+'"><\/script>');
-</script>
-<script>
-{
-const $=i=>document.getElementById(i),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let pg={};const read=()=>{try{pg=JSON.parse(localStorage.getItem('coc-progress'))||{}}catch{}};read();const open=id=>STARTERS.includes(id)||pg.all||pg.un?.[id];
-$('wj').innerHTML=WORLDS.map((w,k)=>`<a href="#wh${k}" data-k="${k}">${w[0]} <small></small></a>`).join('');$('wj').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$('wh'+a.dataset.k).scrollIntoView({behavior:still.matches?'auto':'smooth'})}};
-const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',by=id=>ROSTER.find(d=>d.id===id),face=(d,n)=>`<img src="img/b_${d.id}.jpg${V}" alt="${n?esc(d.name):''}" loading="lazy" width="400" height="416">`;
-$('cards').innerHTML=WORLDS.map((g,k)=>`<h2 id="wh${k}">${g[1]} <small></small></h2><div class="grp">`+g[2].map(id=>{const d=by(id);return `<button class="tile" data-id="${id}"><span class="mv" style="background:${d.bg}">${face(d)}</span>${LOCK}<b>${esc(d.name)}</b></button>`}).join('')+'</div>').join('');
-/* the fighter page: tap a face, read about them, press Play */
-let me='cleo';const tell=()=>{const d=by(me),o=open(me);$('wn').textContent=d.name;$('ww').textContent=o?d.who:'Locked. '+UNLOCK[me]+' to open.';$('wm').textContent=d.sp+' and '+d.su;$('wp').disabled=!o;document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.id===me))};
-$('cards').onclick=e=>{const t=e.target.closest('.tile');if(t){me=t.dataset.id;tell()}};$('wp').onclick=()=>play(me);
-const marks=()=>{read();document.querySelectorAll('.tile').forEach(t=>{const o=open(t.dataset.id);t.classList.toggle('lock',!o);t.setAttribute('aria-label',by(t.dataset.id).name+(o?'':', locked'))});WORLDS.forEach((w,k)=>{const n=w[2].filter(open).length;$('wh'+k).querySelector('small').textContent=n+' of '+w[2].length+' open';$('wj').children[k].querySelector('small').textContent=n+'/'+w[2].length});tell()};marks();
-/* the fighters move: each loop loads when its card comes into view and rests when it leaves */
-const still=matchMedia('(prefers-reduced-motion:reduce)');
-const eye=new IntersectionObserver(es=>es.forEach(e=>{const m=e.target,src=m.dataset.mv;if(!e.isIntersecting||still.matches){m.on=0;m.querySelector('.lp')?.remove();return}if(m.on)return;m.on=1;const w=new Image;w.className='lp';w.alt='';w.src=src;w.decode().then(()=>{if(m.on)m.append(w)}).catch(()=>{})}),{rootMargin:'80px'});
-const alive=(m,id)=>{m.dataset.mv='img/m_'+id+'.webp'+V;m.on=0;eye.unobserve(m);eye.observe(m)};document.querySelectorAll('.tile .mv').forEach(m=>{if(open(m.parentNode.dataset.id))alive(m,m.parentNode.dataset.id)});
-{const h=$('heropic');h.dataset.mv=matchMedia('(max-aspect-ratio:1/1)').matches?'img/hero-tall.webp'+V:'img/hero.webp'+V;eye.observe(h)}
-const AR=ARENAS;
-/* on your own site the game can be installed like an app, and files already loaded open without waiting */
-if(V&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true});$('inst').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
-$('strip').innerHTML=AR.map(a=>`<figure><img src="img/s_${a[0]}.jpg${V}" alt="${a[1]} arena" loading="lazy" width="960" height="540"><figcaption>${a[1]}</figcaption></figure>`).join('');
-document.querySelectorAll('.rail').forEach(r=>{const go=n=>r.scrollBy({left:n*(r.firstElementChild.offsetWidth+14)*2,behavior:'smooth'});r.nextElementSibling.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.by));r.onkeydown=e=>{const n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(n){e.preventDefault();go(n)}}});
-/* how to play: one topic at a time. a touch screen opens on its own controls */
-{const D=[...document.querySelectorAll('#how .cols>div')],touch=matchMedia('(pointer:coarse)').matches;D.sort((a,b)=>rk(a)-rk(b));function rk(d){const t=d.querySelector('h3').textContent;return t===(touch?'Phone or tablet':'Keyboard')?0:['Moves','Adventure','Unlocks and endings'].indexOf(t)+1||9}
- $('hn').innerHTML=D.map((d,i)=>`<button data-h="${i}">${d.querySelector('h3').textContent}</button>`).join('');const pick=n=>{D.forEach((d,i)=>d.hidden=i!==n);[...$('hn').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};$('hn').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.h)};pick(0)}
-/* a different fighter keeps the introduction company every few seconds */
-{let ff='';const l=ROSTER.map(d=>d.id),nx=()=>{const q=l.filter(x=>x!==ff);ff=q[Math.random()*q.length|0];const d=by(ff);$('ffm').innerHTML=face(d,1);$('ffm').style.background=d.bg;alive($('ffm'),ff);$('ffn').textContent=d.name+', '+d.who.replace(/^./,c=>c.toLowerCase()===c?c:c)};nx();if(!still.matches)setInterval(()=>{if(!$('homep').hidden&&document.visibilityState==='visible')nx()},8000)}
-/* the gameplay video plays only while it is on screen */
-{const v=$('gv');new IntersectionObserver(e=>{if(e[0].isIntersecting){if(!v.src)v.src='img/fight.mp4'+V;if(!still.matches)v.play().catch(()=>{})}else v.pause()},{threshold:.35}).observe(v)}
-const play=id=>{want=ROSTER.findIndex(d=>d.id===id);location.hash='play'};
-/* the game itself loads only when someone presses Play */
-let game=null,want=null,room=0,adv=0,y=0;const add=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(Error(s));document.body.append(e)});
-const load=()=>game=game||(async()=>{for(const s of['https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','a/styles.js','a/sound.js','a/engine.js','a/stage.js','a/super.js','a/fx.js','a/journey.js','a/stops.js','a/adventure.js','a/game.js'])await add(s[0]==='a'?s+V:s)})().catch(()=>{game=null;$('load').hidden=false;$('lt').textContent='The game did not load. Check your connection, go back and press Play again.'});
-/* the introduction: five pictures and one line each, then the title. plays once by itself, tap to move on */
-/* the opening film: start second, line, sound caption. the film's own clock picks the line, so words and picture stay together */
-const TALE=[[0.0,"Outside of time, there is a room full of empty pedestals.","bell rings"],[4.0,"Fifty-four figures from history have been called to fill it.","horn blows, crowd cheers"],[7.83,"Twenty stages, from a pirate deck to the pyramids.","brass and war drums"],[17.43,"And the Moon. And the Berlin Wall.","slow, lonely synth"],[18.5,"Queens and pirates. Painters and presidents. Thinkers and tyrants.","marching feet"],[22.33,"Meet them face to face.","marimba, kora and drums"],[26.33,"Everyone fights in their own way.","swords clash, punches land"],[29.0,"Block at the last moment to turn an attack around.","metal rings, sharp and bright"],[31.07,"Fill your energy, then let go of a Super.","marching feet, train whistle, waves crash"],[38.07,"Every fighter has one of their own.","rocket roars, stone breaks, dogs bark, hooves pound"],[43.53,"A knockout slows everything down.","deep bell"],[46.33,"Wear new colors, and win your way to gold.","lyre and double pipes"],[49.63,"In the adventure, the Curator throws you into the past.","glass bells, stone rumbles"],[52.3,"Fight your way home through seven eras.","strings and a reed pipe"],[55.5,"Some of them have a past.","strings and a reed pipe"],[56.83,"Caesar: And you came in rolled up in the bedding. I called it an entrance.",""],[58.3,"Cleopatra: Egypt fed people before Rome had walls.",""],[59.7,"Ride.","hooves pound, coins ring"],[62.5,"Run.","train whistle"],[65.3,"Race seven laps at the great circus.","hooves pound, wheels rattle"],[68.77,"Sink a fleet before it sinks you.","cannons boom, wood splinters"],[72.7,"Hold still, and the night watch takes you for a statue.","stone settles, footsteps"],[76.57,"Break crates for coins, and buy new weapons.","wood breaks, coins ring"],[78.9,"Take your weapon to the smith.","hammer rings on metal"],[81.03,"Make it legendary.","blade rings"],[82.57,"Bring back the greats you freed to fight beside you.","heavy steps, metal rings"],[85.9,"Every boss waits on home ground.","fire roars, thunder, wind howls"],[90.3,"Decide who deserves to leave the stone.","stone cracks and hardens"],[92.97,"He is waiting for you in the museum.","glass bells, keys rattle"],[95.77,"Lose, and you turn to stone.","stone cracks"],[99.93,"Win, and you make history.","crowd cheers"],[103.43,"",""]];
-let ob=-1;const OV=$('film'),opt=()=>{try{return JSON.parse(localStorage.getItem('coc-options'))||{}}catch{return{}}};
-const line=()=>{const n=TALE.findLastIndex(q=>OV.currentTime>=q[0]-.02);if(n===ob||n<0)return;ob=n;const q=TALE[n];$('fline').innerHTML=q[1]?`<p>${q[1]}</p>${opt().cap==='0'?'':`${q[2]?`<small>[${q[2]}]</small>`:''}`}`:''};
-const shut=()=>{OV.pause();$('intro').hidden=true;$('wi').focus({preventScroll:true})};
-const intro=()=>{ob=-1;$('intro').hidden=false;$('skip').focus();if(!OV.src)OV.src='img/open.mp4'+V;OV.muted=opt().snd==='off';OV.currentTime=0;tick();OV.play().catch(()=>{OV.muted=true;OV.play().catch(()=>{})})};
-const on=()=>{const q=TALE[ob+1];if(!q)return shut();const k=OV.seekable;if(!k.length||k.end(0)<q[0]+.3)return;OV.currentTime=q[0]+.3;line();OV.play().catch(()=>{})};
-const tick=()=>{if($('intro').hidden)return;line();requestAnimationFrame(tick)};OV.onended=shut;OV.onerror=()=>{$('fline').innerHTML='<p>The opening didn’t load. Check your connection and try again.</p>';OV.removeAttribute('src')};
-$('intro').onclick=e=>e.target.id==='skip'?shut():on();addEventListener('keydown',e=>{if($('intro').hidden)return;e.stopImmediatePropagation();if(e.key==='Escape')shut();else if(e.key==='ArrowRight'){e.preventDefault();on()}else if(e.key===' '||e.key==='Enter'){e.preventDefault();shut()}else if(e.key==='Tab')e.preventDefault()},true);$('wi').onclick=()=>intro();
-let pg0='';const show=()=>{const h=location.hash,to=h==='#play'?'play':h==='#fighters'?'fighters':h==='#how'?'how':'home';if(to===pg0)return;if(pg0==='home')y=scrollY;const was=pg0==='play';pg0=to;const p=to==='play';if(p)$('lt').textContent='Bringing in the fighters';document.documentElement.classList.toggle('play',p);$('app').hidden=!p;$('homep').hidden=to!=='home';$('fpage').hidden=to!=='fighters';$('hpage').hidden=to!=='how';window.GAME_HIDDEN=!p;if(p)load().then(()=>{window.gameEnter?.();if(want!=null){window.gamePick?.(want);want=null}if(room){room=0;window.gameRoom?.()}if(adv){adv=0;window.gameAdv?.()}});else{if(was)window.gameLeave?.();marks();document.documentElement.style.scrollBehavior='auto';scrollTo(0,to==='home'?y:0);document.documentElement.style.scrollBehavior=''}};
-document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const to=b.dataset.to,g=()=>{location.hash=to};g()});
-document.querySelector('[data-room]').onclick=()=>{room=1;location.hash='play'};document.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{adv=1;location.hash='play'});$('home').onclick=()=>{location.hash='home'};addEventListener('hashchange',show);show();
-}
-</script></body></html>
+<footer><div class="in">The sayings before each fight are real and name their source, except the words the Narrator has changed. Lines marked “attributed” have no confirmed original source.</div></footer>
+<script src="play/atlas.js?v=5"></script>
+<script src="home.js?v=5"></script>
+</body></html>
