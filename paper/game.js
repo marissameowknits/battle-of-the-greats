@@ -9,7 +9,7 @@ const WHO = {      // everyone in the game: name, short name, she or he, home, s
 };
 const FULLP = {caesar: 'March of the legion', cleo: 'The Nile stands up', joan: 'The banner burns', tomoe: 'A sky of arrows', musa: 'A river of gold', leo: 'The armored car', curac: 'The last word', harr: 'Never off the track'};
 const CAST = ['caesar', 'cleo', 'joan', 'tomoe', 'musa', 'leo'], NAME = {}, FULL = {}; for (const k in WHO) { FULL[k] = WHO[k][0]; NAME[k] = WHO[k][1]; }
-const V = 4;      // release number, so phones keep the files they already have
+const V = 5;      // release number, so phones keep the files they already have
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
@@ -443,7 +443,12 @@ function drift() {
 }
 const MOTE = {ember: ['#ff9a3a', '#ffcf6a', '#d8481c'], snow: ['#f4f2ec', '#d8dce6', '#ffffff'], gold: ['#f0bd55', '#ffe08a', '#caa03c'], dust: ['#ffd9a0', '#c4a878', '#f5e9cf'], ink: ['#8a4ad8', '#5a2a86', '#2c1044']};
 function weather() { for (const m of motes) { cx.save(); cx.translate(m.x - (camX - 640) * .2, m.y); cx.rotate(m.a + m.n * .04); cx.globalAlpha = Math.min(1, m.n / 20, (m.life - m.n) / 30) * (m.k === 'dust' ? .45 : .85); cx.fillStyle = MOTE[m.k][Math.floor(m.a) % 3]; cx.beginPath(); cx.moveTo(-m.s, -m.s * .4); cx.lineTo(m.s * .3, -m.s); cx.lineTo(m.s, m.s * .2); cx.lineTo(-m.s * .2, m.s * .8); cx.fill(); cx.restore(); } }
-function near(st) { const im = IMG['fg_' + st]; if (im) cx.drawImage(im, 640 - 896 - (camX - 640) * .34, 720 - 996, 1792, 1008); }
+const veil = [1, 1];
+function near(st) {      // the side pieces fade when a fighter goes behind them, so nobody is ever hidden
+  const im = IMG['fg_' + st]; if (!im) return; const x0 = 640 - 896 - (camX - 640) * .34, y0 = -276, w = im.width, h = im.height, cut = Math.round(h * .94), kx = 1792 / w, ky = 1008 / h, f = P && mode === 'fight' ? [P.x, E.x] : [640];
+  const go_ = [Math.min(...f) < 400 ? .06 : 1, Math.max(...f) > 880 ? .06 : 1]; for (const i of [0, 1]) { veil[i] += (go_[i] - veil[i]) * .14; cx.globalAlpha = veil[i]; cx.drawImage(im, i * w / 2, 0, w / 2, cut, x0 + i * 896, y0, 896, cut * ky); }
+  cx.globalAlpha = 1; cx.drawImage(im, 0, cut, w, h - cut, x0, y0 + cut * ky, w * kx, (h - cut) * ky);
+}
 function shade(x, y, w, h, a) { const g = cx.createRadialGradient(x + w / 2, y + h * .52, h * .42, x + w / 2, y + h * .52, Math.max(w, h) * .74); g.addColorStop(0, 'rgba(8,3,14,0)'); g.addColorStop(1, `rgba(8,3,14,${a})`); cx.fillStyle = g; cx.fillRect(x - 4, y - 4, w + 8, h + 8); }
 function cutIn(vw, vh) {      // the close-up before a full power
   const f = cine.f, n = cine.n, im = IMG['cut_' + f.sheet]; if (!im) return; const u = calm ? 1 : ease(clamp(n / 9, 0, 1)), out = clamp((n - 52) / 12, 0, 1), d = f.face, bh = Math.min(vh * .46, vw * .36), y = vh * .5 - bh / 2, sl = bh * .16;
