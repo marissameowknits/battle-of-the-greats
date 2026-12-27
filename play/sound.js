@@ -1,5 +1,5 @@
 // every sound is made here, so there are no audio files to load
-const SCALE = {rome: [0, 1, 3, 5, 7, 8, 10], nile: [0, 1, 4, 5, 7, 8, 11], castle: [0, 2, 3, 5, 7, 9, 10], snow: [0, 1, 5, 7, 8, 12, 13], mali: [0, 2, 4, 7, 9, 12, 14], hall: [0, 2, 4, 6, 7, 9, 11], throne: [0, 1, 3, 6, 7, 9, 12], road: [0, 3, 5, 7, 10, 12, 15]};
+const SCALE = {rome: [0, 1, 3, 5, 7, 8, 10], nile: [0, 1, 4, 5, 7, 8, 11], castle: [0, 2, 3, 5, 7, 9, 10], snow: [0, 1, 5, 7, 8, 12, 13], mali: [0, 2, 4, 7, 9, 12, 14], hall: [0, 2, 4, 6, 7, 9, 11], throne: [0, 1, 3, 6, 7, 9, 12], road: [0, 3, 5, 7, 10, 12, 15], temple: [0, 1, 4, 5, 7, 8, 11], arena: [0, 1, 3, 5, 7, 8, 10], fire: [0, 1, 3, 6, 7, 8, 11], deck: [0, 2, 3, 5, 7, 9, 10], moon: [0, 2, 4, 6, 7, 9, 11]};
 const Snd = (() => {
   let ac = null, out = null, noise = null, on = true, next = 0, beat = 0, playing = false, scale = [0, 1, 4, 5, 7, 8, 11], soft = false, tune = [];
   function start() {

@@ -1,6 +1,6 @@
 # Battle of the Greats
 
-A torn-paper fighting game that runs in the browser. The Narrator controls everyone in history with ink. You free them one fight at a time and walk them home with Harriet Tubman.
+A torn-paper adventure that runs in the browser. The Narrator tore everyone out of history. You travel through his book with Harriet Tubman, find the pieces of each name, fight to free that person, and walk them home.
 
 ![Harriet Tubman leads five freed fighters down a night road](img/road.jpg)
 
@@ -8,14 +8,16 @@ A torn-paper fighting game that runs in the browser. The Narrator controls every
 
 ## The game
 
-It opens with a short film about the Narrator. Six fighters each have their own stage, power and full power. He writes lines in ink during each fight, and three hits cross a line out before it comes true. Between story fights you walk the freed fighters down a night road and burn the ink hands that reach up. He is the last fight, and finishing the story unlocks Harriet Tubman.
+It opens with a short film about the Narrator. The adventure has three chapters, each with its own map: Sand and marble, Snow and sails, and The last pages. On every page you jump ink pools, climb ledges, fight ink creatures and find four scraps of a name. The whole name opens the fight to free that person, and then you can play as them. Harriet leads everyone down the road home along the way.
+
+There are twelve fighters, each with their own stage, power and full power, and the Narrator at the end. Five of them unlock when you free them. During a fight he writes lines in ink, and three hits cross a line out before it comes true. One fight mode lets you pick both fighters.
 
 The lines shown before a fight are real sayings with their sources, except the words the Narrator has changed. It plays with touch, keyboard or gamepad.
 
 ## What is where
 
 - `index.html` and `home.js`: the home page
-- `play/`: the game, with its drawings, sound and opening film
+- `play/`: the game. `adventure.js` has the maps and pages, `game.js` the fights, `sound.js` the sound
 - `paper/`: sends the old link to the game
 
 ## Play it on your computer

@@ -1,11 +1,11 @@
 // the walk home at the top of the page, drawn from the same paper as the game
 {
-const cv = document.querySelector('#walk'), cx = cv.getContext('2d'), V = 5, IMG = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LINE = ['caesar', 'joan', 'musa', 'cleo', 'leo', 'tomoe'], FLOOR = 652, motes = Array.from({length: 26}, () => ({x: Math.random() * 1700, y: Math.random() * 700, s: 1.6 + Math.random() * 2.6, a: Math.random() * 6}));
+const cv = document.querySelector('#walk'), cx = cv.getContext('2d'), V = 6, IMG = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LINE = ['caesar', 'joan', 'rames', 'cleo', 'beard2', 'tomoe', 'neil', 'musa'], FLOOR = 652, motes = Array.from({length: 26}, () => ({x: Math.random() * 1700, y: Math.random() * 700, s: 1.6 + Math.random() * 2.6, a: Math.random() * 6}));
 let Z = .7, W = 0, H = 0, x = 0, n = 0, seen = true, last = 0;
 const load = (k, u) => new Promise(ok => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = ok; i.src = u + '?v=' + V; });
 function size() { const r = cv.getBoundingClientRect(), d = Math.min(1.6, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); draw(); }
-function body(k, px, y) { const q = ATLAS.march[k], im = IMG.march_0; if (!q || !im) return; cx.drawImage(im, q[0], q[1], q[2], q[3], px - q[4] / .6 * Z, y - q[5] / .6 * Z, q[2] / .6 * Z, q[3] / .6 * Z); }
+function body(k, px, y) { const q = ATLAS.march[k], im = q && IMG['march_' + q[6]]; if (!im) return; cx.drawImage(im, q[0], q[1], q[2], q[3], px - q[4] / .6 * Z, y - q[5] / .6 * Z, q[2] / .6 * Z, q[3] / .6 * Z); }
 function glow(px, py, r, a, c) { const g = cx.createRadialGradient(px, py, 4, px, py, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.4, `rgba(${c},${a * .34})`); g.addColorStop(1, `rgba(${c},0)`); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(px - r, py - r, r * 2, r * 2); cx.globalCompositeOperation = 'source-over'; }
 function draw() {
   if (!IMG.road || !W) return; const s = cv.height / 720, vw = cv.width / s, lead = vw < 760 ? vw * .70 : vw / 2 + 330; Z = vw < 760 ? .66 : .72; cx.setTransform(s, 0, 0, s, 0, 0); cx.imageSmoothingQuality = 'high';
@@ -20,7 +20,7 @@ function draw() {
 }
 function loop(t) { requestAnimationFrame(loop); if (!seen || document.hidden || t - last < 15) return; const d = Math.min(3, (t - last) / 16.7); last = t; x += 3 * d; n += d; draw(); }
 new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv); addEventListener('resize', size);
-Promise.all([load('road', 'play/road.jpg'), load('road_a', 'play/road_a.webp'), load('road_b', 'play/road_b.webp'), load('road_c', 'play/road_c.webp'), load('march_0', 'play/march_0.webp')]).then(() => { size(); if (!still) requestAnimationFrame(loop); });
+Promise.all([load('road', 'play/road.jpg'), load('road_a', 'play/road_a.webp'), load('road_b', 'play/road_b.webp'), load('road_c', 'play/road_c.webp'), load('march_0', 'play/march_0.webp'), load('march_1', 'play/march_1.webp')]).then(() => { size(); if (!still) requestAnimationFrame(loop); });
 document.querySelector('a[href="#film"]').addEventListener('click', () => { const p = document.querySelector('#v').play(); if (p) p.catch(() => 0); });
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => 0);
 }

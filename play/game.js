@@ -1,15 +1,15 @@
-// Battle of the Greats: the playable paper fight
-{
+// Battle of the Greats: the paper fight. The adventure around it is in adventure.js
 const $ = q => document.querySelector(q), cv = $('#c'), cx = cv.getContext('2d');
 const FLOOR = 660, GS = .86, PXU = .888, FXU = 1.2;         // floor height, fighter size, pixels per unit on the sheets
 const WHO = {      // everyone in the game: name, short name, she or he, home, small power, full power
   caesar: ['Julius Caesar', 'Caesar', 'He', 'rome', 'spear', 'legion'], cleo: ['Cleopatra', 'Cleopatra', 'She', 'nile', 'asp', 'wave'], joan: ['Joan of Arc', 'Joan', 'She', 'castle', 'fire', 'blaze'],
   tomoe: ['Tomoe Gozen', 'Tomoe', 'She', 'snow', 'arrow', 'rain'], musa: ['Mansa Musa', 'Musa', 'He', 'mali', 'coin', 'dune'], leo: ['Leonardo da Vinci', 'Leonardo', 'He', 'hall', 'glider', 'tank'], curac: ['The Narrator', 'the Narrator', 'He', 'throne', 'blob', 'hand'],
-  harr: ['Harriet Tubman', 'Harriet', 'She', 'road', 'star', 'train']
+  harr: ['Harriet Tubman', 'Harriet', 'She', 'road', 'star', 'train'], rames: ['Ramesses II', 'Ramesses', 'He', 'temple', 'scarab', 'chariot'], spart: ['Spartacus', 'Spartacus', 'He', 'arena', 'chain', 'rebels'],
+  nero: ['Nero', 'Nero', 'He', 'fire', 'note', 'burn'], beard2: ['Blackbeard', 'Blackbeard', 'He', 'deck', 'keg', 'pship'], neil: ['Neil Armstrong', 'Armstrong', 'He', 'moon', 'rock', 'lander']
 };
-const FULLP = {caesar: 'March of the legion', cleo: 'The Nile stands up', joan: 'The banner burns', tomoe: 'A sky of arrows', musa: 'A river of gold', leo: 'The armored car', curac: 'The last word', harr: 'Never off the track'};
-const CAST = ['caesar', 'cleo', 'joan', 'tomoe', 'musa', 'leo'], NAME = {}, FULL = {}; for (const k in WHO) { FULL[k] = WHO[k][0]; NAME[k] = WHO[k][1]; }
-const V = 5;      // release number, so phones keep the files they already have
+const FULLP = {caesar: 'March of the legion', cleo: 'The Nile stands up', joan: 'The banner burns', tomoe: 'A sky of arrows', musa: 'A river of gold', leo: 'The armored car', curac: 'The last word', harr: 'Never off the track', rames: 'The charge at Kadesh', spart: 'Seventy broke out', nero: 'His song for Rome', beard2: 'The black sail', neil: 'The Eagle lands'};
+const CAST = ['caesar', 'cleo', 'joan', 'tomoe', 'musa', 'leo', 'harr', 'rames', 'spart', 'nero', 'beard2', 'neil'], OPEN = CAST.slice(0, 7), FRONT = {rome: 'rome', nile: 'nile', castle: 'castle', snow: 'snow', mali: 'mali', hall: 'hall', throne: 'throne', temple: 'mali', arena: 'rome', fire: 'rome'}, NAME = {}, FULL = {}; for (const k in WHO) { FULL[k] = WHO[k][0]; NAME[k] = WHO[k][1]; }
+const V = 6;      // release number, so phones keep the files they already have
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};
@@ -36,6 +36,11 @@ const SAID = {
   tomoe: {q: [['If only I could find a worthy foe!', 'The Tale of the Heike'], ['Watch my last fight!', 'The Tale of the Heike, shortened']], x: [['If only I could find a worthy', 'foe', 'master', ''], ['Watch my last', 'fight', 'page', '']]},
   musa: {q: [['I came for the Pilgrimage and nothing else.', 'reported by al-Umari']], x: [['I came for', 'the Pilgrimage and', '', 'nothing']]},
   leo: {q: [['Iron rusts from disuse.', 'his notebooks'], ['Experience does not err. Only your judgments err!', 'his notebooks'], ['Necessity is the mistress and guide of nature.', 'his notebooks']], x: [['Iron rusts from', 'disuse', 'freedom', ''], ['', 'Necessity', 'My ink', 'is the guide of nature']]},
+  rames: {q: [['I charged all countries, while I was alone!', 'his account of Kadesh, carved on temple walls'], ['King of kings am I!', 'a statue’s inscription, reported by Diodorus'], ['Let him surpass one of my works!', 'a statue’s inscription, reported by Diodorus']], x: [['', 'King of kings', 'Ink on paper', 'am I'], ['I charged all countries, while I was', 'alone', 'told to', '']]},
+  spart: {q: [['If I win, I will have plenty of horses. If I lose, I will need none.', 'the idea of what he said, from Plutarch']], x: [['If I', 'win, I will have plenty of horses. If I', '', 'lose, I will need none']]},
+  nero: {q: [['How I wish I had never learned to write!', 'reported by Suetonius'], ['What an artist the world is losing!', 'reported by Suetonius'], ['Hidden music counts for nothing!', 'a proverb he liked, reported by Suetonius']], x: [['How I wish I had never learned to', 'write', 'think', ''], ['What an artist the world is', 'losing', 'reading', '']]},
+  beard2: {q: [['Come, let us make a hell of our own!', 'A General History of the Pyrates, 1724'], ['Now and then I must remind them who I am!', 'the idea of what he said, from A General History of the Pyrates']], x: [['Now and then I must remind them who', 'I am', 'wrote me', ''], ['Come, let us make a', 'hell of our own', 'page of his', '']]},
+  neil: {q: [['The Eagle has landed!', 'radio from the Moon, 1969'], ['That’s one small step for man!', 'his first step on the Moon, 1969, shortened'], ['I am a white-socks, pocket-protector, nerdy engineer!', 'speech in Washington, 2000, shortened']], x: [['That’s one small step for', 'man', 'the Narrator', ''], ['The Eagle has', 'landed', 'obeyed', '']]},
   harr: {q: [['I never ran my train off the track!', 'speech, 1896'], ['I never lost a passenger.', 'speech, 1896'], ['I was free, and they should be free!', 'told to her biographer, 1868']]},
   curac: {q: [['I wrote you. I can stop.', ''], ['Every hero is a sentence I have not finished.', ''], ['Come. There is one blank page left.', '']]}
 };
@@ -52,7 +57,7 @@ const LINES = [
 let bag = [], nar = null, narIn = 0, curse = null;
 
 let cine = null, slow = 0, motes = [], road = null, boost = 0;
-let P = null, E = null, shots = [], fx = [], bits = [], words = [], hold = 0, shake = 0, round = 1, wins = [0, 0], timer = 60, phase = '', ph = 0, camX = 640, camZ = 1, stage = 'nile', flash = 0, result = null;
+let P = null, E = null, shots = [], fx = [], bits = [], words = [], hold = 0, shake = 0, round = 1, wins = [0, 0], goal = 2, timer = 60, phase = '', ph = 0, camX = 640, camZ = 1, stage = 'nile', flash = 0, result = null;
 const key = {}, tap = {};
 
 function fighter(who, inked, x, face) {
@@ -128,7 +133,7 @@ function step(f, o, c) {
 }
 function hurt(a, o, dmg) {
   if (curse) { if (curse.id === 'stone' && o === E) dmg *= .5; if (curse.id === 'weak' && a === P) dmg *= .55; }
-  if (a === E) dmg *= [.6, .98, 1.12][level] * (story ? .82 + .06 * story.i : 1);
+  if (a === E) dmg *= [.6, .98, 1.12][level] * (adv ? .74 + .035 * step_(adv) : 1);
   o.hp = Math.max(0, o.hp - dmg); return dmg;
 }
 function strike(a, o, m, x, y, d = a.face, ax = a.x) {      // d is the way the blow travels
@@ -156,7 +161,9 @@ function strike(a, o, m, x, y, d = a.face, ax = a.x) {      // d is the way the 
 const POW = {
   spear: {r: 62, h: 24, f: 1, z: .7, small: 1}, asp: {r: 62, h: 24, f: 4, z: 1.2, small: 1}, fire: {r: 58, h: 110, f: 4, z: .74, small: 1, back: 1}, arrow: {r: 50, h: 20, f: 1, z: .86, small: 1}, coin: {r: 30, h: 34, f: 4, z: 1, small: 1}, glider: {r: 64, h: 60, f: 2, z: .82, small: 1}, blob: {r: 46, h: 44, f: 3, z: .78, small: 1},
   star: {r: 48, h: 44, f: 4, z: .92, small: 1}, train: {r: 150, h: 290, f: 4, z: .74, back: 1, big: 1}, car: {r: 150, h: 230, f: 4, z: .74, back: 1, big: 1},
-  leg: {r: 44, h: 260, f: 4, z: 1.02, back: 1}, wave: {r: 150, h: 300, f: 4, z: .84, back: 1, big: 1}, dune: {r: 150, h: 280, f: 4, z: .84, back: 1, big: 1}, blaze: {r: 120, h: 270, f: 4, z: .56, back: 1, big: 1}, tank: {r: 130, h: 240, f: 4, z: .78, back: 1, big: 1}, rain: {r: 40, h: 60, f: 1, z: .8}, hand: {r: 105, h: 300, f: 1, z: .62}
+  keg: {r: 46, h: 70, f: 4, z: 1.1, small: 1, s: 'fxb'}, rock: {r: 44, h: 60, f: 4, z: 1.2, small: 1, s: 'fxb'}, scarab: {r: 56, h: 46, f: 4, z: 1.1, small: 1, s: 'fxb'}, chain: {r: 66, h: 60, f: 4, z: 1.05, small: 1, s: 'fxb'}, note: {r: 40, h: 60, f: 4, z: 1.3, small: 1, s: 'fxb'},
+  pship: {r: 160, h: 300, f: 4, z: .74, back: 1, big: 1, s: 'fxb'}, chariot: {r: 170, h: 250, f: 4, z: .74, back: 1, big: 1, s: 'fxb'}, burn: {r: 160, h: 290, f: 4, z: .62, back: 1, big: 1, s: 'fxb'}, rebel: {r: 44, h: 250, f: 4, z: 1.02, back: 1, s: 'fxb'}, lander: {r: 120, h: 320, f: 3, z: .86, s: 'fxb', drop: 1},
+  leg: {r: 44, h: 260, f: 4, z: 1.02, back: 1}, wave: {r: 150, h: 300, f: 4, z: .84, back: 1, big: 1}, dune: {r: 150, h: 280, f: 4, z: .84, back: 1, big: 1}, blaze: {r: 120, h: 270, f: 4, z: .56, back: 1, big: 1}, tank: {r: 130, h: 240, f: 4, z: .78, back: 1, big: 1}, rain: {r: 40, h: 60, f: 1, z: .8}, hand: {r: 105, h: 300, f: 1, z: .62, drop: 1}
 };
 function shoot(f) {
   const d = f.face, o = f === P ? E : P, kind = WHO[f.who][f.mvName === 'cast' ? 4 : 5], add = (k, x, y, vx, m, more = {}) => shots.push({by: f, k, x, y, vx, d, n: 0, hp: 1, m, ...more}), X = f.x + d * 110;
@@ -167,20 +174,27 @@ function shoot(f) {
   if (kind === 'coin') for (let i = 0; i < 3; i++) add('coin', X - d * i * 46, 205, d * 11.5, {dmg: 4.6, stun: 17, push: 5, hit: i % 2 ? 'gut' : 'hit', word: 'clink'}, {vy: (i - 1) * 1.1});
   if (kind === 'glider') add('glider', X, 250, d * 8.5, {dmg: 12, stun: 24, push: 10, hit: 'hit', word: 'crack'}, {sway: 60});
   if (kind === 'star') add('star', X, 225, d * 10.5, {dmg: 11.5, stun: 23, push: 9, hit: 'hit', word: 'crack'}, {sway: 26});
+  if (kind === 'keg') add('keg', X, 0, d * 9, {dmg: 12, stun: 24, push: 11, hit: 'gut', word: 'whoosh', trip: true});
+  if (kind === 'rock') add('rock', X, 190, d * 10, {dmg: 12, stun: 24, push: 10, hit: 'hit', word: 'thud'}, {vy: 7, g: .42});
+  if (kind === 'scarab') add('scarab', X, 215, d * 12.5, {dmg: 11, stun: 22, push: 8, hit: 'hit', word: 'crack'}, {sway: 18});
+  if (kind === 'chain') add('chain', X, 175, d * 12, {dmg: 11.5, stun: 23, push: 9, hit: 'gut', word: 'clang'});
+  if (kind === 'note') for (let i = 0; i < 2; i++) add('note', X - d * i * 80, 200, d * 9, {dmg: 6.4, stun: 20, push: 6, hit: i ? 'gut' : 'hit', word: 'clang'}, {sway: i ? -46 : 46});
   if (kind === 'blob') { Snd.play('ink'); add('blob', X, 190, d * 9.5, {dmg: 11, stun: 22, push: 9, hit: 'gut', word: 'splash'}); }
   if (f.mvName === 'cast') return;
-  shake = 14; Snd.play({legion: 'march', wave: 'ink', dune: 'march', tank: 'march', train: 'train', blaze: 'burn', rain: 'cast', hand: 'ink'}[kind]);
+  shake = 14; Snd.play({legion: 'march', wave: 'ink', dune: 'march', tank: 'march', chariot: 'march', rebels: 'march', pship: 'ink', burn: 'burn', lander: 'burn', train: 'train', blaze: 'burn', rain: 'cast', hand: 'ink'}[kind]);
   if (kind === 'legion') for (let i = 0; i < 5; i++) add('leg', f.x - d * (420 + i * 105), 0, d * 13, {dmg: 7.5, stun: 22, push: 12, hit: i % 2 ? 'gut' : 'hit', word: 'crack', launch: i > 3}, {n: i * 3});
-  if (['wave', 'dune', 'blaze', 'tank'].includes(kind)) add(kind, f.x - d * 560, 0, d * (kind === 'tank' ? 10 : 11.5), {dmg: 9, stun: 24, push: 11, hit: 'hit', word: {wave: 'splash', dune: 'clink', blaze: 'whoosh', tank: 'clang'}[kind], snd: 'slash'}, {hp: 4});
+  if (kind === 'rebels') for (let i = 0; i < 5; i++) add('rebel', f.x - d * (420 + i * 105), 0, d * 13, {dmg: 7.5, stun: 22, push: 12, hit: i % 2 ? 'gut' : 'hit', word: 'crack', launch: i > 3}, {n: i * 3});
+  if (kind === 'lander') add('lander', o.x, 0, 0, {dmg: 30, stun: 30, push: 10, hit: 'gut', word: 'thud', snd: 'slash', trip: true}, {aim: o});
+  if (['wave', 'dune', 'blaze', 'tank', 'pship', 'chariot', 'burn'].includes(kind)) add(kind, f.x - d * 560, 0, d * (kind === 'tank' ? 10 : 11.5), {dmg: 9, stun: 24, push: 11, hit: 'hit', word: {wave: 'splash', dune: 'clink', blaze: 'whoosh', tank: 'clang', pship: 'splash', chariot: 'crack', burn: 'whoosh'}[kind], snd: 'slash'}, {hp: 4});
   if (kind === 'train') { add('train', f.x - d * 620, 0, d * 12, {dmg: 9, stun: 24, push: 12, hit: 'hit', word: 'clang', snd: 'slash'}, {hp: 3}); for (let i = 1; i < 3; i++) add('car', f.x - d * (620 + i * 398), 0, d * 12, {dmg: 6, stun: 22, push: 12, hit: 'gut', word: 'clang', snd: 'slash'}, {hp: 1, pass: 1}); }
   if (kind === 'rain') for (let i = 0; i < 9; i++) { const vx = d * 5, h = 520 + i * 95; add('rain', o.x + ((i * 53) % 190 - 95) - vx * (h - 160) / 15, h, vx, {dmg: 6.2, stun: 24, push: 4, hit: i % 2 ? 'gut' : 'hit', word: 'crack', launch: i > 7}, {vy: -15}); }
   if (kind === 'hand') add('hand', o.x, 0, 0, {dmg: 30, stun: 30, push: 10, hit: 'gut', word: 'splash', snd: 'slash', trip: true}, {aim: o});
 }
 function stepShots() {
   for (const s of shots) {
-    const w = POW[s.k], o = s.by === P ? E : P; s.n++; s.x += s.vx; if (s.vy) s.y += s.vy; if (s.cool > 0) s.cool--;
+    const w = POW[s.k], o = s.by === P ? E : P; s.n++; s.x += s.vx; if (s.g) { s.vy -= s.g; if (s.y < 4 && s.vy < 0) { s.y = 4; s.vy *= -.5; } } if (s.vy) s.y += s.vy; if (s.cool > 0) s.cool--;
     if (s.sway) s.y = (s.k === 'star' ? 190 : 210) + s.sway * Math.cos(s.n * .09);
-    if (s.k === 'hand') { if (s.n < 30) s.x += (s.aim.x - s.x) * .2; if (s.n === 52) { shake = 16; Snd.play('big'); scatter(s.x, FLOOR - 30, 'ink', 24, 1); } if (s.n > 92) s.hp = 0; if (s.n < 50 || s.n > 57) continue; }
+    if (w.drop) { if (s.n < 30) s.x += (s.aim.x - s.x) * .2; if (s.n === 52) { shake = 16; Snd.play('big'); scatter(s.x, FLOOR - 30, s.k === 'hand' ? 'ink' : 'fire', 24, 1); } if (s.n > 92) s.hp = 0; if (s.n < 50 || s.n > 57) continue; }
     if (s.k === 'rain' && s.y < 0) { s.y = 0; s.vx = 0; s.vy = 0; s.done = true; if (s.n > 90) s.hp = 0; }
     if (w.small) for (const q of shots) if (q !== s && q.by !== s.by && POW[q.k].small && Math.abs(q.x - s.x) < 70 && q.hp > 0 && s.hp > 0 && Math.abs(q.y - s.y) < 70) { q.hp = s.hp = 0; fx.push({k: 'burst', n: 0, x: s.x, y: FLOOR - s.y - 20, s: .8}); say('clang', s.x, FLOOR - s.y - 90); Snd.play('block'); }
     const tall = o.an.startsWith('crouch') || o.an.startsWith('low') ? 205 : 320, top = s.y + w.h;
@@ -189,16 +203,16 @@ function stepShots() {
       if (s.k === 'train' || s.k === 'car') s.left = (s.left || (s.k === 'train' ? 3 : 1)) - 1; else s.hp--; s.cool = s.left === 0 ? 999 : 13; s.m.launch = s.m.launch || w.big && (s.hp === 0 || s.k === 'car' || s.left === 0);
       if (o.st !== 'block') o.face = -s.d;
       strike(s.by, o, s.m, o.x, FLOOR - Math.max(s.y || 180, 60), s.d, s.x - s.d * 60);
-      if (s.k === 'leg' || s.k === 'hand' || s.k === 'rain') { s.hp = s.k === 'rain' ? 0 : 1; s.done = true; }
+      if (s.k === 'leg' || s.k === 'rebel' || w.drop || s.k === 'rain') { s.hp = s.k === 'rain' ? 0 : 1; s.done = true; }
     }
   }
   shots = shots.filter(s => s.hp > 0 && s.x > -1900 && s.x < 3100 && s.n < 240);
 }
 function drawShot(q) {
   const w = POW[q.k]; cx.save();
-  if (q.k === 'hand') { const g = clamp(q.n / 30, 0, 1); cx.globalAlpha = clamp((92 - q.n) / 14, 0, 1); cx.save(); cx.translate(q.x, FLOOR + 8); cx.scale(g, g); part('fx', 'pool', 0, 0, FXU); cx.restore(); if (q.n > 42) { const y = q.n < 52 ? -760 * (1 - ((q.n - 42) / 10) ** 2) : 0; cx.translate(q.x, FLOOR - 40 + y); part('fx', 'hand', 0, 0, w.z * FXU * .8); } cx.restore(); return; }
+  if (w.drop) { const g = clamp(q.n / 30, 0, 1); cx.globalAlpha = clamp((92 - q.n) / 14, 0, 1); cx.save(); cx.translate(q.x, FLOOR + 8); cx.scale(g, g); part('fx', 'pool', 0, 0, FXU); cx.restore(); if (q.n > 42) { const y = q.n < 52 ? -760 * (1 - ((q.n - 42) / 10) ** 2) : 0; cx.translate(q.x, FLOOR + (q.k === 'hand' ? -40 : 14) + y); if (q.k === 'hand') part('fx', 'hand', 0, 0, w.z * FXU * .8); else part('fxb', q.k + Math.floor(q.n / 5) % w.f, 0, 0, w.z); } cx.restore(); return; }
   cx.translate(q.x, FLOOR - q.y + (w.big ? 24 : w.back ? 6 : 0)); cx.scale(q.d, 1); if (q.k === 'rain') cx.rotate(q.done ? 1.1 : 1.25);
-  part('fx', q.k === 'rain' ? 'arrow' : q.k + (w.f > 1 ? Math.floor(q.n / (q.k === 'glider' ? 9 : 5)) % w.f : ''), 0, 0, w.z); cx.restore();
+  part(w.s || 'fx', q.k === 'rain' ? 'arrow' : q.k + (w.f > 1 ? Math.floor(q.n / (q.k === 'glider' ? 9 : 5)) % w.f : ''), 0, 0, w.z); cx.restore();
 }
 
 // ---------- small paper things that fly around ----------
@@ -244,7 +258,7 @@ function think(f, o) {
     else if (d > 190) f.plan = r < .30 ? 'slash' : r < .72 ? 'near' : r < .84 ? 'back' : 'leap';
     else f.plan = r < .30 ? 'punch' : r < .48 ? 'kick' : r < .58 ? 'low' : r < .70 ? 'slash' : r < .84 ? 'guard' : 'back';
   }
-  const danger = o.st === 'move' && o.mv && o.mv.box && o.n <= o.mv.off && d < o.mv.box[1] + 70 || shots.some(s => s.by === o && Math.sign(f.x - s.x) === s.d && Math.abs(s.x - f.x) < 260 || s.by === o && (s.k === 'rain' || s.k === 'hand') && Math.abs(s.x - f.x) < 150);
+  const danger = o.st === 'move' && o.mv && o.mv.box && o.n <= o.mv.off && d < o.mv.box[1] + 70 || shots.some(s => s.by === o && Math.sign(f.x - s.x) === s.d && Math.abs(s.x - f.x) < 260 || s.by === o && (s.k === 'rain' || POW[s.k].drop) && Math.abs(s.x - f.x) < 150);
   if (danger) { if (!f.saw) { f.saw = 1; f.dodge = Math.random() < R * .8; } } else f.saw = 0;
   if (danger && f.dodge) { c.block = true; return c; }
   const once = k => { if (!f.did) { c[k] = true; f.did = true; } };
@@ -256,25 +270,26 @@ function think(f, o) {
 }
 function mine() {
   if (window.paperFight.bot) return window.paperFight.bot();
+  if (mode === 'level' && key.block) { key.up = key.up || 2; } else if (key.up === 2) key.up = false;
   const c = {x: (key.right ? 1 : 0) - (key.left ? 1 : 0) || stick.x, up: key.up || stick.y < -.55, down: key.down || stick.y > .5, block: key.block};
   for (const k of ['punch', 'kick', 'slash', 'power']) { c[k] = tap[k] > 0; if (tap[k] > 0) tap[k]--; }
   const side = Math.abs(c.x) > .6 ? Math.sign(c.x) : 0; mine.t = (mine.t || 0) + 1;
   if (side && side !== mine.side) { if (side === mine.last && mine.t < 17) c.dash = side; mine.last = side; mine.t = 0; } mine.side = side;
   if (c.up) { if (mine.up) c.up = false; mine.up = true; } else mine.up = false;
-  if (P.st === 'move' || !busy(P)) for (const k of ['punch', 'kick', 'slash', 'power']) if (c[k]) tap[k] = 0;
+  if (mode === 'level' || P.st === 'move' || !busy(P)) for (const k of ['punch', 'kick', 'slash', 'power']) if (c[k]) tap[k] = 0;
   return c;
 }
 
 // ---------- rounds ----------
-let story = null, foe = 'cleo', pick = 'caesar';
+let adv = null, lv = null, foe = 'cleo', pick = 'caesar';
 const Save = {get: () => { try { return JSON.parse(localStorage.getItem('botg-paper') || 'null'); } catch (e) { return null; } }, set: v => { try { localStorage.setItem('botg-paper', JSON.stringify(v)); } catch (e) { /* not kept */ } },
   flag: (k, v) => { try { if (v) localStorage.setItem('botg-paper-' + k, '1'); return !!localStorage.getItem('botg-paper-' + k); } catch (e) { return !!Save['_' + k] || !!(v && (Save['_' + k] = 1)); } }, open: () => Save.flag('open', 1), isOpen: () => Save.flag('open'), saw: () => Save.flag('seen', 1), seen: () => Save.flag('seen')};
 async function begin(who, vs) {
   me = who; foe = vs; stage = WHO[vs][3]; wins = [0, 0]; round = 1; result = null; bag = []; Snd.start(); road = null; $('#road').hidden = true;
-  $('#menu').hidden = true; $('#top').style.visibility = 'hidden'; mode = 'load'; const meet = versus(who, vs);
-  const keep = [who, vs === 'curac' ? vs : vs + '_ink', stage, 'fg_' + stage, 'fx', 'ui', 'cut_' + who, 'cut_' + (vs === 'curac' ? vs : vs + '_ink')];
+  $('#menu').hidden = $('#mapui').hidden = true; goal = adv && !(adv.boss) ? 1 : 2; $('#top').style.visibility = 'hidden'; mode = 'load'; const meet = versus(who, vs);
+  const extra = [who, vs].some(w => (POW[WHO[w][4]] || {}).s) ? ['fxb'] : [], keep = [who, vs === 'curac' ? vs : vs + '_ink', stage, 'fg_' + FRONT[stage], 'fx', 'ui', 'cut_' + who, 'cut_' + (vs === 'curac' ? vs : vs + '_ink'), ...extra];
   for (const k in IMG) if (!keep.some(n => k === n || k.replace(/_?\d$/, '') === n)) delete IMG[k];
-  try { await need([...sheets(who), ...sheets(keep[1]), ...scene(stage), ['fg_' + stage, `fg_${stage}.webp`], ...[keep[6], keep[7]].map(k => [k, k + '.jpg'])]); } catch (e) { $('#vs').hidden = true; $('#load').hidden = false; $('#lt').textContent = `A drawing did not load (${e.message}). Check your connection, then tap here.`; $('#load').onclick = () => { $('#load').onclick = null; $('#load').hidden = true; begin(who, vs); }; return; }
+  try { await need([...sheets(who), ...sheets(keep[1]), ...scene(stage), ...extra.flatMap(sheets), ...(FRONT[stage] ? [['fg_' + FRONT[stage], `fg_${FRONT[stage]}.webp`]] : []), ...[keep[6], keep[7]].map(k => [k, k + '.jpg'])]); } catch (e) { $('#vs').hidden = true; $('#load').hidden = false; $('#lt').textContent = `A drawing did not load (${e.message}). Check your connection, then tap here.`; $('#load').onclick = () => { $('#load').onclick = null; $('#load').hidden = true; begin(who, vs); }; return; }
   await meet();
   $('#vs').hidden = true; $('#top').style.visibility = ''; $('#pause').hidden = false; $('#pad').style.display = touch ? 'block' : 'none'; mode = 'fight'; newRound(); sized(); Snd.music(true, stage);
 }
@@ -295,7 +310,7 @@ function newRound() {
 function endRound(won, how) { phase = 'end'; ph = 0; if (how === 'ko') { slow = 130; flash = 14; Snd.play('last'); } result = {won, how}; nar = nar && nar.cut ? nar : null; curse = null; wins[won ? 0 : 1]++; shots = shots.filter(s => POW[s.k].big); }
 function tick() {
   clock++; drift();
-  if (mode === 'road') { walkOn(); return; }
+  if (mode === 'road') { walkOn(); return; } if (mode === 'level') { levelTick(); return; } if (mode === 'map') return;
   if (cine && ++cine.n > 66) cine = null;
   if (slow > 0 && slow-- % 4) return;
   for (const f of fx) f.n++; fx = fx.filter(f => f.n < 21);
@@ -319,7 +334,7 @@ function tick() {
     if (ph > 60 && !air(L) && L.st !== 'end') { set(L, 'end'); L.vx = 0; L.from = L.an; }
     if (ph === 74) { const won = result.won; Snd.play(won ? 'burn' : 'ink'); setTimeout(() => Snd.play(won ? 'win' : 'lose'), 500); }
     if (L.st === 'end') { const u = ph - 74; if (result.won && !L.boss) { L.an = u < 40 ? 'kneel0' : u < 80 ? 'kneel1' : u < 100 ? 'rise1' : 'idle' + Math.floor(ph / 9) % 8; L.freed = clamp((u - 14) / 50, 0, 1); } else { L.an = result.how === 'ko' ? 'fall2' : 'kneel0'; if (!L.boss) L.ink = clamp(u / 50, 0, 1) * 1.1; L.flat = clamp((u - 60) / 50, 0, 1); } }
-    if (ph > 260) { if (Math.max(...wins) >= 2) finish(); else { round++; newRound(); } }
+    if (ph > 260) { if (Math.max(...wins) >= goal) finish(); else { round++; newRound(); } }
   }
   if (P && phase === 'end' && ph > 60 && Math.abs(P.x - E.x) < 190) { const m = P.x <= E.x ? -2.5 : 2.5; P.x += m; E.x -= m; }
   if (!P) return;
@@ -331,35 +346,37 @@ function tick() {
 function finish() {
   const w = wins[0] > wins[1], you = P.who, them = E.who; boost = 0;
   P = E = null; shots = []; fx = []; bits = []; words = []; nar = null; curse = null; cine = null; slow = 0; Snd.music(false); $('#pause').hidden = true; $('#pad').style.display = 'none';
-  if (story && w) { story.i++; const done = story.i >= story.list.length; if (done) { Save.set(null); Save.open(); } else Save.set(story); setOut(done, them); return; }
-  $('#say').textContent = w ? `${NAME[them]} is free.` : `“And ${NAME[you]} was mine,” the Narrator wrote.${story ? ' Cross it out and try again.' : ''}`; menu();
+  if (adv) { fought(w, them); return; }
+  $('#say').textContent = w ? `${NAME[them]} is free.` : `“And ${NAME[you]} was mine,” the Narrator wrote.`; menu();
 }
 let home = '';
 async function hero(w) {      // the chosen fighter stands on the title page, at home
   const st = WHO[w][3] === 'road' ? 'road' : WHO[w][3], bg = st === 'road' ? 'road' : st + '0'; home = w;
-  try { await need([...sheets('hero_' + w), [bg, bg + '.jpg'], ...(st === 'road' ? [['road_b', 'road_b.webp']] : [['fg_' + st, `fg_${st}.webp`]])]); } catch (e) { return; }
+  try { await need([...sheets('hero_' + w), [bg, bg + '.jpg'], ...(st === 'road' ? [['road_b', 'road_b.webp']] : FRONT[st] ? [['fg_' + FRONT[st], `fg_${FRONT[st]}.webp`]] : [])]); } catch (e) { return; }
   if (home === w && mode === 'menu') { for (const k in IMG) if (k.startsWith('hero_') && !k.startsWith('hero_' + w)) delete IMG[k]; hero.on = w; hero.t = clock; hero.st = st; motes = []; }
 }
-function menu() {      // the title page, or the wall of names after a story fight is lost
-  mode = 'menu'; road = null; $('#road').hidden = true; $('#menu').hidden = false; const on = story && story.i < story.list.length, list = on ? [story.who, ...story.list] : [...CAST, 'harr'], open = Save.isOpen();
-  if (pick === 'harr' && !open) pick = 'caesar';
-  $('#who').innerHTML = list.map(w => `<button data-w="${w}" aria-label="${FULL[w]}${w === 'harr' && !open && !on ? ', locked' : ''}"><img src="card_${w}.jpg?v=${V}" width="150" height="190" alt=""><b>${w === 'harr' && !open && !on ? 'Locked' : NAME[w].replace('the', 'The')}</b></button>`).join('');
-  $('#who').classList.toggle('wall', !!on);
-  [...$('#who').children].forEach((b, i) => {
-    if (on) { b.disabled = true; b.classList.toggle('gone', i - 1 > story.i); b.classList.toggle('now', i - 1 === story.i); if (i - 1 === story.i) requestAnimationFrame(() => b.scrollIntoView({block: 'nearest', inline: 'center'})); }
-    else { const shut = b.dataset.w === 'harr' && !open; b.classList.toggle('gone', shut); b.classList.toggle('now', b.dataset.w === pick); b.onclick = () => { if (shut) { $('#say').textContent = 'Bring everyone home in the story, and Harriet Tubman fights beside you.'; return; } pick = b.dataset.w; Snd.start(); Snd.play('swing'); for (const q of $('#who').children) q.classList.toggle('now', q === b); hero(pick); acts(); }; }
-  });
-  acts(); sized(); hero(on ? story.who : pick);
+const isFree = w => OPEN.includes(w) || Save.flag('free-' + w);
+let foePick = false;
+function menu() {      // the title page
+  mode = 'menu'; adv = null; road = null; lv = null; foePick = false; $('#road').hidden = $('#mapui').hidden = true; $('#menu').hidden = false; $('#top').style.visibility = ''; if (!isFree(pick)) pick = 'caesar'; cards(); acts(); sized(); hero(pick);
+}
+function cards() {
+  $('#who').innerHTML = CAST.map(w => `<button data-w="${w}" aria-label="${FULL[w]}${isFree(w) ? '' : ', locked'}"><img src="card_${w}.jpg?v=${V}" width="150" height="190" alt=""><b>${isFree(w) ? NAME[w] : 'Locked'}</b></button>`).join('');
+  for (const b of $('#who').children) {
+    const w = b.dataset.w, shut = !isFree(w); b.classList.toggle('gone', shut); b.classList.toggle('now', w === pick);
+    b.onclick = () => { Snd.start(); if (shut) { $('#say').textContent = 'This page is still covered in ink. Free them in the adventure first.'; return; } if (foePick) { if (w !== pick) begin(pick, w); return; } pick = w; Snd.play('swing'); for (const q of $('#who').children) q.classList.toggle('now', q === b); hero(pick); };
+  }
 }
 function acts() {
-  const on = story && story.i < story.list.length, old = Save.get(), A = $('#act');
-  A.innerHTML = on ? `<button class="torn" id="go">Fight ${NAME[story.list[story.i]]}</button><button class="torn sm" id="quit">Main menu</button>` : `<button class="torn" id="go">${old && old.list ? 'New story' : 'Story'}</button>${old && old.list ? '<button class="torn" id="more">Continue</button>' : ''}<button class="torn" id="one">One fight</button><button class="torn sm" id="see">Watch the opening</button>`; A.classList.toggle('three', !on && !!(old && old.list));
-  $('#lvl').hidden = !!on;
-  $('#go').onclick = async () => { if (!on) { const r = CAST.filter(w => w !== pick).sort(() => Math.random() - .5); story = {who: pick, list: [...r, 'curac'], i: 0, level}; Save.set(story); if (!Save.seen()) await film(); } begin(story.who, story.list[story.i]); };
-  if (on) { $('#quit').onclick = () => { story = null; $('#say').textContent = HELLO; menu(); }; return; }
-  $('#one').onclick = () => { const r = CAST.filter(w => w !== pick); begin(pick, r[Math.floor(Math.random() * r.length)]); };
-  $('#see').onclick = () => film();
-  if ($('#more')) $('#more').onclick = () => { story = old; setLevel(old.level); begin(story.who, story.list[story.i]); };
+  const old = Save.get(), A = $('#act'), on = old && old.free; $('#lvl').hidden = foePick;
+  if (foePick) {
+    A.innerHTML = '<button class="torn" id="any">Surprise me</button><button class="torn sm" id="back">Back</button>'; $('#say').textContent = `${NAME[pick]} is ready. Now pick who to fight.`;
+    $('#any').onclick = () => { const r = CAST.filter(w => w !== pick && isFree(w)); begin(pick, r[Math.floor(Math.random() * r.length)]); }; $('#back').onclick = () => { $('#say').textContent = HELLO; foePick = false; acts(); }; return;
+  }
+  A.innerHTML = `${on ? '<button class="torn hot" id="more">Continue</button>' : ''}<button class="torn${on ? '' : ' hot'}" id="go">${on ? 'New adventure' : 'Adventure'}</button><button class="torn" id="one">One fight</button><button class="torn sm" id="see">Watch the opening</button>`; A.classList.toggle('three', !!on);
+  $('#go').onclick = async () => { adv = {c: 0, i: 0, who: 'harr', free: ['harr'], level}; Save.set(adv); if (!Save.seen()) await film(); showMap(); };
+  if (on) $('#more').onclick = () => { adv = old; setLevel(old.level); showMap(); };
+  $('#one').onclick = () => { foePick = true; acts(); }; $('#see').onclick = () => film();
 }
 function film() {      // the opening. It ends by itself, or with Skip
   Snd.start(); Save.saw(); const c = $('#cinema'), v = $('#film'); if (!v.src) v.src = 'opening.mp4?v=' + V;
@@ -371,16 +388,16 @@ function film() {      // the opening. It ends by itself, or with Skip
 
 // ---------- the road home, between story fights ----------
 const PACE = 3.4;
-async function setOut(done, freed) {
-  mode = 'load'; $('#load').hidden = false; $('#load h1').textContent = done ? 'Home' : 'The road home'; $('#lt').textContent = 'Lighting the lantern'; $('#top').style.visibility = 'hidden';
-  const sky = done ? 'dawn' : 'road'; for (const k in IMG) if (!/^(fx|ui|march|road|dawn)/.test(k)) delete IMG[k];
-  try { await need([...sheets('march'), [sky, sky + '.jpg'], ...['a', 'b', 'c'].map(k => ['road_' + k, `road_${k}.webp`])]); } catch (e) { $('#lt').textContent = `A drawing did not load (${e.message}). Check your connection, then tap here.`; $('#load').onclick = () => { $('#load').onclick = null; setOut(done, freed); }; return; }
+async function setOut(done, freed, line, after) {
+  mode = 'load'; $('#mapui').hidden = true; $('#load').hidden = false; $('#load h1').textContent = done ? 'Home' : 'The road home'; $('#lt').textContent = 'Lighting the lantern'; $('#top').style.visibility = 'hidden';
+  const sky = done ? 'dawn' : 'road'; for (const k in IMG) if (!/^(fx|ui|march|road|dawn)_?[abc\d]?$/.test(k)) delete IMG[k];
+  try { await need([...sheets('fx'), ...sheets('march'), [sky, sky + '.jpg'], ...['a', 'b', 'c'].map(k => ['road_' + k, `road_${k}.webp`])]); } catch (e) { $('#lt').textContent = `A drawing did not load (${e.message}). Check your connection, then tap here.`; $('#load').onclick = () => { $('#load').onclick = null; setOut(done, freed, line, after); }; return; }
   $('#load').hidden = true; $('#top').style.visibility = '';
-  const free = story.list.slice(0, story.i).filter(w => w !== 'curac'), line = [...(story.who === 'harr' ? [] : [story.who]), ...free.reverse()], n = done ? 0 : 5 + Math.min(3, story.i);
-  road = {line, sky, done, freed, x: 0, n: 0, up: 0, cool: 0, got: 0, lost: 0, dim: 0, total: n, hands: Array.from({length: n}, (_, i) => ({x: 1500 + i * rnd(400, 560) + i * 90, st: 0, n: 0})), over: false};
+  const n = done ? 0 : 5 + Math.min(3, Math.floor(line.length / 2));
+  road = {line, sky, done, freed, after, x: 0, n: 0, up: 0, cool: 0, got: 0, lost: 0, dim: 0, total: n, hands: Array.from({length: n}, (_, i) => ({x: 1500 + i * rnd(400, 560) + i * 90, st: 0, n: 0})), over: false};
   mode = 'road'; $('#road').hidden = false; $('#rgo').hidden = true; $('#road').classList.toggle('done', done); $('#lift').hidden = done; $('#rskip').hidden = done; const q = done ? ['I never lost a passenger.', 'Harriet Tubman, speech, 1896'] : (z => [z[0], `${FULL[freed]}, ${z[1]}`])(pickOne('q' + freed, SAID[freed].q));
   $('#rq').innerHTML = `<span>${q[0]}</span><small>${q[1]}</small>`; $('#rt').textContent = done ? '' : touch ? 'Ink hands grab from the ground. Tap to lift the lantern and burn them.' : 'Ink hands grab from the ground. Press Space or click to lift the lantern and burn them.';
-  if (story.who === 'harr' && done) $('#rt').textContent = ''; Snd.music(true, 'road', true); sized(); if (done) arrive();
+  Snd.music(true, 'road', true); sized(); if (done) arrive();
 }
 function lift() { if (!road || road.over || road.cool > 0) return; road.up = 30; road.cool = 52; Snd.play('cast'); }
 function walkOn() {
@@ -398,12 +415,12 @@ function walkOn() {
 }
 function arrive() {      // the walk is over: what comes next
   const r = road; r.over = true; $('#lift').hidden = $('#rskip').hidden = true; const A = $('#rgo'); A.hidden = false;
-  if (r.done) { $('#rt').textContent = 'Every page has its name back, and the Narrator is out of ink.' + (story.who === 'harr' ? '' : ' Harriet Tubman can fight beside you now.'); A.innerHTML = '<button class="torn" id="rn">Main menu</button>'; $('#rn').onclick = () => { story = null; Snd.music(false); $('#say').textContent = me === 'harr' ? 'Everyone is home. Pick someone new and walk it again.' : 'Everyone is home. Pick Harriet to walk it again in her shoes.'; menu(); }; Snd.play('win'); return; }
-  const n = story.list[story.i]; boost = r.got * 4; $('#rt').textContent = `${r.got === r.total ? 'You burned every hand' : `You burned ${r.got} of ${r.total} hands`}.${r.got ? ' That light goes into the next fight.' : ''} ${n === 'curac' ? 'Only the Narrator is left.' : `${FULL[n]} is still covered in ink.`}`;
-  A.innerHTML = `<button class="torn" id="rn">Fight ${NAME[n]}</button><button class="torn sm" id="rm">Save and stop</button>`; $('#rn').onclick = () => begin(story.who, n); $('#rm').onclick = () => { story = null; Snd.music(false); $('#say').textContent = HELLO; menu(); };
+  if (r.done) { $('#rt').textContent = 'Every page has its name back, and the Narrator is out of ink. Everyone you freed can fight on the title page now.'; A.innerHTML = '<button class="torn" id="rn">Main menu</button>'; $('#rn').onclick = () => { Snd.music(false); $('#say').textContent = 'Everyone is home. Thank you for walking with them.'; menu(); }; Snd.play('win'); return; }
+  boost = r.got * 4; $('#rt').textContent = `${r.got === r.total ? 'You burned every hand' : `You burned ${r.got} of ${r.total} hands`}.${r.got ? ' That light goes into the next fight.' : ''}`;
+  A.innerHTML = '<button class="torn hot" id="rn">Back to the book</button>'; $('#rn').onclick = () => { Snd.music(false); r.after(boost); };
 }
 function setLevel(l) { level = l; for (const q of $('#lvl').children) q.classList.toggle('on', +q.dataset.l === l); }
-const HELLO = 'The Narrator’s ink controls everyone in history. Free them, and walk them home with Harriet Tubman.';
+const HELLO = 'The Narrator tore everyone out of history. Travel through his book with Harriet Tubman and put their names back.';
 
 // ---------- drawing ----------
 const buf = document.createElement('canvas'); buf.width = 760; buf.height = 620; const bx = buf.getContext('2d');
@@ -435,17 +452,17 @@ function write(t, x, y, z, font, col, al = 'left') { cx.font = `${z}px ${font}`;
 // ---------- light, weather, and things close to the camera ----------
 const GLOW = {}; for (const [k, c] of [['fire', '255,150,50'], ['gold', '255,205,110'], ['ink', '150,80,255'], ['blue', '120,210,230']]) { const g = document.createElement('canvas'); g.width = g.height = 128; const q = g.getContext('2d'), r = q.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, `rgba(${c},.9)`); r.addColorStop(.35, `rgba(${c},.34)`); r.addColorStop(1, `rgba(${c},0)`); q.fillStyle = r; q.fillRect(0, 0, 128, 128); GLOW[k] = g; }
 function glow(k, x, y, r, a) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(a, 0, 1); cx.drawImage(GLOW[k], x - r, y - r, r * 2, r * 2); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
-const AIR = {rome: 'ember', castle: 'ember', nile: 'ember', snow: 'snow', mali: 'gold', hall: 'dust', throne: 'ink', road: 'dust'}, LIT = {fire: ['fire', 190, 70], blaze: ['fire', 330, 150], star: ['gold', 170, 20], train: ['gold', 360, 150], car: ['gold', 260, 120], coin: ['gold', 100, 20], dune: ['gold', 300, 130], wave: ['blue', 300, 150], blob: ['ink', 150, 20], hand: ['ink', 260, 120], tank: ['fire', 220, 90]};
+const AIR = {rome: 'ember', castle: 'ember', nile: 'ember', snow: 'snow', mali: 'gold', hall: 'dust', throne: 'ink', road: 'dust', temple: 'ember', arena: 'dust', fire: 'ember', deck: 'snow', sand: 'gold', night: 'dust'}, LIT = {fire: ['fire', 190, 70], blaze: ['fire', 330, 150], star: ['gold', 170, 20], train: ['gold', 360, 150], car: ['gold', 260, 120], coin: ['gold', 100, 20], dune: ['gold', 300, 130], wave: ['blue', 300, 150], blob: ['ink', 150, 20], hand: ['ink', 260, 120], tank: ['fire', 220, 90], keg: ['fire', 130, 60], scarab: ['gold', 140, 20], note: ['gold', 120, 20], pship: ['blue', 330, 160], chariot: ['gold', 280, 120], burn: ['fire', 380, 170], lander: ['fire', 300, 60]};
 function drift() {
-  if (calm) return; const k = AIR[mode === 'menu' ? hero.st : mode === 'road' ? 'road' : stage]; if (!k) return;
+  if (calm) return; const k = AIR[mode === 'menu' ? hero.st : mode === 'road' ? 'road' : mode === 'map' ? 'night' : stage]; if (!k) return;
   if (motes.length < 34 && clock % 3 === 0) motes.push({x: rnd(-60, 1340), y: k === 'snow' ? -20 : k === 'ember' || k === 'ink' ? 740 : rnd(80, 640), vx: k === 'snow' ? rnd(-2.4, -.8) : rnd(-.6, 1), vy: k === 'snow' ? rnd(1.6, 3.4) : k === 'ember' ? rnd(-3.2, -1.3) : k === 'ink' ? rnd(-1.8, -.7) : rnd(-.3, .3), s: rnd(2.2, k === 'dust' ? 4 : 6.4), a: rnd(0, 6), n: 0, life: rnd(150, 330), k});
-  for (const m of motes) { m.n++; m.x += m.vx + Math.sin(m.n * .05 + m.a) * .7 - (mode === 'road' ? PACE * .8 : 0); m.y += m.vy; } motes = motes.filter(m => m.n < m.life && m.y > -40 && m.y < 780);
+  for (const m of motes) { m.n++; m.x += m.vx + Math.sin(m.n * .05 + m.a) * .7 - (mode === 'road' ? PACE * .8 : mode === 'level' ? lv.dx * .5 : 0); m.y += m.vy; } motes = motes.filter(m => m.n < m.life && m.y > -40 && m.y < 780); if (mode === 'level') for (const m of motes) { if (m.x < -80) m.x += 1440; if (m.x > 1380) m.x -= 1440; }
 }
 const MOTE = {ember: ['#ff9a3a', '#ffcf6a', '#d8481c'], snow: ['#f4f2ec', '#d8dce6', '#ffffff'], gold: ['#f0bd55', '#ffe08a', '#caa03c'], dust: ['#ffd9a0', '#c4a878', '#f5e9cf'], ink: ['#8a4ad8', '#5a2a86', '#2c1044']};
 function weather() { for (const m of motes) { cx.save(); cx.translate(m.x - (camX - 640) * .2, m.y); cx.rotate(m.a + m.n * .04); cx.globalAlpha = Math.min(1, m.n / 20, (m.life - m.n) / 30) * (m.k === 'dust' ? .45 : .85); cx.fillStyle = MOTE[m.k][Math.floor(m.a) % 3]; cx.beginPath(); cx.moveTo(-m.s, -m.s * .4); cx.lineTo(m.s * .3, -m.s); cx.lineTo(m.s, m.s * .2); cx.lineTo(-m.s * .2, m.s * .8); cx.fill(); cx.restore(); } }
 const veil = [1, 1];
 function near(st) {      // the side pieces fade when a fighter goes behind them, so nobody is ever hidden
-  const im = IMG['fg_' + st]; if (!im) return; const x0 = 640 - 896 - (camX - 640) * .34, y0 = -276, w = im.width, h = im.height, cut = Math.round(h * .94), kx = 1792 / w, ky = 1008 / h, f = P && mode === 'fight' ? [P.x, E.x] : [640];
+  const im = IMG['fg_' + FRONT[st]]; if (!im) return; const x0 = 640 - 896 - (camX - 640) * .34, y0 = -276, w = im.width, h = im.height, cut = Math.round(h * .94), kx = 1792 / w, ky = 1008 / h, f = P && mode === 'fight' ? [P.x, E.x] : [640];
   const go_ = [Math.min(...f) < 400 ? .06 : 1, Math.max(...f) > 880 ? .06 : 1]; for (const i of [0, 1]) { veil[i] += (go_[i] - veil[i]) * .14; cx.globalAlpha = veil[i]; cx.drawImage(im, i * w / 2, 0, w / 2, cut, x0 + i * 896, y0, 896, cut * ky); }
   cx.globalAlpha = 1; cx.drawImage(im, 0, cut, w, h - cut, x0, y0 + cut * ky, w * kx, (h - cut) * ky);
 }
@@ -469,7 +486,7 @@ function hud(vw) {      // drawn in its own flat space, vw wide
     const low = f.hp < 25 && clock % 24 < 12; fill(f.show, '#6a34aa', 4); fill(f.hp, low ? '#ff6a3a' : i ? '#a82c1c' : '#d8922e', 5 + i, i ? '#d85a3a' : '#ffcf72');
     const jx = f.st === 'stun' || f.st === 'fall' ? 3 * Math.sin(clock * 1.7) : 0; medal(f.sheet, (i ? vw - 8 - M : 8 + M) + jx, y + 26, M);
     write(vw < 800 ? NAME[f.who].replace('the', 'The') : FULL[f.who], i ? L + bw - 6 : L + 6, y + 56, 22, 'Title', '#f5e9cf', i ? 'right' : 'left');
-    for (let q = 0; q < 2; q++) { cx.beginPath(); const X = i ? L + 10 + q * 24 : L + bw - 10 - q * 24, on = q < wins[i]; for (let z = 0; z < 10; z++) { const r = z % 2 ? 5 : 10.5, a = z * .628 - 1.571; cx.lineTo(X + r * Math.cos(a), y + 48 + r * Math.sin(a)); } cx.closePath(); cx.fillStyle = on ? (i ? '#a86aff' : '#ffc45a') : '#0009'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#c4a878'; cx.stroke(); }
+    for (let q = 0; q < goal; q++) { cx.beginPath(); const X = i ? L + 10 + q * 24 : L + bw - 10 - q * 24, on = q < wins[i]; for (let z = 0; z < 10; z++) { const r = z % 2 ? 5 : 10.5, a = z * .628 - 1.571; cx.lineTo(X + r * Math.cos(a), y + 48 + r * Math.sin(a)); } cx.closePath(); cx.fillStyle = on ? (i ? '#a86aff' : '#ffc45a') : '#0009'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#c4a878'; cx.stroke(); }
   }
   cx.save(); cx.shadowColor = '#000a'; cx.shadowBlur = 8; cx.shadowOffsetY = 3; strip(cx, vw / 2 - 32, y - 5, 64, 48, '#c4a878', 12); cx.restore(); write(String(timer), vw / 2, y + 32, 36, 'Title', timer < 11 ? '#b8281c' : '#2a1216', 'center');
   const gx = 16, gy = 98, gw = Math.min(270, vw * .34), full = P.gauge >= 100; strip(cx, gx - 4, gy - 4, gw + 8, 24, '#8a6a4a', 9); strip(cx, gx - 1, gy - 1, gw + 2, 18, '#160620', 8); if (P.gauge > 2) { strip(cx, gx, gy, gw * P.gauge / 100, 16, full ? (clock % 20 < 10 ? '#fff0c0' : '#ffb040') : '#e0761e', 7); strip(cx, gx, gy + 1, gw * P.gauge / 100, 5, '#ffcf72', 3); } if (full && !calm) glow('gold', gx + gw / 2, gy + 8, gw * .62, .28 + .16 * Math.sin(clock * .15));
@@ -490,7 +507,7 @@ function drawNar(vw) {
 }
 function draw() {
   const dpr = cv.width / W;
-  if (mode === 'menu') { drawMenu(dpr); return; } if (mode === 'road') { drawRoad(dpr); return; }
+  if (mode === 'menu') { drawMenu(dpr); return; } if (mode === 'road') { drawRoad(dpr); return; } if (mode === 'level') { drawLevel(dpr); return; } if (mode === 'map') { drawMap(dpr); return; }
   let vw = 1280, vh = vw / VA, vx = 0, vy = 0;
   const wide = Math.min(1280, 720 * VA), inFight = mode === 'fight' && P; if (!inFight) return;
   const d = Math.abs(P.x - E.x), last = slow > 0 && !calm, L = result && (result.won ? E : P), zt = last ? .74 : cine && !calm ? .8 : clamp((d + 520) / wide, portrait ? .8 : Math.max(.74, nar ? .9 : 0, E.boss ? .84 : 0), 1) * (phase === 'end' && ph > 70 ? .84 : phase === 'intro' && ph < 70 ? .84 : 1);
@@ -520,7 +537,7 @@ function draw() {
   {
     for (const w of words) if (w.big) big('w_crossed', fw / 2, fh * .47, w.n < 6 ? .5 + w.n * .1 : 1.05, clamp((80 - w.n) / 16, 0, 1));
     const pop = u => u < 7 ? 2 - u / 7 : 1;
-    if (phase === 'intro') { if (ph < 72) big(E.boss && round === 1 ? 'w_final' : 'w_round' + Math.min(3, round), fw / 2, fh * .36, pop(ph)); else big('w_fight', fw / 2, fh * .36, pop(ph - 72)); }
+    if (phase === 'intro') { if (ph < 72) goal > 1 && big(E.boss && round === 1 ? 'w_final' : 'w_round' + Math.min(3, round), fw / 2, fh * .36, pop(ph)); else big('w_fight', fw / 2, fh * .36, pop(ph - 72)); }
     if (phase === 'end') { if (result.how === 'time' && ph < 70) big('w_time', fw / 2, fh * .36, pop(ph)); if (ph > 74) { big(result.won ? (E.boss ? 'w_crossed' : 'w_free') : 'w_inked', fw / 2, fh * .40, pop(ph - 74)); const t = result.won ? (E.boss ? 'His own ink takes him.' : P.hp > 99 ? 'Not one drop of ink on you.' : `The ink lets go of ${NAME[E.who]}.`) : `The ink takes ${NAME[P.who]}.`; if (ph > 100) { cx.font = '26px Cap'; const w = cx.measureText(t).width + 50; strip(cx, fw / 2 - w / 2, fh * .52, w, 44, '#1c0c12e6', 5); write(t, fw / 2, fh * .52 + 31, 26, 'Cap', '#ffe2b0', 'center'); } } }
     if (mode === 'fight' && paused) { cx.fillStyle = '#0a0410b0'; cx.fillRect(0, 0, fw, fh); write('Paused', fw / 2, fh / 2, 54, 'Title', '#f5e9cf', 'center'); }
   }
@@ -572,10 +589,11 @@ function drawGrab(h) {      // a hand of ink pushing up through the road
 let touch = matchMedia('(pointer: coarse)').matches, paused = false; const stick = {x: 0, y: 0, id: null};
 let fine = 1;
 function sized() {
+  const play = mode === 'fight' || mode === 'level' || mode === 'load' && lv;
   const r = $('#app').getBoundingClientRect(), aw = r.width, ah = r.height; portrait = ah > aw * 1.05; short = !portrait && ah < 480;
-  VA = portrait ? .98 : clamp(aw / ah, 1.2, 16 / 9); W = Math.round(Math.min(aw, ah * VA)); if (portrait) { if (mode === 'menu') VA = clamp(aw / (ah * .44), .8, 1.7); else if (mode === 'road') VA = clamp(aw / (ah * .56), .72, 1.7); W = Math.round(mode === 'fight' ? Math.min(aw, ah * .58 * VA) : aw); } else if (mode !== 'fight') { VA = clamp(aw / ah, 1.2, 2.3); W = Math.round(Math.min(aw, ah * VA)); } H = Math.round(W / VA);
-  const top = portrait ? (mode === 'fight' ? 48 : 0) : (ah - H) / 2, left = (aw - W) / 2, d = Math.min(2, devicePixelRatio || 1, 1800 / W) * fine; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.cssText = `left:${left}px;top:${top}px;width:${W}px;height:${H}px`;
-  $('#top').style.cssText = mode === 'fight' ? (portrait ? 'right:6px;top:2px' : 'left:50%;transform:translateX(-50%);bottom:4px;top:auto;right:auto') : `right:4px;top:${portrait && mode === 'menu' ? Math.round(H * .3) : 2}px;flex-direction:column;align-items:flex-end;gap:0`; const mt = portrait ? top + H : 0; $('#menu').style.top = $('#road').style.top = mt + 'px'; document.body.classList.toggle('tall', portrait); document.body.classList.toggle('low', short);
+  VA = portrait ? .98 : clamp(aw / ah, 1.2, 16 / 9); W = Math.round(Math.min(aw, ah * VA)); if (portrait) { if (mode === 'menu') VA = clamp(aw / (ah * .44), .8, 1.7); else if (mode === 'map') VA = clamp(aw / (ah * .54), .7, 1.7); else if (mode === 'road') VA = clamp(aw / (ah * .56), .72, 1.7); W = Math.round(play ? Math.min(aw, ah * .58 * VA) : aw); } else if (!play) { VA = clamp(aw / ah, 1.2, 2.3); W = Math.round(Math.min(aw, ah * VA)); } H = Math.round(W / VA);
+  const top = portrait ? (play ? 48 : 0) : (ah - H) / 2, left = (aw - W) / 2, d = Math.min(2, devicePixelRatio || 1, 1800 / W) * fine; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.cssText = `left:${left}px;top:${top}px;width:${W}px;height:${H}px`;
+  $('#top').style.cssText = play ? (portrait ? 'right:6px;top:2px' : 'left:50%;transform:translateX(-50%);bottom:4px;top:auto;right:auto') : `right:4px;top:${portrait && mode === 'menu' ? Math.round(H * .3) : 2}px;flex-direction:column;align-items:flex-end;gap:0`; const mt = portrait ? top + H : 0; $('#menu').style.top = $('#road').style.top = $('#mapui').style.top = mt + 'px'; document.body.classList.toggle('jumping', mode === 'level'); document.body.classList.toggle('tall', portrait); document.body.classList.toggle('low', short);
   const pad = $('#pad'), py = portrait ? top + H + 6 : 0, ph_ = portrait ? ah - py : ah, u = portrait ? Math.min(aw / 7.2, ph_ / 5.1) : clamp(ah / 6.2, 50, 82); pad.style.cssText += `;left:0;top:${py}px;width:${aw}px;height:${ph_}px;pointer-events:none`;
   const st = $('#stick'), z = u * 2.7, cy = portrait ? ph_ / 2 : ph_ - z / 2 - 12; st.style.cssText = `left:${10}px;top:${cy - z / 2}px;width:${z}px;height:${z}px;pointer-events:auto`;
   const A = {punch: [-3.42, -.55, 1.32], kick: [-2.0, -.10, 1.32], slash: [-.72, -.72, 1.32], power: [-2.12, -1.52, 1.32], block: [-3.0, .92, 1.5]}, oy = portrait ? ph_ / 2 + u * .2 : ph_ - u * 1.85;
@@ -593,18 +611,18 @@ for (const b of document.querySelectorAll('.b')) {
   for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, off);
 }
 const KEYS = {ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', Space: 'up', ArrowDown: 'down', KeyS: 'down', KeyJ: 'punch', KeyK: 'kick', KeyL: 'slash', KeyU: 'power', KeyI: 'block', ShiftLeft: 'block', ShiftRight: 'block'};
-addEventListener('keydown', e => { if (mode === 'road' && ['Space', 'KeyJ', 'KeyU', 'ArrowUp', 'KeyW'].includes(e.code) && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) lift(); return; } if (mode !== 'fight') return; if (e.code === 'Escape' || e.code === 'KeyP') { pause(!paused); return; } const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return; if (['punch', 'kick', 'slash', 'power'].includes(k)) tap[k] = 9; else key[k] = true; });
+addEventListener('keydown', e => { if (mode === 'road' && ['Space', 'KeyJ', 'KeyU', 'ArrowUp', 'KeyW'].includes(e.code) && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) lift(); return; } if (mode === 'map' && e.code === 'Enter' && e.target.tagName !== 'BUTTON') { $('#mgo').click(); return; } if (mode !== 'fight' && mode !== 'level') return; if (e.code === 'Escape' || e.code === 'KeyP') { pause(!paused); return; } const k = KEYS[e.code]; if (!k) return; e.preventDefault(); if (e.repeat) return; if (['punch', 'kick', 'slash', 'power'].includes(k)) tap[k] = 9; else key[k] = true; });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) key[k] = false; });
 let gp = {};
 function pads() { const g = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (!g) return; const b = i => g.buttons[i] && g.buttons[i].pressed, ax = g.axes[0] || 0, ay = g.axes[1] || 0, now = {punch: b(0), kick: b(1), slash: b(2), power: b(3)}; for (const k in now) { if (now[k] && !gp[k]) tap[k] = 9; } gp = now; key.block = b(5) || b(4); key.left = ax < -.4 || b(14); key.right = ax > .4 || b(15); key.up = ay < -.6 || b(12); key.down = ay > .5 || b(13); }
 $('#road').addEventListener('pointerdown', e => { if (!e.target.closest('button')) lift(); }); cv.addEventListener('pointerdown', () => lift()); $('#lift').addEventListener('pointerdown', e => { e.preventDefault(); lift(); }); $('#rskip').onclick = () => { if (road && !road.over) { for (const h of road.hands) if (h.st !== 2) { h.st = 2; h.n = 99; } arrive(); } };
-function pause(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; Snd.music(!v && mode === 'fight', stage); }
+function pause(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; Snd.music(!v && (mode === 'fight' || mode === 'level'), stage); $('#leave').hidden = !(v && adv); }
 $('#pause').onclick = () => pause(!paused);
 $('#snd').onclick = () => { Snd.start(); $('#snd').textContent = Snd.toggle() ? 'Sound on' : 'Sound off'; };
 for (const b of $('#lvl').children) b.onclick = () => setLevel(+b.dataset.l);
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touch = true; if (mode === 'fight') $('#pad').style.display = 'block'; sized(); } }, true);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touch) { touch = true; if (mode === 'fight' || mode === 'level') $('#pad').style.display = 'block'; sized(); } }, true);
 addEventListener('resize', sized); addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'fight') pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (mode === 'fight' || mode === 'level')) pause(true); });
 addEventListener('blur', () => { for (const k in key) key[k] = false; });
 
 // ---------- load, then run ----------
@@ -626,5 +644,5 @@ async function need(files) {
 Promise.all([need([...sheets('fx'), ...sheets('ui')]), ...['Ink', 'Title', 'Cap'].map(f => document.fonts.load('20px ' + f).catch(() => 0))]).then(() => {
   mode = 'menu'; $('#load').hidden = true; $('#say').textContent = HELLO; if (!location.hostname.endsWith('github.io')) $('#home').hidden = true; menu(); requestAnimationFrame(t => { last = t; loop(t); });
 }).catch(e => { $('#lt').textContent = 'A drawing did not load (' + e.message + '). Reload the page to try again.'; });
-window.paperFight = {mind: () => think(P, E), setOut, lift, setLevel, story: v => { story = v; }, get s() { return {mode, phase, ph, round, wins, timer, P, E, nar, curse, shots, level, story, stage, road, cine, slow, hero: hero.on}; }, tick, draw, key, tap, think, begin, set: (f, v) => Object.assign(f, v), narrate: id => { bag = [LINES.find(l => l.id === id)]; narIn = 1; nar = null; }};
-}
+$('#leave').onclick = () => { paused = false; $('#pause').textContent = 'Pause'; $('#leave').hidden = $('#pause').hidden = true; $('#pad').style.display = 'none'; P = E = null; Snd.music(false); shots = []; fx = []; bits = []; words = []; nar = curse = cine = null; slow = 0; showMap(); };
+window.paperFight = {mind: () => think(P, E), lift, setLevel, setOut, showMap, startLevel, menu, get s() { return {mode, phase, ph, round, wins, goal, timer, P, E, nar, curse, shots, level, adv, lv, stage, road, cine, slow, paused, hero: hero.on}; }, adv: v => { adv = v; }, tick, draw, key, tap, think, begin, narrate: id => { bag = [LINES.find(l => l.id === id)]; narIn = 1; nar = null; }};
