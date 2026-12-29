@@ -9,7 +9,7 @@ const WHO = {      // everyone in the game: name, short name, she or he, home, s
 };
 const FULLP = {caesar: 'March of the legion', cleo: 'The Nile stands up', joan: 'The banner burns', tomoe: 'A sky of arrows', musa: 'A river of gold', leo: 'The armored car', curac: 'The last word', harr: 'Never off the track', rames: 'The charge at Kadesh', spart: 'Seventy broke out', nero: 'His song for Rome', beard2: 'The black sail', neil: 'The Eagle lands'};
 const CAST = ['caesar', 'cleo', 'joan', 'tomoe', 'musa', 'leo', 'harr', 'rames', 'spart', 'nero', 'beard2', 'neil'], OPEN = CAST.slice(0, 7), FRONT = {rome: 'rome', nile: 'nile', castle: 'castle', snow: 'snow', mali: 'mali', hall: 'hall', throne: 'throne', temple: 'mali', arena: 'rome', fire: 'rome'}, NAME = {}, FULL = {}; for (const k in WHO) { FULL[k] = WHO[k][0]; NAME[k] = WHO[k][1]; }
-const V = 6;      // release number, so phones keep the files they already have
+const V = 7;      // release number, so phones keep the files they already have
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = u => u * u * (3 - 2 * u), rnd = (a, b) => a + Math.random() * (b - a);
 const IMG = {};

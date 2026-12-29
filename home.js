@@ -1,6 +1,6 @@
 // the walk home at the top of the page, drawn from the same paper as the game
 {
-const cv = document.querySelector('#walk'), cx = cv.getContext('2d'), V = 6, IMG = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = document.querySelector('#walk'), cx = cv.getContext('2d'), V = 7, IMG = {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LINE = ['caesar', 'joan', 'rames', 'cleo', 'beard2', 'tomoe', 'neil', 'musa'], FLOOR = 652, motes = Array.from({length: 26}, () => ({x: Math.random() * 1700, y: Math.random() * 700, s: 1.6 + Math.random() * 2.6, a: Math.random() * 6}));
 let Z = .7, W = 0, H = 0, x = 0, n = 0, seen = true, last = 0;
 const load = (k, u) => new Promise(ok => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = ok; i.src = u + '?v=' + V; });
