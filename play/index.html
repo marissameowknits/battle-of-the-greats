@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Battle of the Greats: play</title>
-<meta name="claude:search" content="A playable one-on-one fighting game made of dark torn paper. An adventure through a torn book: travel through three chapters with Harriet Tubman, jump ink pools, fight ink creatures, find the four pieces of each name, then fight to free that person and play as them. The villain, the Narrator, writes lines in ink during fights. Also has a one fight mode with twelve fighters and an opening film.">
+<meta name="claude:search" content="A playable one-on-one fighting game made of dark torn paper. An adventure through a torn book: travel through five chapters with Harriet Tubman, jump ink pools, dodge lightning, fight ink creatures, ride Alexander’s horse through a storm, find the four pieces of each name, then fight to free that person and play as them. The villain, the Narrator, writes lines in ink during fights. Also has a one fight mode with twenty fighters and an opening film.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 @font-face{font-family:Ink;src:url(botgink.woff2)}
@@ -9,7 +9,7 @@
 @font-face{font-family:Cap;src:url(botgcaption.woff2)}
 :root{color-scheme:dark;--night:#0f0815;--paper:#c4a878;--dark:#2a1216;--fire:#e9892c;--cream:#f5e9cf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--night) url(page.jpg?v=7) center/cover;color:var(--cream);font:17px/1.4 Cap,Georgia,serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--night) url(page.jpg?v=8) center/cover;color:var(--cream);font:17px/1.4 Cap,Georgia,serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 canvas{position:absolute;left:0;top:0;display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
@@ -19,19 +19,21 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #menu{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 14px 20px;margin-left:44%}
 .tall #menu{margin-left:0;justify-content:space-evenly;padding:8px 12px 10px;gap:8px}
 #menu p{margin:0;text-align:center;text-wrap:balance;text-shadow:0 2px 6px #000,0 0 14px #000;max-width:34em}
-#who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;max-width:620px;padding:4px}
-.tall #who,.low #who{flex-wrap:nowrap;justify-content:safe center;max-width:100%;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
-#who{flex:none}#who button{flex:none;width:clamp(62px,10.6vh,108px);position:relative;filter:brightness(.72) saturate(.8)}
-#who img{display:block;width:100%;height:auto;clip-path:polygon(2% 3%,30% 0,64% 3%,98% 0,100% 40%,97% 72%,100% 98%,60% 100%,34% 97%,0 100%,3% 60%,0 30%)}
+#who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 9px;max-width:680px;padding:4px}
+.tall #who,.low #who{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);justify-content:safe center;max-width:100%;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.low #who{grid-template-rows:auto}
+#who{flex:none}#who button{flex:none;width:clamp(54px,9.6vh,92px);position:relative;filter:brightness(.72) saturate(.8)}
+#who i{display:block;aspect-ratio:1;background-size:168%;background-position:46% 5%}#who img{display:block;width:100%;height:auto}#who i,#who img{clip-path:polygon(2% 3%,30% 0,64% 3%,98% 0,100% 40%,97% 72%,100% 98%,60% 100%,34% 97%,0 100%,3% 60%,0 30%)}
 #who b{display:block;font:clamp(11px,1.5vh,14px)/1.15 Title,Georgia,serif;margin-top:4px;text-shadow:0 1px 5px #000}
 #who .now{filter:none}#who .now::after{content:"";position:absolute;inset:auto 12% -4px;height:5px;background:var(--fire);clip-path:polygon(0 20%,30% 0,70% 30%,100% 0,97% 100%,50% 80%,3% 100%)}
 #who button:focus-visible{outline:3px solid var(--fire)}
 #who.wall button{filter:none;cursor:default}#who.wall .gone{filter:brightness(.16) saturate(0)}#who.wall .now{filter:brightness(.6) sepia(1) hue-rotate(220deg) saturate(2.4)}
+#who.book{max-width:100%}#who.book button{width:clamp(96px,15.6vh,150px);filter:none}#who.book img{height:auto}#who.book .gone{filter:brightness(.3) saturate(.2)}#who.book b{font-size:clamp(13px,1.9vh,17px)}.tall #who.book{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;touch-action:auto}.tall #who.book button{width:min(27.5vw,150px)}.low #who.book button{width:74px}.low #who.book{gap:6px}.low #who.book b{font-size:11px}
+.riding #stick,.riding .b[data-k=punch],.riding .b[data-k=kick],.riding .b[data-k=slash]{display:none}
 #act,#lvl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #act button{min-width:132px;min-height:52px;font:21px/1.1 Title,Georgia,serif;padding:8px 18px}#act .sm{font-size:16px;min-width:110px}
 #lvl button{min-width:88px;min-height:44px;padding:4px 12px;opacity:.86}
 #lvl .on{opacity:1}
-.tall #keys,.low #keys{display:none}.tall #who button{width:72px}.tall #menu{gap:5px}.tall #act button{min-width:118px;min-height:50px;font-size:20px;padding:8px 14px}.tall #act.three button{min-width:96px;font-size:17px;padding:8px 10px}
+.tall #keys,.low #keys{display:none}.tall #who button{width:54px}.tall #who{gap:5px 9px;padding:2px 4px}.tall #menu{gap:5px}.tall #act button{min-width:118px;min-height:50px;font-size:20px;padding:8px 14px}.tall #act.three button{min-width:88px;font-size:17px;padding:8px 9px}.tall #act.three{gap:8px 6px}
 .tall #act #see,.low #act #see{background:none;color:var(--cream);clip-path:none;text-decoration:underline;text-underline-offset:4px;font:16px/1 Cap,Georgia,serif;min-height:44px}.tall #act #see{flex-basis:100%;min-height:36px;padding:0;order:9}.tall #act{gap:8px 10px}
 #pad{position:absolute;display:none;touch-action:none}
 #stick{position:absolute;border-radius:50%;background:radial-gradient(#3a2446,#1c0f26 70%);border:3px solid #c4a87877;box-shadow:0 5px 14px #000a,inset 0 4px 14px #000a;touch-action:none}
@@ -58,12 +60,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #mapui h2{margin:0;font:clamp(22px,3.4vmin,34px)/1.1 Title,Georgia,serif;color:#ffcf72;text-shadow:0 2px 8px #000}#mapui p{margin:0;max-width:34em;text-wrap:balance;text-shadow:0 2px 6px #000,0 0 14px #000}#mwl{font-size:15px;opacity:.9}
 #mw{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;touch-action:pan-x;scrollbar-width:none;justify-content:safe center;padding:3px}.tall #mw{flex-wrap:nowrap;overflow-x:auto}#mw button{flex:none;opacity:.62;border-radius:50%}#mw i{display:block}#mw .now{opacity:1;box-shadow:0 0 0 3px var(--fire)}#mw button:focus-visible{outline:3px solid #fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}.row button{min-width:150px;min-height:54px;font:21px/1.1 Title,Georgia,serif;padding:8px 20px}.row .sm{font-size:16px;min-width:110px}
-.torn.hot{background:linear-gradient(170deg,#ffe6a8,#ffb040 50%,#e9892c)}.b .j{display:none}.jumping .b .j{display:block}.jumping .b .g{display:none}
+.torn.hot{background:linear-gradient(170deg,#ffe6a8,#ffb040 50%,#e9892c)}.b .j{display:none}.jumping .b .j{display:block}.jumping .b .g{display:none}.b .r{display:none}.riding .b .r{display:block}.riding .b[data-k=power] .j{display:none}
 #road{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:64px 14px 16px;touch-action:none}.tall #road{justify-content:space-evenly;padding:8px 14px 14px}
 #rb{margin-top:auto;display:flex;gap:12px;align-items:center}.tall #rb{margin-top:0;flex-direction:column}
 #rq{margin:0;background:var(--paper);color:var(--dark);padding:12px 26px 10px;text-align:center;max-width:min(92%,34em);clip-path:polygon(0 6%,12% 0,30% 5%,52% 1%,74% 6%,100% 0,99% 50%,100% 95%,80% 100%,58% 95%,34% 100%,14% 95%,1% 100%);font:clamp(21px,3.4vmin,32px)/1.2 Ink,Georgia,serif}
 #rt{margin:0;text-align:center;text-wrap:balance;max-width:34em;text-shadow:0 2px 6px #000,0 0 14px #000}#rt:empty{display:none}
 #road.done{padding-top:26vh}.tall #road.done{padding-top:8px}
+#road.done #rt{margin-top:auto;background:#1c0c12e6;padding:9px 20px;clip-path:polygon(0 6%,30% 0,64% 5%,100% 0,99% 94%,70% 100%,36% 95%,1% 100%)}
+#road.done #rb{margin-top:0}.tall #road.done #rt{margin-top:0}
 #rgo .hot{background:linear-gradient(170deg,#ffe6a8,#ffb040 50%,#e9892c)}
 #rgo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#rgo button,#lift{min-width:150px;min-height:54px;font:21px/1.1 Title,Georgia,serif;padding:8px 20px}#rgo .sm,#rskip{font-size:16px;min-width:110px}#rskip{min-height:44px;opacity:.85;text-shadow:0 1px 4px #000}
 .tall #rgo .sm{background:none;color:var(--cream);clip-path:none;text-decoration:underline;text-underline-offset:4px;font:16px/1 Cap,Georgia,serif;min-height:40px;flex-basis:100%}
@@ -82,7 +86,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div id="app">
  <canvas id="c"></canvas>
  <div id="pad"><div id="stick"><div id="nub"></div></div>
-  <button class="b" data-k="punch"><img src="ic_punch.webp?v=7" alt=""><span>Punch</span></button><button class="b" data-k="kick"><img src="ic_kick.webp?v=7" alt=""><span>Kick</span></button><button class="b" data-k="slash"><img src="ic_slash.webp?v=7" alt=""><span>Slash</span></button><button class="b" data-k="power"><img src="ic_power.webp?v=7" alt=""><span>Power</span></button><button class="b" data-k="block"><img class="g" src="ic_block.webp?v=7" alt=""><span class="g">Block</span><img class="j" src="ic_jump.webp?v=7" alt=""><span class="j">Jump</span></button></div>
+  <button class="b" data-k="punch"><img src="ic_punch.webp?v=8" alt=""><span>Punch</span></button><button class="b" data-k="kick"><img src="ic_kick.webp?v=8" alt=""><span>Kick</span></button><button class="b" data-k="slash"><img src="ic_slash.webp?v=8" alt=""><span>Slash</span></button><button class="b" data-k="power"><img src="ic_power.webp?v=8" alt=""><span class="g">Power</span><span class="j">Power</span><span class="r">Light</span></button><button class="b" data-k="block"><img class="g" src="ic_block.webp?v=8" alt=""><span class="g">Block</span><img class="j" src="ic_jump.webp?v=8" alt=""><span class="j">Jump</span></button></div>
  <div id="menu" hidden>
   <p id="say"></p>
   <div id="who"></div>
@@ -97,8 +101,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
  <div id="cinema" hidden><video id="film" playsinline preload="none"></video><button class="torn" id="skip">Skip</button></div>
  <div id="load"><h1>Battle of the Greats</h1><div id="bar"><i></i></div><span id="lt">Loading the paper</span></div>
 </div>
-<script src="atlas.js?v=7"></script>
-<script src="sound.js?v=7"></script>
-<script src="adventure.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="atlas.js?v=8"></script>
+<script src="sound.js?v=8"></script>
+<script src="adventure.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body></html>

@@ -1,5 +1,5 @@
 // every sound is made here, so there are no audio files to load
-const SCALE = {rome: [0, 1, 3, 5, 7, 8, 10], nile: [0, 1, 4, 5, 7, 8, 11], castle: [0, 2, 3, 5, 7, 9, 10], snow: [0, 1, 5, 7, 8, 12, 13], mali: [0, 2, 4, 7, 9, 12, 14], hall: [0, 2, 4, 6, 7, 9, 11], throne: [0, 1, 3, 6, 7, 9, 12], road: [0, 3, 5, 7, 10, 12, 15], temple: [0, 1, 4, 5, 7, 8, 11], arena: [0, 1, 3, 5, 7, 8, 10], fire: [0, 1, 3, 6, 7, 8, 11], deck: [0, 2, 3, 5, 7, 9, 10], moon: [0, 2, 4, 6, 7, 9, 11]};
+const SCALE = {rome: [0, 1, 3, 5, 7, 8, 10], nile: [0, 1, 4, 5, 7, 8, 11], castle: [0, 2, 3, 5, 7, 9, 10], snow: [0, 1, 5, 7, 8, 12, 13], mali: [0, 2, 4, 7, 9, 12, 14], hall: [0, 2, 4, 6, 7, 9, 11], throne: [0, 1, 3, 6, 7, 9, 12], road: [0, 3, 5, 7, 10, 12, 15], temple: [0, 1, 4, 5, 7, 8, 11], arena: [0, 1, 3, 5, 7, 8, 10], fire: [0, 1, 3, 6, 7, 8, 11], deck: [0, 2, 3, 5, 7, 9, 10], moon: [0, 2, 4, 6, 7, 9, 11], babylon: [0, 1, 4, 5, 7, 8, 10], fort: [0, 2, 3, 5, 7, 9, 10], bamboo: [0, 2, 4, 7, 9, 12, 14], palace: [0, 2, 5, 7, 9, 12, 14], globe: [0, 2, 3, 5, 7, 8, 10], casa: [0, 2, 4, 5, 7, 9, 11], lab: [0, 2, 3, 6, 7, 9, 11], coils: [0, 1, 3, 6, 7, 10, 12]};
 const Snd = (() => {
   let ac = null, out = null, noise = null, on = true, next = 0, beat = 0, playing = false, scale = [0, 1, 4, 5, 7, 8, 11], soft = false, tune = [];
   function start() {
@@ -47,6 +47,9 @@ const Snd = (() => {
     quill: () => hiss(3400 + Math.random() * 900, .05, .09, 3),
     burn: () => { hiss(700, .8, .5, .5); tone(330, 660, .5, .16, 'triangle'); tone(440, 880, .6, .12, 'triangle', .1); },
     big: () => { tone(80, 28, .7, 1); hiss(220, .6, .7, .7, 'lowpass'); },
+    zap: (v = 1) => { hiss(5200, .16, .6 * v, .6, 'highpass'); hiss(2600, .3, .4 * v, 2); tone(70, 26, .9, .8 * v); hiss(190, 1.1, .6 * v, .7, 'lowpass', .05); },
+    growl: () => { tone(96, 62, .5, .22, 'sawtooth'); tone(101, 66, .5, .16, 'sawtooth'); hiss(420, .45, .18, 1.2); },
+    hoof: () => { tone(130, 62, .06, .32); hiss(1100, .04, .16); tone(118, 58, .06, .26, 'sine', .075); hiss(900, .04, .12, 1, 'bandpass', .075); },
     march: () => { for (let i = 0; i < 6; i++) { tone(100, 50, .09, .5, 'sine', i * .11); hiss(1200, .05, .2, 1, 'bandpass', i * .11); } },
     rise: () => { tone(90, 720, .8, .16, 'sawtooth'); hiss(900, .8, .3, .6); },
     last: () => { tone(60, 22, 1.6, 1); hiss(160, 1.3, .8, .6, 'lowpass'); hiss(3000, .5, .35, .8); [196, 233, 294].forEach(f => tone(f, f * .97, 2, .09, 'triangle', .1)); },
@@ -75,7 +78,7 @@ const Snd = (() => {
   }
   return {
     start, tick,
-    play: k => { if (ac && on) S[k](); },
+    play: (k, v) => { if (ac && on) S[k](v); },
     music: (v, sc, gentle = false) => { playing = v; soft = gentle; if (sc && SCALE[sc]) scale = SCALE[sc]; if (v) { compose(); beat = 0; } if (ac) next = ac.currentTime + .05; },
     toggle: () => { on = !on; if (out) out.gain.value = on ? .8 : 0; return on; }
   };
