@@ -444,12 +444,12 @@ function walkOn() {
 }
 function arrive() {      // the walk is over: what comes next
   const r = road; r.over = true; $('#lift').hidden = $('#rskip').hidden = true; const A = $('#rgo'); A.hidden = false;
-  if (r.done) { $('#rt').textContent = 'Every page has its name back, and the Narrator is out of ink. Everyone you freed can fight on the title page, and you can start again from any chapter.'; A.innerHTML = '<button class="torn" id="rn">Main menu</button>'; $('#rn').onclick = () => { Snd.music(false); $('#say').textContent = 'Everyone is home. Thank you for walking with them.'; menu(); }; Snd.play('win'); return; }
+  if (r.done) { $('#rt').textContent = 'Every prisoner is free, and the Narrator is out of ink. Everyone you freed can fight on the title page, and you can start again from any chapter.'; A.innerHTML = '<button class="torn" id="rn">Main menu</button>'; $('#rn').onclick = () => { Snd.music(false); $('#say').textContent = 'Everyone is home. Thank you for walking with them.'; menu(); }; Snd.play('win'); return; }
   boost = r.got * 4; $('#rt').textContent = `${r.got === r.total ? 'You burned every hand' : `You burned ${r.got} of ${r.total} hands`}.${r.got ? ' That light goes into the next fight.' : ''}`;
   A.innerHTML = '<button class="torn hot" id="rn">Back to the book</button>'; $('#rn').onclick = () => { Snd.music(false); r.after(boost); };
 }
 function setLevel(l) { level = l; for (const q of $('#lvl').children) q.classList.toggle('on', +q.dataset.l === l); }
-const HELLO = 'Follow Harriet Tubman into the torn book and put everyone’s name back.';
+const HELLO = 'Follow Harriet Tubman into the torn book and break every ink lock he made.';
 
 // ---------- drawing ----------
 const buf = document.createElement('canvas'); buf.width = 760; buf.height = 620; const bx = buf.getContext('2d');
